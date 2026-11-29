@@ -84,6 +84,10 @@ def _validate_inputs(function_id, interval, partition_count, method):
     if not 1 <= partition_count <= MAX_PARTITIONS:
         raise ValueError(f"partition_count must be between 1 and {MAX_PARTITIONS}")
 
+    return _validate_interval(interval)
+
+
+def _validate_interval(interval):
     start, end = interval
     left_bound = _fraction(start, "start")
     right_bound = _fraction(end, "end")
