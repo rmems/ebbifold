@@ -1,5 +1,8 @@
 from collections.abc import Callable, Iterable
 
+INVALID_COUNT = "n must be a positive integer"
+INVALID_INDEX = "index must identify a subinterval"
+
 
 def sigma_sum(terms: Iterable[float]) -> float:
     return sum(terms)
@@ -11,11 +14,11 @@ def evaluate_function(function: Callable[[float], float], x: float) -> float:
 
 def partition_width(a: float, b: float, n: int) -> float:
     if isinstance(n, bool):
-        raise ValueError("n must be a positive integer")
+        raise ValueError(INVALID_COUNT)
     if not isinstance(n, int):
-        raise ValueError("n must be a positive integer")
+        raise ValueError(INVALID_COUNT)
     if n <= 0:
-        raise ValueError("n must be a positive integer")
+        raise ValueError(INVALID_COUNT)
     return (b - a) / n
 
 
@@ -26,11 +29,11 @@ def partition_points(a: float, b: float, n: int) -> tuple[float, ...]:
 
 def _validate_index(index: int, n: int) -> None:
     if isinstance(index, bool):
-        raise IndexError("index must identify a subinterval")
+        raise IndexError(INVALID_INDEX)
     if not isinstance(index, int):
-        raise IndexError("index must identify a subinterval")
+        raise IndexError(INVALID_INDEX)
     if not 0 <= index < n:
-        raise IndexError("index must identify a subinterval")
+        raise IndexError(INVALID_INDEX)
 
 
 def sample_point(
