@@ -87,9 +87,9 @@
       "required": ["id", "version", "courseCount", "creditUnitTotal", "publishedAt", "provenance"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "version": { "const": "202607" },
-        "courseCount": { "const": 40 },
-        "creditUnitTotal": { "const": 121 },
+        "version": { "type": "string", "pattern": "^[0-9]{6}$" },
+        "courseCount": { "type": "integer", "minimum": 0 },
+        "creditUnitTotal": { "type": "integer", "minimum": 0 },
         "publishedAt": { "type": "string", "format": "date" },
         "provenance": { "$ref": "#/$defs/provenance" }
       }
