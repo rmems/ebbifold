@@ -191,9 +191,10 @@ def test_registry_fails_closed_for_dangling_resource_sections() -> None:
 
 def test_registry_schema_rejects_unknown_chapter_details() -> None:
     payload = copy.deepcopy(_payload())
-    payload["courses"][1]["chapterCoverage"] = "unknown"
+    index = next(i for i, course in enumerate(payload["courses"]) if course["code"] == "E078")
+    payload["courses"][index]["chapterCoverage"] = "unknown"
 
-    with pytest.raises(RegistryValidationError, match=r"courses\.1\.chapters"):
+    with pytest.raises(RegistryValidationError, match=rf"courses\.{index}\.chapters"):
         validate_registry(payload, repo_root=REPO_ROOT)
 
 
