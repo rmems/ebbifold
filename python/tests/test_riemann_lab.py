@@ -89,7 +89,7 @@ def test_lesson_spec_declares_canonical_lab_fields_and_matches_view():
 
 
 def test_desktop_chart_exports_svg():
-    from ebbifold.labs.riemann_app import chart_svg
+    from ebbifold.labs.riemann_svg import chart_svg
 
     result = calculate_riemann_sum("square", 0, 1, 4, "left")
     svg = chart_svg(result, 0)
