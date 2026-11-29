@@ -124,24 +124,32 @@ def _check_competencies_and_resources(context: dict[str, Any]) -> None:
                 f"{source}: competency {competency['id']} has unknown course {competency['courseId']}"
             )
     for resource in payload["resources"]:
-        if resource["contentCoverage"] == "published" and not (resource["contentRef"] or resource["mediaAssetId"]):
-            errors.append(f"{source}: published resource {resource['id']} has no content reference")
-        section = sections.get(resource["sectionId"])
-        if section is None or section[0] != resource["courseId"]:
-            errors.append(
-                f"{source}: resource {resource['id']} has unknown or mismatched "
-                f"section {resource['sectionId']}"
-            )
-        elif resource["id"] not in section[2]["resourceIds"]:
-            errors.append(
-                f"{source}: resource {resource['id']} is not linked from "
-                f"section {resource['sectionId']}"
-            )
-        asset_id = resource["mediaAssetId"]
-        if asset_id is not None and asset_id not in media_assets:
-            errors.append(
-                f"{source}: resource {resource['id']} has unknown media asset {asset_id}"
-            )
+        _check_resource(context, resource)
+
+
+def _check_resource(context: dict[str, Any], resource: dict) -> None:
+    source = context["source"]
+    errors = context["errors"]
+    sections = context["sections"]
+    media_assets = context["media_assets"]
+    if resource["contentCoverage"] == "published" and not (resource["contentRef"] or resource["mediaAssetId"]):
+        errors.append(f"{source}: published resource {resource['id']} has no content reference")
+    section = sections.get(resource["sectionId"])
+    if section is None or section[0] != resource["courseId"]:
+        errors.append(
+            f"{source}: resource {resource['id']} has unknown or mismatched "
+            f"section {resource['sectionId']}"
+        )
+    elif resource["id"] not in section[2]["resourceIds"]:
+        errors.append(
+            f"{source}: resource {resource['id']} is not linked from "
+            f"section {resource['sectionId']}"
+        )
+    asset_id = resource["mediaAssetId"]
+    if asset_id is not None and asset_id not in media_assets:
+        errors.append(
+            f"{source}: resource {resource['id']} has unknown media asset {asset_id}"
+        )
 
 
 def _check_learning_records(context: dict[str, Any]) -> None:
@@ -153,33 +161,42 @@ def _check_learning_records(context: dict[str, Any]) -> None:
     sections = context["sections"]
     for collection in ("lessons", "practiceSessions", "labs", "assessments"):
         for record in payload[collection]:
-            section = sections.get(record["sectionId"])
-            if record["courseId"] not in courses:
-                errors.append(
-                    f"{source}: {collection[:-1]} {record['id']} has unknown course {record['courseId']}"
-                )
-            if section is None or section[0] != record["courseId"]:
-                errors.append(
-                    f"{source}: {collection[:-1]} {record['id']} has unknown or mismatched "
-                    f"section {record['sectionId']}"
-                )
-            for competency_id in record.get("competencyIds", []):
-                competency = competencies.get(competency_id)
-                if competency is None:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} has "
-                        f"unknown competency {competency_id}"
-                    )
-                elif competency["courseId"] != record["courseId"]:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} references "
-                        f"competency {competency_id} from another course"
-                    )
-                elif section is not None and competency_id not in section[2]["competencyIds"]:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} references "
-                        f"competency {competency_id} outside section {record['sectionId']}"
-                    )
+            _check_learning_record(context, collection, record)
+
+
+def _check_learning_record(context: dict[str, Any], collection: str, record: dict) -> None:
+    source = context["source"]
+    errors = context["errors"]
+    courses = context["courses"]
+    competencies = context["competencies"]
+    sections = context["sections"]
+    section = sections.get(record["sectionId"])
+    if record["courseId"] not in courses:
+        errors.append(
+            f"{source}: {collection[:-1]} {record['id']} has unknown course {record['courseId']}"
+        )
+    if section is None or section[0] != record["courseId"]:
+        errors.append(
+            f"{source}: {collection[:-1]} {record['id']} has unknown or mismatched "
+            f"section {record['sectionId']}"
+        )
+    for competency_id in record.get("competencyIds", []):
+        competency = competencies.get(competency_id)
+        if competency is None:
+            errors.append(
+                f"{source}: {collection[:-1]} {record['id']} has "
+                f"unknown competency {competency_id}"
+            )
+        elif competency["courseId"] != record["courseId"]:
+            errors.append(
+                f"{source}: {collection[:-1]} {record['id']} references "
+                f"competency {competency_id} from another course"
+            )
+        elif section is not None and competency_id not in section[2]["competencyIds"]:
+            errors.append(
+                f"{source}: {collection[:-1]} {record['id']} references "
+                f"competency {competency_id} outside section {record['sectionId']}"
+            )
 
 
 def _check_prerequisites(context: dict[str, Any]) -> None:
@@ -200,6 +217,11 @@ def _check_prerequisites(context: dict[str, Any]) -> None:
         if before in competencies and after in competencies and after not in graph[before]:
             graph[before].add(after)
             indegree[after] += 1
+    if _has_cycle(graph, indegree):
+        errors.append(f"{source}: prerequisite references contain a cycle")
+
+
+def _has_cycle(graph, indegree):
     ready = deque(node for node, degree in indegree.items() if degree == 0)
     visited = 0
     while ready:
@@ -209,8 +231,7 @@ def _check_prerequisites(context: dict[str, Any]) -> None:
             indegree[successor] -= 1
             if indegree[successor] == 0:
                 ready.append(successor)
-    if visited != len(competencies):
-        errors.append(f"{source}: prerequisite references contain a cycle")
+    return visited != len(indegree)
 
 
 def _check_catalog_totals(context: dict[str, Any]) -> None:
@@ -231,13 +252,7 @@ def _check_catalog_totals(context: dict[str, Any]) -> None:
         )
 
 
-def validate_registry(
-    payload: dict[str, Any],
-    *,
-    repo_root: Path | None = None,
-    source: str = "<memory>",
-) -> None:
-    """Validate a registry's schema, identifiers, references, totals, and DAG."""
+def _validate_schema(payload: dict, repo_root: Path | None, source: str) -> None:
     root = repo_root or _find_repo_root()
     schema_path = root / "schemas" / REGISTRY_SCHEMA
     validator = _validator_for(str(schema_path))
@@ -252,6 +267,16 @@ def validate_registry(
                 f"{source}: {location}: schema constraint {error.validator!r} failed"
             )
         raise RegistryValidationError(details)
+
+
+def validate_registry(
+    payload: dict[str, Any],
+    *,
+    repo_root: Path | None = None,
+    source: str = "<memory>",
+) -> None:
+    """Validate a registry's schema, identifiers, references, totals, and DAG."""
+    _validate_schema(payload, repo_root, source)
 
     errors: list[str] = []
     ids: set[str] = set()
@@ -311,11 +336,17 @@ class LearningRegistry:
 
     def get_section(self, section_id: str) -> dict[str, Any]:
         for course in self._data["courses"]:
-            for chapter in course["chapters"]:
-                for section in chapter["sections"]:
-                    if section["id"] == section_id:
-                        return self._section_view(course, chapter, section)
+            match = self._find_course_section(course, section_id)
+            if match is not None:
+                return match
         raise KeyError(section_id)
+
+    def _find_course_section(self, course: dict, section_id: str) -> dict | None:
+        for chapter in course["chapters"]:
+            for section in chapter["sections"]:
+                if section["id"] == section_id:
+                    return self._section_view(course, chapter, section)
+        return None
 
     def _section_view(self, course: dict, chapter: dict, section: dict) -> dict[str, Any]:
         section_id = section["id"]
