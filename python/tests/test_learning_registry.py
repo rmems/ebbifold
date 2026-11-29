@@ -222,3 +222,9 @@ def test_registry_rejects_wrong_section_resource():
     with pytest.raises(RegistryValidationError, match="mismatched resource"):
         validate_registry(payload, repo_root=REPO_ROOT)
 
+
+
+def test_registry_accepts_new_version_with_consistent_totals():
+    payload = _payload()
+    payload["catalog"]["version"] = "202610"
+    validate_registry(payload, repo_root=REPO_ROOT)

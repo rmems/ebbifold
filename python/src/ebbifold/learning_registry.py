@@ -32,6 +32,9 @@ def _find_repo_root(start: Path | None = None) -> Path:
             candidate / REGISTRY_DATA
         ).is_file():
             return candidate
+    packaged = Path(__file__).resolve().parent / "data"
+    if (packaged / "schemas" / REGISTRY_SCHEMA).is_file() and (packaged / REGISTRY_DATA).is_file():
+        return packaged
     raise FileNotFoundError("could not locate the ebbifold curriculum registry")
 
 
