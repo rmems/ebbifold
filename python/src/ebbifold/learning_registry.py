@@ -44,22 +44,31 @@ def _validator_for(path_text: str) -> jsonschema.Draft202012Validator:
     )
 
 
-def _check_section(context: dict[str, Any], course: dict, chapter: dict, section: dict) -> None:
-    errors, source = context["errors"], context["source"]
-    context["register"](section, f"chapter {chapter['id']} section")
-    context["sections"][section["id"]] = (course["id"], chapter["id"], section)
+def _check_section_competencies(context: dict[str, Any], course: dict, section: dict) -> None:
     for competency_id in section["competencyIds"]:
         competency = context["competencies"].get(competency_id)
         if competency is None:
-            errors.append(f"{source}: section {section['id']} has unknown competency {competency_id}")
+            context["errors"].append(f"{context['source']}: section {section['id']} has unknown competency {competency_id}")
         elif competency["courseId"] != course["id"]:
-            errors.append(f"{source}: section {section['id']} references competency {competency_id} from another course")
+            context["errors"].append(f"{context['source']}: section {section['id']} references competency {competency_id} from another course")
+
+
+def _check_section_resources(context: dict[str, Any], course: dict, section: dict) -> None:
     for resource_id in section["resourceIds"]:
         resource = context["resources"].get(resource_id)
         if resource is None:
-            errors.append(f"{source}: section {section['id']} has unknown resource {resource_id}")
-        elif resource["sectionId"] != section["id"] or resource["courseId"] != course["id"]:
-            errors.append(f"{source}: section {section['id']} has mismatched resource {resource_id}")
+            context["errors"].append(f"{context['source']}: section {section['id']} has unknown resource {resource_id}")
+        elif resource["sectionId"] != section["id"]:
+            context["errors"].append(f"{context['source']}: section {section['id']} has mismatched resource {resource_id}")
+        elif resource["courseId"] != course["id"]:
+            context["errors"].append(f"{context['source']}: section {section['id']} has mismatched resource {resource_id}")
+
+
+def _check_section(context: dict[str, Any], course: dict, chapter: dict, section: dict) -> None:
+    context["register"](section, f"chapter {chapter['id']} section")
+    context["sections"][section["id"]] = (course["id"], chapter["id"], section)
+    _check_section_competencies(context, course, section)
+    _check_section_resources(context, course, section)
 
 
 def _check_chapter(context: dict[str, Any], course: dict, chapter: dict) -> None:
@@ -298,74 +307,32 @@ class LearningRegistry:
         raise KeyError(course_id_or_code)
 
     def get_section(self, section_id: str) -> dict[str, Any]:
-        matches = (
-            (course, chapter, section)
-            for course in self._data["courses"]
-            for chapter in course["chapters"]
-            for section in chapter["sections"]
-            if section["id"] == section_id
-        )
-        match = next(matches, None)
-        if match is None:
-            raise KeyError(section_id)
-        course, chapter, section = match
+        for course in self._data["courses"]:
+            for chapter in course["chapters"]:
+                for section in chapter["sections"]:
+                    if section["id"] == section_id:
+                        return self._section_view(course, chapter, section)
+        raise KeyError(section_id)
+
+    def _section_view(self, course: dict, chapter: dict, section: dict) -> dict[str, Any]:
+        section_id = section["id"]
         competency_ids = set(section["competencyIds"])
         resource_ids = set(section["resourceIds"])
-        return {
-            "course": copy.deepcopy({key: value for key, value in course.items() if key != "chapters"}),
-            "chapter": copy.deepcopy(
-                {key: value for key, value in chapter.items() if key != "sections"}
-            ),
-            "section": copy.deepcopy(section),
-            "competencies": copy.deepcopy(
-                [item for item in self._data["competencies"] if item["id"] in competency_ids]
-            ),
-            "resources": copy.deepcopy(
-                [item for item in self._data["resources"] if item["id"] in resource_ids]
-            ),
-            "mediaAssets": copy.deepcopy(
-                [
-                    asset
-                    for asset in self._data["mediaAssets"]
-                    if any(
-                        resource["mediaAssetId"] == asset["id"]
-                        for resource in self._data["resources"]
-                        if resource["id"] in resource_ids
-                    )
-                ]
-            ),
-            "prerequisiteEdges": copy.deepcopy(
-                [
-                    edge
-                    for edge in self._data["prerequisiteEdges"]
-                    if edge["fromCompetencyId"] in competency_ids
-                    or edge["toCompetencyId"] in competency_ids
-                ]
-            ),
-            "lessons": copy.deepcopy(
-                [item for item in self._data["lessons"] if item["sectionId"] == section_id]
-            ),
-            "practiceSessions": copy.deepcopy(
-                [
-                    item
-                    for item in self._data["practiceSessions"]
-                    if item["sectionId"] == section_id
-                ]
-            ),
-            "labs": copy.deepcopy(
-                [item for item in self._data["labs"] if item["sectionId"] == section_id]
-            ),
-            "assessments": copy.deepcopy(
-                [item for item in self._data["assessments"] if item["sectionId"] == section_id]
-            ),
-            "learningPaths": copy.deepcopy(
-                [
-                    path
-                    for path in chapter["learningPaths"]
-                    if section_id in path["sectionIds"]
-                ]
-            ),
+        resources = [item for item in self._data["resources"] if item["id"] in resource_ids]
+        asset_ids = {item["mediaAssetId"] for item in resources}
+        result = {
+            "course": {key: value for key, value in course.items() if key != "chapters"},
+            "chapter": {key: value for key, value in chapter.items() if key != "sections"},
+            "section": section,
+            "competencies": [item for item in self._data["competencies"] if item["id"] in competency_ids],
+            "resources": resources,
+            "mediaAssets": [item for item in self._data["mediaAssets"] if item["id"] in asset_ids],
+            "prerequisiteEdges": [edge for edge in self._data["prerequisiteEdges"] if edge["fromCompetencyId"] in competency_ids or edge["toCompetencyId"] in competency_ids],
+            "learningPaths": [path for path in chapter["learningPaths"] if section_id in path["sectionIds"]],
         }
+        for collection in ("lessons", "practiceSessions", "labs", "assessments"):
+            result[collection] = [item for item in self._data[collection] if item["sectionId"] == section_id]
+        return copy.deepcopy(result)
 
 
 def load_registry(repo_root: Path | None = None) -> LearningRegistry:
