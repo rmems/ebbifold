@@ -47,8 +47,12 @@ def test_e078_release_covers_study_gate_and_reuses_registry_and_lab_ids():
         "7.1",
         "8.5",
     }
+
+
+def test_riemann_lab_and_registry_link_to_admitted_items():
+    section = load_registry(ROOT).get_section("section:e078:2.1")
+    by_id = {item.id: item for item in load_e078_corpus(ROOT)}
     lab = json.loads((ROOT / "labs/python/riemann-sums/lesson.json").read_text())
-    by_id = {item.id: item for item in first_slice}
     assert set(lab["corpusExamples"]) <= by_id.keys()
     method_example = by_id[lab["corpusExamples"][0]]
     assert method_example.competency_id in lab["competencyIds"]
@@ -137,13 +141,17 @@ def test_existing_scheduler_runs_practice_and_independent_mastery(
     )
 
 
-def test_default_review_runs_all_eight_practice_items(tmp_path, monkeypatch, capsys):
-    db = tmp_path / "practice.sqlite3"
-    practice = [
+def _default_practice_items():
+    return [
         item
         for item in load_e078_corpus(ROOT)
         if item.section_id == "section:e078:2.1" and item.mode == "practice"
     ]
+
+
+def test_default_review_runs_all_eight_practice_items(tmp_path, monkeypatch, capsys):
+    db = tmp_path / "practice.sqlite3"
+    practice = _default_practice_items()
 
     def respond(_):
         prompt = capsys.readouterr().out
@@ -157,6 +165,6 @@ def test_default_review_runs_all_eight_practice_items(tmp_path, monkeypatch, cap
     assert len(rows) == len(practice)
     assert {row["item_id"] for row in rows} == {item.id for item in practice}
     assert all(
-        row["selected_label"] == "practice" and row["is_correct"] for row in rows
+        (row["selected_label"], row["is_correct"]) == ("practice", 1) for row in rows
     )
     assert store.session(rows[0]["session_id"])["status"] == "completed"

@@ -23,7 +23,7 @@ from .schema import (
 )
 
 CORPUS_PATH = Path("open-content/calculus/e078-v1.json")
-_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:/[0-9]+|\.[0-9]*)?|\.[0-9]+)")
+_NUMBER = re.compile(r"[+-]?(?:\d+/\d+|\d*\.\d+|\d+\.?)", re.ASCII)
 
 
 @dataclass(frozen=True)
@@ -159,6 +159,20 @@ def _sections_and_prerequisites(repo_root: Path, course_id: str) -> tuple[dict, 
     return sections, prerequisites
 
 
+def _duplicate_errors(item: LearningItem, seen: dict[str, set[str]]) -> list[str]:
+    keys = {
+        "item ID": item.id,
+        "prompt": _normalize(item.stem),
+        "verification fixture": item.verification["fixture"],
+    }
+    errors = []
+    for kind, key in keys.items():
+        if key in seen[kind]:
+            errors.append(f"{item.id}: duplicate {kind}")
+        seen[kind].add(key)
+    return errors
+
+
 def admit_learning_payload(
     payload: dict[str, Any], *, repo_root: Path, source: str
 ) -> tuple[LearningItem, ...]:
@@ -182,11 +196,7 @@ def admit_learning_payload(
     }
     for raw in payload["items"]:
         item = _item(raw)
-        keys = (item.id, _normalize(item.stem), item.verification["fixture"])
-        for (kind, values), key in zip(seen.items(), keys, strict=True):
-            if key in values:
-                errors.append(f"{item.id}: duplicate {kind}")
-            values.add(key)
+        errors.extend(_duplicate_errors(item, seen))
         errors.extend(_registry_errors(item, sections, prerequisites))
         errors.extend(_verification_errors(item, raw, digests, course_id))
         items.append(item)
@@ -202,7 +212,7 @@ def load_e078_corpus(repo_root: Path | None = None) -> tuple[LearningItem, ...]:
     source = root / CORPUS_PATH
     try:
         payload = json.loads(source.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, ValueError) as error:
+    except (OSError, ValueError) as error:
         raise CorpusAdmissionError(
             [f"{CORPUS_PATH}: could not read release: {error}"]
         ) from error

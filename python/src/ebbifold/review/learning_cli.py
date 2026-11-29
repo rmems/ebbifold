@@ -12,6 +12,24 @@ from .engine import ReviewEngine
 from .store import AttemptInput, SQLiteReviewStore, default_store_path
 
 
+def _show_hint(item: LearningItem, count: int) -> int:
+    if item.mode == "mastery":
+        print("Hints are hidden during mastery checks.")
+        return count
+    if count == len(item.hints):
+        print("All hints have been shown. Submit an answer for the worked solution.")
+        return count
+    print(item.hints[count])
+    return count + 1
+
+
+def _grade_response(item: LearningItem, answer: str) -> tuple[bool, ...]:
+    responses = answer.split(",")
+    if not answer or len(responses) != len(item.answers):
+        raise ValueError(f"Enter {len(item.answers)} answer(s), separated by commas.")
+    return item.grade(responses)
+
+
 def _answer_item(item: LearningItem) -> tuple[bool, int] | None:
     print(f"\n{item.stem}")
     print("Answer order:", ", ".join(part.label for part in item.answers))
@@ -24,22 +42,10 @@ def _answer_item(item: LearningItem) -> tuple[bool, int] | None:
         if answer.casefold() in {"q", "quit", "exit"}:
             return None
         if answer.casefold() == "hint":
-            if item.mode == "mastery":
-                print("Hints are hidden during mastery checks.")
-            elif hint_count < len(item.hints):
-                print(item.hints[hint_count])
-                hint_count += 1
-            else:
-                print(
-                    "All hints have been shown. Submit an answer for the worked solution."
-                )
-            continue
-        responses = answer.split(",")
-        if not answer or len(responses) != len(item.answers):
-            print(f"Enter {len(item.answers)} answer(s), separated by commas.")
+            hint_count = _show_hint(item, hint_count)
             continue
         try:
-            correct_parts = item.grade(responses)
+            correct_parts = _grade_response(item, answer)
         except ValueError as error:
             print(error)
             continue
@@ -69,7 +75,8 @@ def _run_session(items: tuple[LearningItem, ...], args: argparse.Namespace) -> i
         if question is None:
             break
         item = question.record
-        assert isinstance(item, LearningItem)
+        if not isinstance(item, LearningItem):
+            raise TypeError(f"Expected LearningItem, got {type(item).__name__}")
         started = datetime.now(UTC)
         outcome = _answer_item(item)
         if outcome is None:
