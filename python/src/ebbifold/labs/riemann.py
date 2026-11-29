@@ -79,12 +79,16 @@ def _validate_inputs(function_id, interval, partition_count, method):
         raise ValueError(f"unknown function: {function_id}")
     if method not in ("left", "right", "midpoint"):
         raise ValueError(f"unknown sampling method: {method}")
+    _validate_count(partition_count)
+    return _validate_interval(interval)
+
+
+def _validate_count(partition_count):
     if isinstance(partition_count, bool) or not isinstance(partition_count, int):
         raise ValueError("partition_count must be an integer")
     if not 1 <= partition_count <= MAX_PARTITIONS:
         raise ValueError(f"partition_count must be between 1 and {MAX_PARTITIONS}")
 
-    return _validate_interval(interval)
 
 
 def _validate_interval(interval):
