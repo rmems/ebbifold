@@ -84,137 +84,149 @@ def validate_registry(
     sections: dict[str, tuple[str, str, dict[str, Any]]] = {}
     course_codes: set[str] = set()
 
-    for collection in ("tracks", "series", "courses", "competencies", "prerequisiteEdges",
-                       "lessons", "practiceSessions", "labs", "mediaAssets", "resources", "assessments"):
-        for index, record in enumerate(payload[collection]):
-            register(record, f"{collection}[{index}]")
-    for course in payload["courses"]:
-        if course["code"] in course_codes:
-            errors.append(f"{source}: duplicate course code {course['code']!r}")
-        course_codes.add(course["code"])
-        if course["trackId"] not in tracks:
-            errors.append(f"{source}: course {course['id']} has unknown track {course['trackId']}")
-        if course["seriesId"] not in series:
-            errors.append(f"{source}: course {course['id']} has unknown series {course['seriesId']}")
-        for chapter in course["chapters"]:
-            register(chapter, f"course {course['id']} chapter")
-            for section in chapter["sections"]:
-                register(section, f"chapter {chapter['id']} section")
-                sections[section["id"]] = (course["id"], chapter["id"], section)
-                for competency_id in section["competencyIds"]:
+    def register_and_check_courses() -> None:
+        for collection in ("tracks", "series", "courses", "competencies", "prerequisiteEdges",
+                           "lessons", "practiceSessions", "labs", "mediaAssets", "resources", "assessments"):
+            for index, record in enumerate(payload[collection]):
+                register(record, f"{collection}[{index}]")
+        for course in payload["courses"]:
+            if course["code"] in course_codes:
+                errors.append(f"{source}: duplicate course code {course['code']!r}")
+            course_codes.add(course["code"])
+            if course["trackId"] not in tracks:
+                errors.append(f"{source}: course {course['id']} has unknown track {course['trackId']}")
+            if course["seriesId"] not in series:
+                errors.append(f"{source}: course {course['id']} has unknown series {course['seriesId']}")
+            for chapter in course["chapters"]:
+                register(chapter, f"course {course['id']} chapter")
+                for section in chapter["sections"]:
+                    register(section, f"chapter {chapter['id']} section")
+                    sections[section["id"]] = (course["id"], chapter["id"], section)
+                    for competency_id in section["competencyIds"]:
+                        competency = competencies.get(competency_id)
+                        if competency is None:
+                            errors.append(
+                                f"{source}: section {section['id']} has unknown competency {competency_id}"
+                            )
+                        elif competency["courseId"] != course["id"]:
+                            errors.append(
+                                f"{source}: section {section['id']} references competency "
+                                f"{competency_id} from another course"
+                            )
+                    for resource_id in section["resourceIds"]:
+                        if resource_id not in resources:
+                            errors.append(
+                                f"{source}: section {section['id']} has unknown resource {resource_id}"
+                            )
+                for learning_path in chapter["learningPaths"]:
+                    register(learning_path, f"chapter {chapter['id']} learning path")
+                    for section_id in learning_path["sectionIds"]:
+                        if section_id not in sections or sections[section_id][1] != chapter["id"]:
+                            errors.append(
+                                f"{source}: learning path {learning_path['id']} has "
+                                f"unknown or out-of-chapter section {section_id}"
+                            )
+
+    def check_competencies_and_resources() -> None:
+        for competency in payload["competencies"]:
+            if competency["courseId"] not in courses:
+                errors.append(
+                    f"{source}: competency {competency['id']} has unknown course {competency['courseId']}"
+                )
+        for resource in payload["resources"]:
+            section = sections.get(resource["sectionId"])
+            if section is None or section[0] != resource["courseId"]:
+                errors.append(
+                    f"{source}: resource {resource['id']} has unknown or mismatched "
+                    f"section {resource['sectionId']}"
+                )
+            elif resource["id"] not in section[2]["resourceIds"]:
+                errors.append(
+                    f"{source}: resource {resource['id']} is not linked from "
+                    f"section {resource['sectionId']}"
+                )
+            asset_id = resource["mediaAssetId"]
+            if asset_id is not None and asset_id not in media_assets:
+                errors.append(
+                    f"{source}: resource {resource['id']} has unknown media asset {asset_id}"
+                )
+
+    def check_learning_records() -> None:
+        for collection in ("lessons", "practiceSessions", "labs", "assessments"):
+            for record in payload[collection]:
+                section = sections.get(record["sectionId"])
+                if record["courseId"] not in courses:
+                    errors.append(
+                        f"{source}: {collection[:-1]} {record['id']} has unknown course {record['courseId']}"
+                    )
+                if section is None or section[0] != record["courseId"]:
+                    errors.append(
+                        f"{source}: {collection[:-1]} {record['id']} has unknown or mismatched "
+                        f"section {record['sectionId']}"
+                    )
+                for competency_id in record.get("competencyIds", []):
                     competency = competencies.get(competency_id)
                     if competency is None:
                         errors.append(
-                            f"{source}: section {section['id']} has unknown competency {competency_id}"
+                            f"{source}: {collection[:-1]} {record['id']} has "
+                            f"unknown competency {competency_id}"
                         )
-                    elif competency["courseId"] != course["id"]:
+                    elif competency["courseId"] != record["courseId"]:
                         errors.append(
-                            f"{source}: section {section['id']} references competency "
-                            f"{competency_id} from another course"
+                            f"{source}: {collection[:-1]} {record['id']} references "
+                            f"competency {competency_id} from another course"
                         )
-                for resource_id in section["resourceIds"]:
-                    if resource_id not in resources:
+                    elif section is not None and competency_id not in section[2]["competencyIds"]:
                         errors.append(
-                            f"{source}: section {section['id']} has unknown resource {resource_id}"
-                        )
-            for learning_path in chapter["learningPaths"]:
-                register(learning_path, f"chapter {chapter['id']} learning path")
-                for section_id in learning_path["sectionIds"]:
-                    if section_id not in sections or sections[section_id][1] != chapter["id"]:
-                        errors.append(
-                            f"{source}: learning path {learning_path['id']} has "
-                            f"unknown or out-of-chapter section {section_id}"
+                            f"{source}: {collection[:-1]} {record['id']} references "
+                            f"competency {competency_id} outside section {record['sectionId']}"
                         )
 
-    for competency in payload["competencies"]:
-        if competency["courseId"] not in courses:
+    def check_prerequisites() -> None:
+        edges = payload["prerequisiteEdges"]
+        graph: dict[str, set[str]] = defaultdict(set)
+        indegree = {competency_id: 0 for competency_id in competencies}
+        for edge in edges:
+            before = edge["fromCompetencyId"]
+            after = edge["toCompetencyId"]
+            if before not in competencies:
+                errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {before}")
+            if after not in competencies:
+                errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {after}")
+            if before in competencies and after in competencies and after not in graph[before]:
+                graph[before].add(after)
+                indegree[after] += 1
+        ready = deque(node for node, degree in indegree.items() if degree == 0)
+        visited = 0
+        while ready:
+            node = ready.popleft()
+            visited += 1
+            for successor in graph[node]:
+                indegree[successor] -= 1
+                if indegree[successor] == 0:
+                    ready.append(successor)
+        if visited != len(competencies):
+            errors.append(f"{source}: prerequisite references contain a cycle")
+
+    def check_catalog_totals() -> None:
+        if len(courses) != payload["catalog"]["courseCount"]:
             errors.append(
-                f"{source}: competency {competency['id']} has unknown course {competency['courseId']}"
+                f"{source}: catalog declares {payload['catalog']['courseCount']} courses "
+                f"but contains {len(courses)}"
             )
-    for resource in payload["resources"]:
-        section = sections.get(resource["sectionId"])
-        if section is None or section[0] != resource["courseId"]:
+        total_credits = sum(course["creditUnits"] for course in payload["courses"])
+        if total_credits != payload["catalog"]["creditUnitTotal"]:
             errors.append(
-                f"{source}: resource {resource['id']} has unknown or mismatched "
-                f"section {resource['sectionId']}"
-            )
-        elif resource["id"] not in section[2]["resourceIds"]:
-            errors.append(
-                f"{source}: resource {resource['id']} is not linked from "
-                f"section {resource['sectionId']}"
-            )
-        asset_id = resource["mediaAssetId"]
-        if asset_id is not None and asset_id not in media_assets:
-            errors.append(
-                f"{source}: resource {resource['id']} has unknown media asset {asset_id}"
+                f"{source}: catalog declares {payload['catalog']['creditUnitTotal']} credit units "
+                f"but contains {total_credits}"
             )
 
-    for collection in ("lessons", "practiceSessions", "labs", "assessments"):
-        for record in payload[collection]:
-            section = sections.get(record["sectionId"])
-            if record["courseId"] not in courses:
-                errors.append(
-                    f"{source}: {collection[:-1]} {record['id']} has unknown course {record['courseId']}"
-                )
-            if section is None or section[0] != record["courseId"]:
-                errors.append(
-                    f"{source}: {collection[:-1]} {record['id']} has unknown or mismatched "
-                    f"section {record['sectionId']}"
-                )
-            for competency_id in record.get("competencyIds", []):
-                competency = competencies.get(competency_id)
-                if competency is None:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} has "
-                        f"unknown competency {competency_id}"
-                    )
-                elif competency["courseId"] != record["courseId"]:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} references "
-                        f"competency {competency_id} from another course"
-                    )
-                elif section is not None and competency_id not in section[2]["competencyIds"]:
-                    errors.append(
-                        f"{source}: {collection[:-1]} {record['id']} references "
-                        f"competency {competency_id} outside section {record['sectionId']}"
-                    )
+    register_and_check_courses()
+    check_competencies_and_resources()
+    check_learning_records()
+    check_prerequisites()
+    check_catalog_totals()
 
-    edges = payload["prerequisiteEdges"]
-    graph: dict[str, set[str]] = defaultdict(set)
-    indegree = {competency_id: 0 for competency_id in competencies}
-    for edge in edges:
-        before = edge["fromCompetencyId"]
-        after = edge["toCompetencyId"]
-        if before not in competencies:
-            errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {before}")
-        if after not in competencies:
-            errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {after}")
-        if before in competencies and after in competencies and after not in graph[before]:
-            graph[before].add(after)
-            indegree[after] += 1
-    ready = deque(node for node, degree in indegree.items() if degree == 0)
-    visited = 0
-    while ready:
-        node = ready.popleft()
-        visited += 1
-        for successor in graph[node]:
-            indegree[successor] -= 1
-            if indegree[successor] == 0:
-                ready.append(successor)
-    if visited != len(competencies):
-        errors.append(f"{source}: prerequisite references contain a cycle")
-
-    if len(courses) != payload["catalog"]["courseCount"]:
-        errors.append(
-            f"{source}: catalog declares {payload['catalog']['courseCount']} courses "
-            f"but contains {len(courses)}"
-        )
-    total_credits = sum(course["creditUnits"] for course in payload["courses"])
-    if total_credits != payload["catalog"]["creditUnitTotal"]:
-        errors.append(
-            f"{source}: catalog declares {payload['catalog']['creditUnitTotal']} credit units "
-            f"but contains {total_credits}"
-        )
     if errors:
         raise RegistryValidationError(errors)
 
@@ -246,69 +258,74 @@ class LearningRegistry:
         raise KeyError(course_id_or_code)
 
     def get_section(self, section_id: str) -> dict[str, Any]:
-        for course in self._data["courses"]:
-            for chapter in course["chapters"]:
-                for section in chapter["sections"]:
-                    if section["id"] != section_id:
-                        continue
-                    competency_ids = set(section["competencyIds"])
-                    resource_ids = set(section["resourceIds"])
-                    return {
-                        "course": copy.deepcopy({key: value for key, value in course.items() if key != "chapters"}),
-                        "chapter": copy.deepcopy(
-                            {key: value for key, value in chapter.items() if key != "sections"}
-                        ),
-                        "section": copy.deepcopy(section),
-                        "competencies": copy.deepcopy(
-                            [item for item in self._data["competencies"] if item["id"] in competency_ids]
-                        ),
-                        "resources": copy.deepcopy(
-                            [item for item in self._data["resources"] if item["id"] in resource_ids]
-                        ),
-                        "mediaAssets": copy.deepcopy(
-                            [
-                                asset
-                                for asset in self._data["mediaAssets"]
-                                if any(
-                                    resource["mediaAssetId"] == asset["id"]
-                                    for resource in self._data["resources"]
-                                    if resource["id"] in resource_ids
-                                )
-                            ]
-                        ),
-                        "prerequisiteEdges": copy.deepcopy(
-                            [
-                                edge
-                                for edge in self._data["prerequisiteEdges"]
-                                if edge["fromCompetencyId"] in competency_ids
-                                or edge["toCompetencyId"] in competency_ids
-                            ]
-                        ),
-                        "lessons": copy.deepcopy(
-                            [item for item in self._data["lessons"] if item["sectionId"] == section_id]
-                        ),
-                        "practiceSessions": copy.deepcopy(
-                            [
-                                item
-                                for item in self._data["practiceSessions"]
-                                if item["sectionId"] == section_id
-                            ]
-                        ),
-                        "labs": copy.deepcopy(
-                            [item for item in self._data["labs"] if item["sectionId"] == section_id]
-                        ),
-                        "assessments": copy.deepcopy(
-                            [item for item in self._data["assessments"] if item["sectionId"] == section_id]
-                        ),
-                        "learningPaths": copy.deepcopy(
-                            [
-                                path
-                                for path in chapter["learningPaths"]
-                                if section_id in path["sectionIds"]
-                            ]
-                        ),
-                    }
-        raise KeyError(section_id)
+        matches = (
+            (course, chapter, section)
+            for course in self._data["courses"]
+            for chapter in course["chapters"]
+            for section in chapter["sections"]
+            if section["id"] == section_id
+        )
+        match = next(matches, None)
+        if match is None:
+            raise KeyError(section_id)
+        course, chapter, section = match
+        competency_ids = set(section["competencyIds"])
+        resource_ids = set(section["resourceIds"])
+        return {
+            "course": copy.deepcopy({key: value for key, value in course.items() if key != "chapters"}),
+            "chapter": copy.deepcopy(
+                {key: value for key, value in chapter.items() if key != "sections"}
+            ),
+            "section": copy.deepcopy(section),
+            "competencies": copy.deepcopy(
+                [item for item in self._data["competencies"] if item["id"] in competency_ids]
+            ),
+            "resources": copy.deepcopy(
+                [item for item in self._data["resources"] if item["id"] in resource_ids]
+            ),
+            "mediaAssets": copy.deepcopy(
+                [
+                    asset
+                    for asset in self._data["mediaAssets"]
+                    if any(
+                        resource["mediaAssetId"] == asset["id"]
+                        for resource in self._data["resources"]
+                        if resource["id"] in resource_ids
+                    )
+                ]
+            ),
+            "prerequisiteEdges": copy.deepcopy(
+                [
+                    edge
+                    for edge in self._data["prerequisiteEdges"]
+                    if edge["fromCompetencyId"] in competency_ids
+                    or edge["toCompetencyId"] in competency_ids
+                ]
+            ),
+            "lessons": copy.deepcopy(
+                [item for item in self._data["lessons"] if item["sectionId"] == section_id]
+            ),
+            "practiceSessions": copy.deepcopy(
+                [
+                    item
+                    for item in self._data["practiceSessions"]
+                    if item["sectionId"] == section_id
+                ]
+            ),
+            "labs": copy.deepcopy(
+                [item for item in self._data["labs"] if item["sectionId"] == section_id]
+            ),
+            "assessments": copy.deepcopy(
+                [item for item in self._data["assessments"] if item["sectionId"] == section_id]
+            ),
+            "learningPaths": copy.deepcopy(
+                [
+                    path
+                    for path in chapter["learningPaths"]
+                    if section_id in path["sectionIds"]
+                ]
+            ),
+        }
 
 
 def load_registry(repo_root: Path | None = None) -> LearningRegistry:
