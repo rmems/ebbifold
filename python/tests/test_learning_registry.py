@@ -195,3 +195,30 @@ def test_registry_schema_rejects_unknown_chapter_details() -> None:
 
     with pytest.raises(RegistryValidationError, match=r"courses\.1\.chapters"):
         validate_registry(payload, repo_root=REPO_ROOT)
+
+
+def test_registry_rejects_unusable_published_resource():
+    payload = _payload()
+    payload["resources"][0]["contentCoverage"] = "published"
+    with pytest.raises(RegistryValidationError, match="no content reference"):
+        validate_registry(payload, repo_root=REPO_ROOT)
+
+
+def test_registry_rejects_independent_track_for_catalog_course():
+    payload = _payload()
+    payload["courses"][0]["trackId"] = "track:python"
+    with pytest.raises(RegistryValidationError, match="non-curriculum track"):
+        validate_registry(payload, repo_root=REPO_ROOT)
+
+
+def test_registry_rejects_wrong_section_resource():
+    payload = _payload()
+    course = next(course for course in payload["courses"] if course["code"] == "E078")
+    chapter = next(chapter for chapter in course["chapters"] if chapter["sections"])
+    section = chapter["sections"][0]
+    duplicate = copy.deepcopy(section)
+    duplicate["id"] = "section:e078:other"
+    chapter["sections"].append(duplicate)
+    with pytest.raises(RegistryValidationError, match="mismatched resource"):
+        validate_registry(payload, repo_root=REPO_ROOT)
+
