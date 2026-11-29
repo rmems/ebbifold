@@ -19,11 +19,7 @@
       "course_code": "E078",
       "section": "2.1",
       "title": "Riemann sums",
-      "related_issues": [
-        31,
-        32,
-        41
-      ],
+      "related_issues": [31, 32, 41],
       "competency_ids": [],
       "prerequisite_competency_ids": [],
       "registry_status": "awaiting-canonical-ids",
@@ -37,9 +33,7 @@
         "python/exercises/e078_riemann_sum/hints/level-3.md"
       ],
       "starter": "python/exercises/e078_riemann_sum/starter.py",
-      "reference_solutions": [
-        "python/solutions/e078_riemann_sum.py"
-      ],
+      "reference_solutions": ["python/solutions/e078_riemann_sum.py"],
       "expected_artifacts": [
         "handwritten-prediction",
         "independent-implementation",
@@ -48,10 +42,7 @@
         "teach-back"
       ],
       "attempt_metadata": "python/attempt.example.json",
-      "optional_variants": [
-        "rust",
-        "julia"
-      ]
+      "optional_variants": ["rust", "julia"]
     }
   ]
 }
