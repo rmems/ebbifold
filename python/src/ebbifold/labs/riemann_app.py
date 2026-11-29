@@ -99,7 +99,12 @@ class RiemannLab(tk.Tk):
             messagebox.showinfo("Prediction", "Choose a prediction first.", parent=self)
             return
         result = self.result
-        actual = "equal" if result.signed_error == 0 else "over" if result.signed_error > 0 else "under"
+        if result.signed_error == 0:
+            actual = "equal"
+        elif result.signed_error > 0:
+            actual = "over"
+        else:
+            actual = "under"
         feedback = "Your prediction was correct." if prediction == actual else f"The estimate is {actual}."
         self.answer.set(f"{feedback}  Estimate: {float(result.estimate):.4f}; exact: {result.exact_area}; signed error: {float(result.signed_error):.4f}; absolute error: {float(result.absolute_error):.4f}.")
         self.table.delete(*self.table.get_children())
