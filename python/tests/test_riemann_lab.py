@@ -81,7 +81,9 @@ def test_lesson_spec_declares_canonical_lab_fields_and_matches_view():
     spec = json.loads((REPO_ROOT / "labs/python/riemann-sums/lesson.json").read_text())
     view = (REPO_ROOT / "labs/python/riemann-sums/index.html").read_text()
 
-    assert spec["id"] == "E078-2.1-riemann-sums"
-    assert spec["competency_id"] in view
+    assert spec["id"] == "lab:e078:2.1:riemann-sums-python"
+    assert spec["competencyIds"] == ["competency:e078:2.1:riemann-sums"]
+    assert spec["competencyIds"][0] in view
+    assert spec["id"] in view
     assert all(key in spec for key in ("equations", "parameters", "datasets", "narration_cues"))
     assert spec["parameters"]["partition_count"] == {"minimum": 1, "maximum": 100, "default": 4}

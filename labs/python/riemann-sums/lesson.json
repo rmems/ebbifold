@@ -1,8 +1,8 @@
 {
-  "id": "E078-2.1-riemann-sums",
-  "competency_id": "E078-2.1-approximating-areas",
-  "course": "E078",
-  "section": "2.1",
+  "id": "lab:e078:2.1:riemann-sums-python",
+  "courseId": "course:e078",
+  "sectionId": "section:e078:2.1",
+  "competencyIds": ["competency:e078:2.1:riemann-sums"],
   "title": "Approximating areas with Riemann sums",
   "equations": [
     "Δx = (b − a) / n",

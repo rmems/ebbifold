@@ -52,10 +52,9 @@ visualization.
 The independent exact-arithmetic implementation is in
 `python/src/ebbifold/labs/riemann.py`; its tests cover sampled points, exact
 areas, convergence, and invalid parameters. `labs/python/riemann-sums/lesson.json`
-declares the pilot lesson fields and competency reference
-`E078-2.1-approximating-areas`. This is an ebbifold pilot ID, not a claim of
-official course competency alignment; it should be mapped to the canonical
-registry from #31 when that contract is available.
+uses the #31 registry IDs `lab:e078:2.1:riemann-sums-python` and
+`competency:e078:2.1:riemann-sums`. These are project IDs; the registry records
+official course alignment as unknown.
 
 ## Datasets
 
