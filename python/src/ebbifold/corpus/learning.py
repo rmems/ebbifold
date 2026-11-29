@@ -22,6 +22,7 @@ from .schema import (
     validate_against_schema,
 )
 
+_ITEM_ID = "item ID"
 CORPUS_PATH = Path("open-content/calculus/e078-v1.json")
 _NUMBER = re.compile(r"[+-]?(?:\d+/\d+|\d*\.\d+|\d+\.?)", re.ASCII)
 
@@ -161,7 +162,7 @@ def _sections_and_prerequisites(repo_root: Path, course_id: str) -> tuple[dict, 
 
 def _duplicate_errors(item: LearningItem, seen: dict[str, set[str]]) -> list[str]:
     keys = {
-        "item ID": item.id,
+        _ITEM_ID: item.id,
         "prompt": _normalize(item.stem),
         "verification fixture": item.verification["fixture"],
     }
@@ -193,7 +194,7 @@ def admit_learning_payload(
     errors: list[str] = []
     items: list[LearningItem] = []
     seen: dict[str, set[str]] = {
-        "item ID": set(),
+        _ITEM_ID: set(),
         "prompt": set(),
         "verification fixture": set(),
     }
@@ -203,7 +204,7 @@ def admit_learning_payload(
         errors.extend(_registry_errors(item, sections, prerequisites))
         errors.extend(_verification_errors(item, raw, digests, course_id))
         items.append(item)
-    if set(digests) != seen["item ID"]:
+    if set(digests) != seen[_ITEM_ID]:
         errors.append(f"{source}: verified digest membership differs from the item IDs")
     if errors:
         raise CorpusAdmissionError(errors)
