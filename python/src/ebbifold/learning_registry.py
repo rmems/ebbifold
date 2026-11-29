@@ -396,9 +396,12 @@ class LearningRegistry:
             "prerequisiteEdges": self._section_edges(competency_ids),
             "learningPaths": self._section_paths(chapter, section_id),
         }
-        for collection in ("lessons", "practiceSessions", "labs", "assessments"):
-            result[collection] = [item for item in self._data[collection] if item["sectionId"] == section_id]
+        result.update(self._section_records(section_id))
         return copy.deepcopy(result)
+
+    def _section_records(self, section_id: str) -> dict:
+        return {collection: [item for item in self._data[collection] if item["sectionId"] == section_id]
+                for collection in ("lessons", "practiceSessions", "labs", "assessments")}
 
     def _section_edges(self, competency_ids: set[str]) -> list[dict]:
         return [edge for edge in self._data["prerequisiteEdges"]
