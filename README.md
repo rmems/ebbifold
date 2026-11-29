@@ -38,6 +38,25 @@ uv run ebbifold-review-api --help
 The API binds to `127.0.0.1` by default. Learner memory is local runtime data:
 SQLite databases default to the user data directory and are gitignored.
 
+## Interactive mathematical laboratory
+
+Open [`labs/python/riemann-sums/index.html`](labs/python/riemann-sums/index.html)
+directly in a browser; the lab is offline and needs no server or external
+libraries. Choose the increasing \(x^2\) or decreasing \(1-x\) example, select
+left/right/midpoint sampling and 1–100 rectangles, then make a prediction
+before revealing the estimate, exact area, signed/absolute error, and
+convergence table. Select a rectangle to inspect its interval, width, sample
+point, height, and individual area; use **Download SVG trace** to export the
+visualization.
+
+The independent exact-arithmetic implementation is in
+`python/src/ebbifold/labs/riemann.py`; its tests cover sampled points, exact
+areas, convergence, and invalid parameters. `labs/python/riemann-sums/lesson.json`
+declares the pilot lesson fields and competency reference
+`E078-2.1-approximating-areas`. This is an ebbifold pilot ID, not a claim of
+official course competency alignment; it should be mapped to the canonical
+registry from #31 when that contract is available.
+
 ## Datasets
 
 |                                           |                                                                                                        |
