@@ -30,29 +30,50 @@ def _grade_response(item: LearningItem, answer: str) -> tuple[bool, ...]:
     return item.grade(responses)
 
 
-def _answer_item(item: LearningItem) -> tuple[bool, int] | None:
-    print(f"\n{item.stem}")
-    print("Answer order:", ", ".join(part.label for part in item.answers))
+def _read_answer() -> str | None:
+    try:
+        answer = input("answer> ").strip()
+    except EOFError:
+        return None
+    return None if answer.casefold() in {"q", "quit", "exit"} else answer
+
+
+def _read_responses(item: LearningItem):
     hint_count = 0
-    while True:
-        try:
-            answer = input("answer> ").strip()
-        except EOFError:
-            return None
-        if answer.casefold() in {"q", "quit", "exit"}:
-            return None
+    for answer in iter(_read_answer, None):
         if answer.casefold() == "hint":
             hint_count = _show_hint(item, hint_count)
             continue
-        try:
-            correct_parts = _grade_response(item, answer)
-        except ValueError as error:
-            print(error)
-            continue
-        for part, correct in zip(item.answers, correct_parts, strict=True):
-            print(f"{part.label}: {'correct' if correct else 'incorrect'}")
-        print(item.worked_solution)
-        return all(correct_parts), hint_count
+        yield answer, hint_count
+
+
+def _grade_or_retry(item: LearningItem, answer: str) -> tuple[bool, ...]:
+    try:
+        return _grade_response(item, answer)
+    except ValueError as error:
+        print(error)
+        return ()
+
+
+def _show_feedback(item: LearningItem, correct_parts: tuple[bool, ...]) -> None:
+    for part, correct in zip(item.answers, correct_parts, strict=True):
+        print(f"{part.label}: {'correct' if correct else 'incorrect'}")
+    print(item.worked_solution)
+
+
+def _answer_item(item: LearningItem) -> tuple[bool, int] | None:
+    print(f"\n{item.stem}")
+    print("Answer order:", ", ".join(part.label for part in item.answers))
+    for answer, hint_count in _read_responses(item):
+        correct_parts = _grade_or_retry(item, answer)
+        if correct_parts:
+            _show_feedback(item, correct_parts)
+            return all(correct_parts), hint_count
+    return None
+
+
+def _independent_attempts(store: SQLiteReviewStore):
+    return [row for row in store.attempts() if row["selected_label"] != "assisted"]
 
 
 def _run_session(items: tuple[LearningItem, ...], args: argparse.Namespace) -> int:
@@ -60,9 +81,7 @@ def _run_session(items: tuple[LearningItem, ...], args: argparse.Namespace) -> i
     mode = "mastery" if args.mastery else "practice"
     session_id = store.create_session(f"e078:{args.section}:{mode}")
     engine = ReviewEngine(items)
-    independent_history = [
-        row for row in store.attempts() if row["selected_label"] != "assisted"
-    ]
+    independent_history = _independent_attempts(store)
     print(
         f"E078 {args.section} {mode}. Use integers, fractions, or exact decimals. Type quit to exit."
     )
@@ -98,9 +117,7 @@ def _run_session(items: tuple[LearningItem, ...], args: argparse.Namespace) -> i
             )
         )
         if not hint_count:
-            independent_history = [
-                row for row in store.attempts() if row["selected_label"] != "assisted"
-            ]
+            independent_history = _independent_attempts(store)
     store.complete_session(session_id)
     return 0
 

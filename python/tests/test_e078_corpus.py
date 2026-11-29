@@ -168,3 +168,13 @@ def test_default_review_runs_all_eight_practice_items(tmp_path, monkeypatch, cap
         (row["selected_label"], row["is_correct"]) == ("practice", 1) for row in rows
     )
     assert store.session(rows[0]["session_id"])["status"] == "completed"
+
+
+def test_review_concepts_use_admitted_prerequisite_links():
+    from ebbifold.review.engine import _concept_inputs
+
+    items = _default_practice_items()
+    concepts = {concept["id"]: concept for concept in _concept_inputs(items)}
+    assert concepts["competency:e078:2.1:summation-properties"]["prerequisiteIds"] == [
+        "competency:e078:2.1:sigma-notation"
+    ]

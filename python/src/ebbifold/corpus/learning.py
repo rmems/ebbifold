@@ -173,10 +173,7 @@ def _duplicate_errors(item: LearningItem, seen: dict[str, set[str]]) -> list[str
     return errors
 
 
-def admit_learning_payload(
-    payload: dict[str, Any], *, repo_root: Path, source: str
-) -> tuple[LearningItem, ...]:
-    """Reject the entire release if any item fails admission."""
+def _validate_release_schema(payload: dict, repo_root: Path, source: str) -> None:
     try:
         validate_against_schema(
             payload, "learning-corpus-v1.json", repo_root=repo_root, source=source
@@ -184,6 +181,12 @@ def admit_learning_payload(
     except CorpusSchemaError as error:
         raise CorpusAdmissionError(str(error).splitlines()) from error
 
+
+def admit_learning_payload(
+    payload: dict[str, Any], *, repo_root: Path, source: str
+) -> tuple[LearningItem, ...]:
+    """Reject the entire release if any item fails admission."""
+    _validate_release_schema(payload, repo_root, source)
     course_id = payload["courseId"]
     sections, prerequisites = _sections_and_prerequisites(repo_root, course_id)
     digests = payload["verifiedDigests"]

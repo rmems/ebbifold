@@ -40,11 +40,14 @@ def _questions(snapshot: CorpusSnapshot | Sequence[ReviewRecord]) -> list[Review
 
 def _concept_inputs(questions: list[ReviewRecord]) -> list[dict[str, Any]]:
     concepts: dict[str, set[str]] = {}
+    prerequisites: dict[str, set[str]] = {}
     for question in questions:
         concept = _concept_id(question)
         concepts.setdefault(concept, set()).update(question.topics)
+        if isinstance(question, LearningItem):
+            prerequisites.setdefault(concept, set()).update(question.prerequisite_ids)
     return [
-        {"id": concept, "name": concept.replace("-", " "), "topics": sorted(topics), "prerequisiteIds": []}
+        {"id": concept, "name": concept.replace("-", " "), "topics": sorted(topics), "prerequisiteIds": sorted(prerequisites.get(concept, set()) & concepts.keys())}
         for concept, topics in sorted(concepts.items())
     ]
 
