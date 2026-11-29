@@ -10,7 +10,11 @@ def evaluate_function(function: Callable[[float], float], x: float) -> float:
 
 
 def partition_width(a: float, b: float, n: int) -> float:
-    if isinstance(n, bool) or not isinstance(n, int) or n <= 0:
+    if isinstance(n, bool):
+        raise ValueError("n must be a positive integer")
+    if not isinstance(n, int):
+        raise ValueError("n must be a positive integer")
+    if n <= 0:
         raise ValueError("n must be a positive integer")
     return (b - a) / n
 
@@ -21,10 +25,15 @@ def partition_points(a: float, b: float, n: int) -> tuple[float, ...]:
 
 
 def sample_point(
-    a: float, b: float, n: int, index: int, method: str
+    interval: tuple[float, float], n: int, index: int, method: str
 ) -> float:
+    a, b = interval
     width = partition_width(a, b, n)
-    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < n:
+    if isinstance(index, bool):
+        raise IndexError("index must identify a subinterval")
+    if not isinstance(index, int):
+        raise IndexError("index must identify a subinterval")
+    if not 0 <= index < n:
         raise IndexError("index must identify a subinterval")
     left = a + index * width
     right = b if index == n - 1 else a + (index + 1) * width
@@ -33,7 +42,7 @@ def sample_point(
     if method == "right":
         return right
     if method == "midpoint":
-        return (left + right) / 2
+        return left / 2 + right / 2
     raise ValueError("method must be 'left', 'right', or 'midpoint'")
 
 
@@ -48,18 +57,18 @@ def rectangle_area(
 
 def riemann_sum(
     function: Callable[[float], float],
-    a: float,
-    b: float,
+    interval: tuple[float, float],
     n: int,
     method: str,
 ) -> float:
+    a, b = interval
     points = partition_points(a, b, n)
     return sigma_sum(
         rectangle_area(
             function,
             points[i],
             points[i + 1],
-            sample_point(a, b, n, i, method),
+            sample_point(interval, n, i, method),
         )
         for i in range(n)
     )

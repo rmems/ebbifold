@@ -53,19 +53,19 @@ class LearnerImplementationTests(unittest.TestCase):
 
     def test_left_right_and_midpoint_samples(self):
         self.assertEqual(
-            self.run_learner(starter.sample_point, 2, 8, 3, 0, "left"), 2
+            self.run_learner(starter.sample_point, (2, 8), 3, 0, "left"), 2
         )
         self.assertEqual(
-            self.run_learner(starter.sample_point, 2, 8, 3, 1, "left"), 4
+            self.run_learner(starter.sample_point, (2, 8), 3, 1, "left"), 4
         )
         self.assertEqual(
-            self.run_learner(starter.sample_point, 2, 8, 3, 1, "right"), 6
+            self.run_learner(starter.sample_point, (2, 8), 3, 1, "right"), 6
         )
         self.assertEqual(
-            self.run_learner(starter.sample_point, 2, 8, 3, 1, "midpoint"), 5
+            self.run_learner(starter.sample_point, (2, 8), 3, 1, "midpoint"), 5
         )
         self.assertEqual(
-            self.run_learner(starter.sample_point, 2, 8, 3, 2, "right"), 8
+            self.run_learner(starter.sample_point, (2, 8), 3, 2, "right"), 8
         )
 
     def test_rectangle_area(self):
@@ -77,22 +77,22 @@ class LearnerImplementationTests(unittest.TestCase):
         for method in ("left", "right", "midpoint"):
             with self.subTest(method=method):
                 result = self.run_learner(
-                    starter.riemann_sum, lambda x: 3, 2, 6, 4, method
+                    starter.riemann_sum, lambda x: 3, (2, 6), 4, method
                 )
                 self.assertEqual(result, 12)
 
     def test_increasing_and_decreasing_functions(self):
         self.assertEqual(
-            self.run_learner(starter.riemann_sum, lambda x: x, 1, 5, 4, "left"),
+            self.run_learner(starter.riemann_sum, lambda x: x, (1, 5), 4, "left"),
             10,
         )
         self.assertEqual(
-            self.run_learner(starter.riemann_sum, lambda x: x, 1, 5, 4, "right"),
+            self.run_learner(starter.riemann_sum, lambda x: x, (1, 5), 4, "right"),
             14,
         )
         self.assertEqual(
             self.run_learner(
-                starter.riemann_sum, lambda x: 5 - x, 1, 5, 4, "midpoint"
+                starter.riemann_sum, lambda x: 5 - x, (1, 5), 4, "midpoint"
             ),
             8,
         )
@@ -100,7 +100,7 @@ class LearnerImplementationTests(unittest.TestCase):
     def test_known_midpoint_value(self):
         self.assertEqual(
             self.run_learner(
-                starter.riemann_sum, lambda x: x**2, 0, 2, 2, "midpoint"
+                starter.riemann_sum, lambda x: x**2, (0, 2), 2, "midpoint"
             ),
             2.5,
         )
@@ -117,14 +117,14 @@ class LearnerImplementationTests(unittest.TestCase):
     def test_invalid_sample_selector_is_rejected(self):
         try:
             with self.assertRaises(ValueError):
-                starter.sample_point(0, 2, 2, 0, "center")
+                starter.sample_point((0, 2), 2, 0, "center")
         except NotImplementedError:
             self.skipTest("implement sample_point in starter.py")
 
     def test_out_of_range_sample_index_is_rejected(self):
         try:
             with self.assertRaises(IndexError):
-                starter.sample_point(0, 2, 2, 2, "left")
+                starter.sample_point((0, 2), 2, 2, "left")
         except NotImplementedError:
             self.skipTest("implement sample_point in starter.py")
 
