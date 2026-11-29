@@ -40,21 +40,16 @@ SQLite databases default to the user data directory and are gitignored.
 
 ## Interactive mathematical laboratory
 
-Open [`labs/python/riemann-sums/index.html`](labs/python/riemann-sums/index.html)
-directly in a browser; the lab is offline and needs no server or external
-libraries. Choose the increasing \(x^2\) or decreasing \(1-x\) example, select
-left/right/midpoint sampling and 1–100 rectangles, then make a prediction
-before revealing the estimate, exact area, signed/absolute error, and
-convergence table. Select a rectangle to inspect its interval, width, sample
-point, height, and individual area; use **Download SVG trace** to export the
-visualization.
+Run the local Python lab:
 
-The independent exact-arithmetic implementation is in
-`python/src/ebbifold/labs/riemann.py`; its tests cover sampled points, exact
-areas, convergence, and invalid parameters. `labs/python/riemann-sums/lesson.json`
-uses the #31 registry IDs `lab:e078:2.1:riemann-sums-python` and
-`competency:e078:2.1:riemann-sums`. These are project IDs; the registry records
-official course alignment as unknown.
+```bash
+cd python
+uv run python -m ebbifold.labs.riemann_app
+```
+
+This opens a local Python desktop window using Tkinter. No browser or external service is required. Choose a function, sampling method, rectangle count and rectangle to inspect. Make a prediction to reveal the estimate, exact area, error, and convergence table; the chart can be downloaded as SVG.
+
+The exact-arithmetic implementation is in `python/src/ebbifold/labs/riemann.py`. The lesson metadata uses the registry IDs `lab:e078:2.1:riemann-sums-python` and `competency:e078:2.1:riemann-sums`; official course alignment is unknown.
 
 ## Datasets
 

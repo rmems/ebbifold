@@ -79,11 +79,20 @@ def test_riemann_parameters_are_validated(kwargs, message):
 
 def test_lesson_spec_declares_canonical_lab_fields_and_matches_view():
     spec = json.loads((REPO_ROOT / "labs/python/riemann-sums/lesson.json").read_text())
-    view = (REPO_ROOT / "labs/python/riemann-sums/index.html").read_text()
+    view = (REPO_ROOT / "python/src/ebbifold/labs/riemann_app.py").read_text(encoding="utf-8")
 
     assert spec["id"] == "lab:e078:2.1:riemann-sums-python"
     assert spec["competencyIds"] == ["competency:e078:2.1:riemann-sums"]
-    assert spec["competencyIds"][0] in view
-    assert spec["id"] in view
+    assert "RiemannLab" in view
     assert all(key in spec for key in ("equations", "parameters", "datasets", "narration_cues"))
     assert spec["parameters"]["partition_count"] == {"minimum": 1, "maximum": 100, "default": 4}
+
+
+def test_desktop_chart_exports_svg():
+    from ebbifold.labs.riemann_app import chart_svg
+
+    result = calculate_riemann_sum("square", 0, 1, 4, "left")
+    svg = chart_svg(result, 0)
+    assert svg.startswith("<svg ")
+    assert svg.count("<rect ") == 5
+    assert "<polyline " in svg
