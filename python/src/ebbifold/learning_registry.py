@@ -116,8 +116,8 @@ def _check_competencies_and_resources(context: dict[str, Any]) -> None:
     source = context["source"]
     errors = context["errors"]
     courses = context["courses"]
-    media_assets = context["media_assets"]
-    sections = context["sections"]
+    context["media_assets"]
+    context["sections"]
     for competency in payload["competencies"]:
         if competency["courseId"] not in courses:
             errors.append(
@@ -128,10 +128,10 @@ def _check_competencies_and_resources(context: dict[str, Any]) -> None:
 
 
 def _check_resource(context: dict[str, Any], resource: dict) -> None:
-    source = context["source"]
-    errors = context["errors"]
-    sections = context["sections"]
-    media_assets = context["media_assets"]
+    context["source"]
+    context["errors"]
+    context["sections"]
+    context["media_assets"]
     if resource["contentCoverage"] == "published":
         _check_published_resource(context, resource)
     _check_resource_links(context, resource)
@@ -170,11 +170,11 @@ def _check_resource_links(context: dict[str, Any], resource: dict) -> None:
 
 def _check_learning_records(context: dict[str, Any]) -> None:
     payload = context["payload"]
-    source = context["source"]
-    errors = context["errors"]
-    courses = context["courses"]
-    competencies = context["competencies"]
-    sections = context["sections"]
+    context["source"]
+    context["errors"]
+    context["courses"]
+    context["competencies"]
+    context["sections"]
     for collection in ("lessons", "practiceSessions", "labs", "assessments"):
         for record in payload[collection]:
             _check_learning_record(context, collection, record)
@@ -184,7 +184,7 @@ def _check_learning_record(context: dict[str, Any], collection: str, record: dic
     source = context["source"]
     errors = context["errors"]
     courses = context["courses"]
-    competencies = context["competencies"]
+    context["competencies"]
     sections = context["sections"]
     section = sections.get(record["sectionId"])
     if record["courseId"] not in courses:
@@ -227,7 +227,7 @@ def _check_prerequisites(context: dict[str, Any]) -> None:
     source = context["source"]
     errors = context["errors"]
     competencies = context["competencies"]
-    edges = payload["prerequisiteEdges"]
+    payload["prerequisiteEdges"]
     graph: dict[str, set[str]] = defaultdict(set)
     indegree = {competency_id: 0 for competency_id in competencies}
     _add_prerequisite_edges(context, graph, indegree)
@@ -393,12 +393,20 @@ class LearningRegistry:
             "competencies": [item for item in self._data["competencies"] if item["id"] in competency_ids],
             "resources": resources,
             "mediaAssets": [item for item in self._data["mediaAssets"] if item["id"] in asset_ids],
-            "prerequisiteEdges": [edge for edge in self._data["prerequisiteEdges"] if edge["fromCompetencyId"] in competency_ids or edge["toCompetencyId"] in competency_ids],
-            "learningPaths": [path for path in chapter["learningPaths"] if section_id in path["sectionIds"]],
+            "prerequisiteEdges": self._section_edges(competency_ids),
+            "learningPaths": self._section_paths(chapter, section_id),
         }
         for collection in ("lessons", "practiceSessions", "labs", "assessments"):
             result[collection] = [item for item in self._data[collection] if item["sectionId"] == section_id]
         return copy.deepcopy(result)
+
+    def _section_edges(self, competency_ids: set[str]) -> list[dict]:
+        return [edge for edge in self._data["prerequisiteEdges"]
+                if edge["fromCompetencyId"] in competency_ids
+                or edge["toCompetencyId"] in competency_ids]
+
+    def _section_paths(self, chapter: dict, section_id: str) -> list[dict]:
+        return [path for path in chapter["learningPaths"] if section_id in path["sectionIds"]]
 
 
 def load_registry(repo_root: Path | None = None) -> LearningRegistry:
