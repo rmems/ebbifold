@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
     ],
 )
 def test_square_sum_geometry_matches_exact_fixture(method, samples, areas, estimate):
-    result = calculate_riemann_sum("square", 0, 1, 2, method)
+    result = calculate_riemann_sum("square", (0, 1), 2, method)
 
     assert [rectangle.sample_point for rectangle in result.rectangles] == samples
     assert [rectangle.area for rectangle in result.rectangles] == areas
@@ -33,7 +33,7 @@ def test_square_sum_geometry_matches_exact_fixture(method, samples, areas, estim
 @pytest.mark.parametrize("method", ["left", "right", "midpoint"])
 def test_riemann_error_converges_for_both_pilot_functions(function_id, method):
     errors = [
-        calculate_riemann_sum(function_id, 0, 1, count, method).absolute_error
+        calculate_riemann_sum(function_id, (0, 1), count, method).absolute_error
         for count in (4, 8, 16, 32)
     ]
 
@@ -42,8 +42,8 @@ def test_riemann_error_converges_for_both_pilot_functions(function_id, method):
 
 
 def test_decreasing_function_sampling_has_expected_under_and_over_estimates():
-    left = calculate_riemann_sum("decreasing-line", 0, 1, 4, "left")
-    right = calculate_riemann_sum("decreasing-line", 0, 1, 4, "right")
+    left = calculate_riemann_sum("decreasing-line", (0, 1), 4, "left")
+    right = calculate_riemann_sum("decreasing-line", (0, 1), 4, "right")
 
     assert left.estimate > left.exact_area
     assert right.estimate < right.exact_area
@@ -56,8 +56,8 @@ def test_decreasing_function_sampling_has_expected_under_and_over_estimates():
         ({"partition_count": 0}, "partition_count"),
         ({"partition_count": 101}, "partition_count"),
         ({"partition_count": 1.5}, "partition_count"),
-        ({"start": 2, "end": 1}, "start"),
-        ({"start": float("nan")}, "finite"),
+        ({"interval": (2, 1)}, "start"),
+        ({"interval": (float("nan"), 1)}, "finite"),
         ({"method": "trapezoid"}, "sampling method"),
         ({"function_id": "unknown"}, "unknown function"),
         ({"function_id": []}, "unknown function"),
@@ -66,8 +66,7 @@ def test_decreasing_function_sampling_has_expected_under_and_over_estimates():
 def test_riemann_parameters_are_validated(kwargs, message):
     parameters = {
         "function_id": "square",
-        "start": 0,
-        "end": 1,
+        "interval": (0, 1),
         "partition_count": 4,
         "method": "left",
     }
@@ -91,7 +90,7 @@ def test_lesson_spec_declares_canonical_lab_fields_and_matches_view():
 def test_desktop_chart_exports_svg():
     from ebbifold.labs.riemann_svg import chart_svg
 
-    result = calculate_riemann_sum("square", 0, 1, 4, "left")
+    result = calculate_riemann_sum("square", (0, 1), 4, "left")
     svg = chart_svg(result, 0)
     assert svg.startswith("<svg ")
     assert svg.count("<rect ") == 5

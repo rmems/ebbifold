@@ -69,14 +69,12 @@ _FUNCTIONS: dict[
 }
 
 
-def calculate_riemann_sum(
-    function_id: FunctionId,
-    start: int | float | Fraction,
-    end: int | float | Fraction,
-    partition_count: int,
-    method: Method,
-) -> RiemannResult:
-    """Calculate all rectangle geometry and exact errors using rational arithmetic."""
+def evaluate_function(function_id: FunctionId, x: Fraction) -> Fraction:
+    """Evaluate a registered function for the desktop and SVG renderers."""
+    return _FUNCTIONS[function_id][0](x)
+
+
+def _validate_inputs(function_id, interval, partition_count, method):
     if not isinstance(function_id, str) or function_id not in _FUNCTIONS:
         raise ValueError(f"unknown function: {function_id}")
     if method not in ("left", "right", "midpoint"):
@@ -86,12 +84,17 @@ def calculate_riemann_sum(
     if not 1 <= partition_count <= MAX_PARTITIONS:
         raise ValueError(f"partition_count must be between 1 and {MAX_PARTITIONS}")
 
+    start, end = interval
     left_bound = _fraction(start, "start")
     right_bound = _fraction(end, "end")
     if left_bound >= right_bound:
         raise ValueError("start must be less than end")
 
-    function, integral = _FUNCTIONS[function_id]
+    return left_bound, right_bound
+
+
+def _rectangles(function, bounds, partition_count, method):
+    left_bound, right_bound = bounds
     width = (right_bound - left_bound) / partition_count
     rectangles = []
     for index in range(partition_count):
@@ -115,6 +118,20 @@ def calculate_riemann_sum(
                 area=width * height,
             )
         )
+
+    return rectangles
+
+
+def calculate_riemann_sum(
+    function_id: FunctionId,
+    interval: tuple[int | float | Fraction, int | float | Fraction],
+    partition_count: int,
+    method: Method,
+) -> RiemannResult:
+    """Calculate all rectangle geometry and exact errors using rational arithmetic."""
+    left_bound, right_bound = _validate_inputs(function_id, interval, partition_count, method)
+    function, integral = _FUNCTIONS[function_id]
+    rectangles = _rectangles(function, (left_bound, right_bound), partition_count, method)
 
     estimate = sum((rectangle.area for rectangle in rectangles), Fraction(0))
     exact_area = integral(left_bound, right_bound)

@@ -2,6 +2,8 @@
 
 from fractions import Fraction
 
+from ebbifold.labs.riemann import evaluate_function
+
 def chart_svg(result, selected):
     rectangles = []
     for item in result.rectangles:
@@ -12,7 +14,7 @@ def chart_svg(result, selected):
     points = []
     for i in range(101):
         x = Fraction(i, 100)
-        y = x*x if result.function_id == "square" else 1-x
+        y = evaluate_function(result.function_id, x)
         points.append(f"{50+float(x)*700},{330-float(y)*300}")
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370">'
             '<rect width="800" height="370" fill="white"/><path d="M50 30V330H750" fill="none" stroke="#334155"/>'

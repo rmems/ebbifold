@@ -1,10 +1,11 @@
 """Standalone desktop Riemann-sum lab, using Python's Tk interface."""
 from __future__ import annotations
 
+from fractions import Fraction
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from ebbifold.labs.riemann import calculate_riemann_sum
+from ebbifold.labs.riemann import calculate_riemann_sum, evaluate_function
 from ebbifold.labs.riemann_svg import chart_svg
 
 
@@ -57,7 +58,7 @@ class RiemannLab(tk.Tk):
         try:
             count = self.count.get()
             selected = self.rectangle.get() - 1
-            result = calculate_riemann_sum(self.function.get(), 0, 1, count, self.method.get())
+            result = calculate_riemann_sum(self.function.get(), (0, 1), count, self.method.get())
             if not 0 <= selected < count:
                 raise ValueError("Choose a rectangle between 1 and n.")
         except (ValueError, tk.TclError) as error:
@@ -80,7 +81,7 @@ class RiemannLab(tk.Tk):
         points = []
         for i in range(101):
             x = i / 100
-            y = x*x if self.result.function_id == "square" else 1-x
+            y = float(evaluate_function(self.result.function_id, Fraction(i, 100)))
             points.extend((50+x*700, 330-y*300))
         self.canvas.create_line(*points, fill="#173f79", width=3)
         item = self.result.rectangles[self.selected]
@@ -103,7 +104,7 @@ class RiemannLab(tk.Tk):
         self.answer.set(f"{feedback}  Estimate: {float(result.estimate):.4f}; exact: {result.exact_area}; signed error: {float(result.signed_error):.4f}; absolute error: {float(result.absolute_error):.4f}.")
         self.table.delete(*self.table.get_children())
         for n in (1, 2, 4, 8, 16, 32, 64):
-            item = calculate_riemann_sum(result.function_id, 0, 1, n, result.method)
+            item = calculate_riemann_sum(result.function_id, (0, 1), n, result.method)
             self.table.insert("", "end", values=(n, f"{float(item.estimate):.4f}", f"{float(item.absolute_error):.4f}"))
 
     def export(self):
