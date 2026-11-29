@@ -23,17 +23,19 @@ class RegistryValidationError(ValueError):
         super().__init__("\n".join(errors[:20]))
 
 
+def _contains_registry(path: Path) -> bool:
+    return (path / "schemas" / REGISTRY_SCHEMA).is_file() and (path / REGISTRY_DATA).is_file()
+
+
 def _find_repo_root(start: Path | None = None) -> Path:
     current = (start or Path(__file__)).resolve()
     if current.is_file():
         current = current.parent
     for candidate in (current, *current.parents):
-        if (candidate / "schemas" / REGISTRY_SCHEMA).is_file() and (
-            candidate / REGISTRY_DATA
-        ).is_file():
+        if _contains_registry(candidate):
             return candidate
     packaged = Path(__file__).resolve().parent / "data"
-    if (packaged / "schemas" / REGISTRY_SCHEMA).is_file() and (packaged / REGISTRY_DATA).is_file():
+    if _contains_registry(packaged):
         return packaged
     raise FileNotFoundError("could not locate the ebbifold curriculum registry")
 
@@ -116,8 +118,6 @@ def _check_competencies_and_resources(context: dict[str, Any]) -> None:
     source = context["source"]
     errors = context["errors"]
     courses = context["courses"]
-    context["media_assets"]
-    context["sections"]
     for competency in payload["competencies"]:
         if competency["courseId"] not in courses:
             errors.append(
@@ -128,10 +128,6 @@ def _check_competencies_and_resources(context: dict[str, Any]) -> None:
 
 
 def _check_resource(context: dict[str, Any], resource: dict) -> None:
-    context["source"]
-    context["errors"]
-    context["sections"]
-    context["media_assets"]
     if resource["contentCoverage"] == "published":
         _check_published_resource(context, resource)
     _check_resource_links(context, resource)
@@ -170,11 +166,6 @@ def _check_resource_links(context: dict[str, Any], resource: dict) -> None:
 
 def _check_learning_records(context: dict[str, Any]) -> None:
     payload = context["payload"]
-    context["source"]
-    context["errors"]
-    context["courses"]
-    context["competencies"]
-    context["sections"]
     for collection in ("lessons", "practiceSessions", "labs", "assessments"):
         for record in payload[collection]:
             _check_learning_record(context, collection, record)
@@ -184,7 +175,6 @@ def _check_learning_record(context: dict[str, Any], collection: str, record: dic
     source = context["source"]
     errors = context["errors"]
     courses = context["courses"]
-    context["competencies"]
     sections = context["sections"]
     section = sections.get(record["sectionId"])
     if record["courseId"] not in courses:
