@@ -18,7 +18,7 @@ def partition_points(a: float, b: float, n: int) -> tuple[float, ...]:
 
 
 def sample_point(
-    a: float, b: float, n: int, index: int, method: str
+    interval: tuple[float, float], n: int, index: int, method: str
 ) -> float:
     raise NotImplementedError
 
@@ -34,8 +34,7 @@ def rectangle_area(
 
 def riemann_sum(
     function: Callable[[float], float],
-    a: float,
-    b: float,
+    interval: tuple[float, float],
     n: int,
     method: str,
 ) -> float:
