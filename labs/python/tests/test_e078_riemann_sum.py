@@ -109,35 +109,31 @@ class LearnerImplementationTests(unittest.TestCase):
         for n in (0, -1):
             with self.subTest(n=n):
                 try:
-                    starter.partition_width(1, 3, n)
+                    with self.assertRaises(ValueError):
+                        starter.partition_width(1, 3, n)
                 except NotImplementedError:
                     self.skipTest("implement partition_width in starter.py")
-                with self.assertRaises(ValueError):
-                    starter.partition_width(1, 3, n)
 
     def test_invalid_sample_selector_is_rejected(self):
         try:
-            starter.sample_point(0, 2, 2, 0, "center")
+            with self.assertRaises(ValueError):
+                starter.sample_point(0, 2, 2, 0, "center")
         except NotImplementedError:
             self.skipTest("implement sample_point in starter.py")
-        with self.assertRaises(ValueError):
-            starter.sample_point(0, 2, 2, 0, "center")
 
     def test_out_of_range_sample_index_is_rejected(self):
         try:
-            starter.sample_point(0, 2, 2, 2, "left")
+            with self.assertRaises(IndexError):
+                starter.sample_point(0, 2, 2, 2, "left")
         except NotImplementedError:
             self.skipTest("implement sample_point in starter.py")
-        with self.assertRaises(IndexError):
-            starter.sample_point(0, 2, 2, 2, "left")
 
     def test_invalid_partition_count_type_is_rejected(self):
         try:
-            starter.partition_width(0, 2, 2.5)
+            with self.assertRaises(ValueError):
+                starter.partition_width(0, 2, 2.5)
         except NotImplementedError:
             self.skipTest("implement partition_width in starter.py")
-        with self.assertRaises(ValueError):
-            starter.partition_width(0, 2, 2.5)
 
 
 if __name__ == "__main__":

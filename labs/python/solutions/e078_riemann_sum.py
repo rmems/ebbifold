@@ -23,10 +23,11 @@ def partition_points(a: float, b: float, n: int) -> tuple[float, ...]:
 def sample_point(
     a: float, b: float, n: int, index: int, method: str
 ) -> float:
-    points = partition_points(a, b, n)
-    if not isinstance(index, int) or not 0 <= index < n:
+    width = partition_width(a, b, n)
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < n:
         raise IndexError("index must identify a subinterval")
-    left, right = points[index], points[index + 1]
+    left = a + index * width
+    right = b if index == n - 1 else a + (index + 1) * width
     if method == "left":
         return left
     if method == "right":
