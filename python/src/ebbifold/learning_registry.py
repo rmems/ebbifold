@@ -132,8 +132,24 @@ def _check_resource(context: dict[str, Any], resource: dict) -> None:
     errors = context["errors"]
     sections = context["sections"]
     media_assets = context["media_assets"]
-    if resource["contentCoverage"] == "published" and not (resource["contentRef"] or resource["mediaAssetId"]):
-        errors.append(f"{source}: published resource {resource['id']} has no content reference")
+    if resource["contentCoverage"] == "published":
+        _check_published_resource(context, resource)
+    _check_resource_links(context, resource)
+
+
+def _check_published_resource(context, resource):
+    if resource["contentRef"]:
+        return
+    if resource["mediaAssetId"]:
+        return
+    context["errors"].append(f"{context['source']}: published resource {resource['id']} has no content reference")
+
+
+def _check_resource_links(context: dict[str, Any], resource: dict) -> None:
+    source = context["source"]
+    errors = context["errors"]
+    sections = context["sections"]
+    media_assets = context["media_assets"]
     section = sections.get(resource["sectionId"])
     if section is None or section[0] != resource["courseId"]:
         errors.append(
@@ -180,6 +196,13 @@ def _check_learning_record(context: dict[str, Any], collection: str, record: dic
             f"{source}: {collection[:-1]} {record['id']} has unknown or mismatched "
             f"section {record['sectionId']}"
         )
+    _check_record_competencies(context, collection, record, section)
+
+
+def _check_record_competencies(context, collection, record, section):
+    source = context["source"]
+    errors = context["errors"]
+    competencies = context["competencies"]
     for competency_id in record.get("competencyIds", []):
         competency = competencies.get(competency_id)
         if competency is None:
@@ -207,6 +230,16 @@ def _check_prerequisites(context: dict[str, Any]) -> None:
     edges = payload["prerequisiteEdges"]
     graph: dict[str, set[str]] = defaultdict(set)
     indegree = {competency_id: 0 for competency_id in competencies}
+    _add_prerequisite_edges(context, graph, indegree)
+    if _has_cycle(graph, indegree):
+        errors.append(f"{source}: prerequisite references contain a cycle")
+
+
+def _add_prerequisite_edges(context, graph, indegree):
+    edges = context["payload"]["prerequisiteEdges"]
+    competencies = context["competencies"]
+    source = context["source"]
+    errors = context["errors"]
     for edge in edges:
         before = edge["fromCompetencyId"]
         after = edge["toCompetencyId"]
@@ -214,11 +247,11 @@ def _check_prerequisites(context: dict[str, Any]) -> None:
             errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {before}")
         if after not in competencies:
             errors.append(f"{source}: prerequisite {edge['id']} has unknown competency {after}")
-        if before in competencies and after in competencies and after not in graph[before]:
+        if before not in competencies or after not in competencies:
+            continue
+        if after not in graph[before]:
             graph[before].add(after)
             indegree[after] += 1
-    if _has_cycle(graph, indegree):
-        errors.append(f"{source}: prerequisite references contain a cycle")
 
 
 def _has_cycle(graph, indegree):
@@ -269,6 +302,15 @@ def _validate_schema(payload: dict, repo_root: Path | None, source: str) -> None
         raise RegistryValidationError(details)
 
 
+def _registry_context(payload, source, errors, register):
+    context = {"payload": payload, "source": source, "errors": errors, "register": register,
+               "sections": {}, "course_codes": set()}
+    for name, key in (("tracks", "tracks"), ("series", "series"), ("courses", "courses"),
+                      ("competencies", "competencies"), ("resources", "resources"), ("media_assets", "mediaAssets")):
+        context[name] = {item["id"]: item for item in payload[key]}
+    return context
+
+
 def validate_registry(
     payload: dict[str, Any],
     *,
@@ -287,17 +329,7 @@ def validate_registry(
             errors.append(f"{source}: duplicate id {record_id!r} at {location}")
         ids.add(record_id)
 
-    tracks = {track["id"]: track for track in payload["tracks"]}
-    series = {item["id"]: item for item in payload["series"]}
-    courses = {course["id"]: course for course in payload["courses"]}
-    competencies = {item["id"]: item for item in payload["competencies"]}
-    resources = {item["id"]: item for item in payload["resources"]}
-    media_assets = {item["id"]: item for item in payload["mediaAssets"]}
-    sections: dict[str, tuple[str, str, dict[str, Any]]] = {}
-    course_codes: set[str] = set()
-
-
-    context = {name: value for name, value in locals().items()}
+    context = _registry_context(payload, source, errors, register)
     _register_and_check_courses(context)
     _check_competencies_and_resources(context)
     _check_learning_records(context)
