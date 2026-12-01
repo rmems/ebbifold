@@ -1,0 +1,62 @@
+"""Mastery reporting — demonstrated mastery from independent evidence only.
+
+A subject is "demonstrated" only when the learner's own independent work
+shows it: an independent implementation, a successful delayed recall, or an
+explicitly recorded mastery demonstration. Views and assisted practice are
+reported as engagement, never as mastery. Assisted events cannot promote a
+subject no matter how many accumulate.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import datetime
+
+from .events import INDEPENDENT_EVIDENCE
+
+
+def mastery_report(events: list[dict]) -> dict:
+    """Summarize evidence per subject reference."""
+    by_subject: dict[str, list] = defaultdict(list)
+    for event in events:
+        by_subject[event["subject_ref"]].append(event)
+    subjects = {}
+    for ref, items in by_subject.items():
+        independent = [e for e in items if e["event_type"] in INDEPENDENT_EVIDENCE]
+        engagement = [e for e in items if e["event_type"] not in INDEPENDENT_EVIDENCE]
+        subjects[ref] = {
+            "demonstrated": bool(independent),
+            "independent_evidence": len(independent),
+            "engagement_events": len(engagement),
+            "evidence_types": sorted({e["event_type"] for e in independent}),
+        }
+    return {
+        "subjects": subjects,
+        "demonstrated_count": sum(1 for s in subjects.values() if s["demonstrated"]),
+        "note": "demonstrated mastery reflects independent evidence only; engagement is reported separately",
+    }
+
+
+def retention_curve(events: list[dict]) -> list[dict]:
+    """Recall success rate by delay bucket, for retention evaluation (#45).
+
+    delayed_recall events carry details.delay_days and details.success.
+    Buckets: 0-1, 1-3, 3-7, 7-30, 30+ days.
+    """
+    buckets: dict[str, list] = {"0-1": [], "1-3": [], "3-7": [], "7-30": [], "30+": []}
+    for event in events:
+        if event["event_type"] != "delayed_recall":
+            continue
+        delay = event["details"].get("delay_days")
+        success = bool(event["details"].get("success"))
+        if delay is None:
+            continue
+        bucket = "0-1" if delay <= 1 else "1-3" if delay <= 3 else "3-7" if delay <= 7 else "7-30" if delay <= 30 else "30+"
+        buckets[bucket].append(success)
+    return [
+        {
+            "bucket": bucket,
+            "attempts": len(results),
+            "success_rate": (sum(results) / len(results)) if results else None,
+        }
+        for bucket, results in buckets.items()
+    ]
