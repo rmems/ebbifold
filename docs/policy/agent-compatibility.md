@@ -22,7 +22,7 @@ before autonomous work.
 | Cursor | 3.31.15 | Reads root `AGENTS.md`; `.cursor/rules` not used here | Root + adapters | Disposable task: confirm policy adherence | Manual startup prompt | verified |
 | Claude Code | — | Reads `CLAUDE.md` (not used here) | Root + adapters | Manual bootstrap | Manual `CLAUDE.md` pointer | untested |
 | Junie | 26.11.3 | Project guidelines + CLI behavior | Root + adapters | In-session: confirm learner boundary honored | Startup prompt | verified |
-| Devin | 3000.14.30821 | Repository instructions / knowledge or task bootstrap | Root + adapters | Manual bootstrap | Manual startup prompt | untested |
+| Devin | 3000.14.30821 | Repository instructions / knowledge or task bootstrap | Root + adapters | 2026-11-30 session: followed learner boundary, left core exercise implementations unimplemented, authored only scaffolding/tests/docs | Manual startup prompt | verified |
 | GitHub Copilot | — | Repository instructions | Root + adapters | Manual bootstrap | Repository-instructions pointer | untested |
 | OpenCode | 0.40.x | — | Root + adapters | Manual bootstrap | Manual startup prompt | untested |
 | Hermes | — | — | Root + adapters | Manual bootstrap | Manual startup prompt | untested |

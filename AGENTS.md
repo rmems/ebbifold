@@ -16,6 +16,13 @@ TypeScript application was retired after golden-fixture parity was captured.
 Content under `open-content/` is a frozen, verified corpus. This repository is a
 fork of `todd866/cohort` (MIT software; CC BY 4.0 educational content).
 
+The inherited medical corpus (`open-content/usmle/`, `open-content/modules/`)
+is a regression-only fixture, not a study path or product surface. Do not
+delete any of it without the owner decision recorded in
+`docs/inventory/medical-retirement.md`. License, copyright, and attribution
+rules are audited in `docs/licensing/audit.md`; preserve every inherited
+notice.
+
 ## Engineering conventions
 
 - Python 3.12+, managed with `uv`; test with `pytest`; lint with `Ruff`.
