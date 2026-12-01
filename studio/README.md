@@ -8,8 +8,13 @@ videos. Runs independently of the dashboard and the core python package.
 ```
 cd studio
 uv venv --python 3.12 .venv
-uv pip install --python .venv/Scripts/python.exe manim "numpy<3" imageio-ffmpeg pytest
+uv pip install --python .venv/Scripts/python.exe -r requirements-lock.txt pytest
 ```
+
+`requirements-lock.txt` is the install source of truth; the dependency
+ranges in `pyproject.toml` must always include the locked versions. When
+upgrading, regenerate the lock (`uv pip compile pyproject.toml -o
+requirements-lock.txt` or equivalent) and commit both together.
 
 The virtualenv and all render output stay out of git.
 
@@ -40,8 +45,11 @@ Final quality (1080p60):
 ```
 
 SVG/PNG export: manim renders stills with `--format png` or `--format svg` —
-useful for worksheet figures and thumbnails. Silent MP4 output is the
-default; audio is muxed later in your editor, alongside your own narration.
+useful for worksheet figures and thumbnails. Stills rendered by invoking
+manim directly are outside the manifest guarantee (no provenance record,
+no ffmpeg shim) — only MP4s rendered through `ebbifold_studio.render`
+carry manifests. Silent MP4 output is the default; audio is muxed later
+in your editor, alongside your own narration.
 
 ## What renders here
 
@@ -64,8 +72,11 @@ gambling-harm, gaming/AI-electricity, and artificial-neuron videos.
 
 Every render through `render.py` writes a JSON manifest under
 `renders/manifests/` recording the scene, quality, inputs, output, and
-timestamps. Export workflows require a valid manifest — artifacts without
-provenance do not leave the machine.
+timestamps. Pass trace inputs explicitly so provenance is complete:
+`... CasinoHouseEdge -ql --input path/to/trace.csv`. Export workflows
+will require a valid manifest (planned — the enforcement gate ships with
+the export workflows, not this PR); artifacts without provenance do not
+leave the machine.
 
 ## Ownership boundary
 

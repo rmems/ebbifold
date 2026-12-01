@@ -2,9 +2,9 @@
 name = "ebbifold-studio"
 version = "0.1.0"
 description = "Manim mathematical animation studio — isolated render pipeline"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
-    "manim>=0.18.1,<0.19",
+    "manim>=0.22.1,<0.23",
     "numpy>=1.26,<3",
     "imageio-ffmpeg>=0.4.9",
 ]

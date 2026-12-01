@@ -15,7 +15,7 @@ Typesetting note: equations use plain Unicode text so the scaffold renders
 without a LaTeX installation. Once MiKTeX is installed (see the studio
 README), swap the Text calls for MathTex to get typeset mathematics.
 """
-from manim import FadeIn, Scene, Text, Write, DOWN, UP
+from manim import FadeIn, FadeOut, Scene, Text, VGroup, Write, DOWN, UP
 
 POCKETS = 38
 PAYOUT = 35
@@ -50,24 +50,30 @@ class CasinoHouseEdge(Scene):
         self.play(FadeIn(bet), run_time=0.8)
         self.play(FadeIn(note), run_time=0.4)
         self.wait(0.5)
+        self._beat = VGroup(bet, note)
 
     def odds_gap(self):
         # LEARNER: the heart of the video — true odds 37:1 against payout
         # 35:1, visualized so the gap is seen rather than stated.
-        gap = Text(f"true odds 37:1   vs   payout {PAYOUT}:1").scale(0.55)
+        gap = Text(f"true odds {POCKETS - 1}:1   vs   payout {PAYOUT}:1").scale(0.55)
+        self.play(FadeOut(self._beat), run_time=0.4)
         self.play(Write(gap), run_time=0.8)
         self.wait(0.5)
+        self._beat = VGroup(gap)
 
     def expectation(self):
         # LEARNER: derive the per-round expectation from the wheel arithmetic.
         ev = Text("E[X] = 35\u00b7(1/38) \u2212 1\u00b7(37/38) = \u22122/38 \u2248 \u22125.3%").scale(0.5)
+        self.play(FadeOut(self._beat), run_time=0.4)
         self.play(Write(ev), run_time=1.0)
         self.wait(0.5)
+        self._beat = VGroup(ev)
 
     def long_run(self):
         # LEARNER: connect expectation to long-run frequencies — ideally with
         # an animated bankroll walk from your own verified simulation output.
         closing = Text("the house edge is arithmetic, not luck").scale(0.55)
+        self.play(FadeOut(self._beat), run_time=0.4)
         closing.to_edge(DOWN)
         self.play(FadeIn(closing), run_time=0.8)
         self.wait(0.5)

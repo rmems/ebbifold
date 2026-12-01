@@ -58,6 +58,8 @@ def write_manifest(manifest, directory):
 def validate_manifest(path):
     """Raise ValueError unless the manifest is complete and well-formed."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("manifest must be a JSON object")
     missing = REQUIRED_KEYS - set(data)
     if missing:
         raise ValueError(f"manifest missing keys: {sorted(missing)}")
@@ -65,4 +67,6 @@ def validate_manifest(path):
         raise ValueError("inputs must be a list")
     if data["finished_at"] is None:
         raise ValueError("manifest was never finalized")
+    if not data["manim_version"]:
+        raise ValueError("manifest does not record the manim version")
     return data
