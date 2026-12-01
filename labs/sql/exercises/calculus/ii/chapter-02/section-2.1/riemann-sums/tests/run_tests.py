@@ -11,7 +11,6 @@ skipped, exactly like unimplemented starters in the other workspaces.
 Run from the exercise directory:  python tests/run_tests.py
 """
 import sqlite3
-import sys
 import unittest
 from pathlib import Path
 
