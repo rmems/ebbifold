@@ -47,7 +47,9 @@ def finalize(manifest, manim_version):
 def write_manifest(manifest, directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    name = f"{manifest['scene_class']}-{manifest['quality']}{MANIFEST_SUFFIX}"
+    digits = "".join(c for c in manifest["started_at"] if c.isdigit())
+    stamp = digits[:14]  # YYYYMMDDHHMMSS — collisions need same-second reruns
+    name = f"{manifest['scene_class']}-{manifest['quality']}-{stamp}{MANIFEST_SUFFIX}"
     path = directory / name
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return path

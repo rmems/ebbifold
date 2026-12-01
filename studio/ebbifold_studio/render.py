@@ -19,7 +19,8 @@ def ensure_ffmpeg_shim():
     """Manim shells out to `ffmpeg`; imageio-ffmpeg ships the binary under a
     versioned name. Copy it once into .venv/ffmpeg-bin/ffmpeg.exe."""
     bin_dir = STUDIO / ".venv" / "ffmpeg-bin"
-    target = bin_dir / "ffmpeg.exe"
+    binary = "ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
+    target = bin_dir / binary
     if target.exists():
         return bin_dir
     import imageio_ffmpeg

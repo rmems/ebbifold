@@ -38,9 +38,13 @@ def load_bankroll_series(path):
     rounds, values = [], []
     with open(path, newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
+        if not {"round", "bankroll"} <= set(reader.fieldnames or ()):
+            raise ValueError(f"bankroll CSV must have round,bankroll columns in {path}")
         for row in reader:
             rounds.append(int(row["round"]))
             values.append(float(row["bankroll"]))
+    if not values:
+        raise ValueError(f"empty bankroll series: {path}")
     if rounds != sorted(rounds):
         raise ValueError("rounds must be ascending")
     return values
