@@ -29,6 +29,17 @@ class KnowtTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_flashcard_tsv(path)
 
+    def test_notes_preamble_preserved(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "notes.md"
+            path.write_text("intro before headings
+# First
+body
+", encoding="utf-8")
+            notes = parse_notes_markdown(path)
+            self.assertIn("intro before headings", notes.get("preamble", ""))
+
     def test_notes_outline_preserves_structure(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

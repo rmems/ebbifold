@@ -59,6 +59,7 @@ def parse_notes_markdown(path) -> dict:
     sections = []
     title = path.stem
     current = None
+    preamble = ""
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith("#"):
             level = len(line) - len(line.lstrip("#"))
@@ -69,4 +70,9 @@ def parse_notes_markdown(path) -> dict:
             sections.append(current)
         elif current is not None:
             current["body"] += line + "\n"
-    return {"title": title, "sections": sections, "source_file": path.name}
+        else:
+            preamble += line + "\n"
+    result = {"title": title, "sections": sections, "source_file": path.name}
+    if preamble.strip():
+        result["preamble"] = preamble
+    return result
