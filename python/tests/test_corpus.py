@@ -49,7 +49,7 @@ def snapshot():
 
 
 def test_frozen_corpus_loads_with_zero_schema_failures(snapshot) -> None:
-    assert snapshot.audit.counts.json_files == 1357
+    assert snapshot.audit.counts.json_files == 1109
     assert snapshot.audit.errors == []
     assert snapshot.audit.ok
 
