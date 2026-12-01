@@ -20,10 +20,17 @@ def mastery_report(events: list[dict]) -> dict:
         by_subject[event["subject_ref"]].append(event)
     subjects = {}
     for ref, items in by_subject.items():
+        def counts_as_evidence(event) -> bool:
+            if event["event_type"] == "delayed_recall":
+                # Only a successful recall is evidence — failures and
+                # success-less records never demonstrate mastery.
+                return event["details"].get("success") is True
+            return event["details"].get("success", True) is not False
+
         independent = [
             e for e in items
             if e["event_type"] in INDEPENDENT_EVIDENCE
-            and e["details"].get("success", True) is not False
+            and counts_as_evidence(e)
         ]
         engagement = [e for e in items if e["event_type"] not in INDEPENDENT_EVIDENCE]
         subjects[ref] = {
@@ -50,7 +57,7 @@ def retention_curve(events: list[dict]) -> list[dict]:
         if event["event_type"] != "delayed_recall":
             continue
         delay = event["details"].get("delay_days")
-        success = bool(event["details"].get("success"))
+        success = event["details"].get("success") is True
         if delay is None:
             continue
         bucket = "0-1" if delay <= 1 else "1-3" if delay <= 3 else "3-7" if delay <= 7 else "7-30" if delay <= 30 else "30+"
@@ -63,3 +70,30 @@ def retention_curve(events: list[dict]) -> list[dict]:
         }
         for bucket, results in buckets.items()
     ]
+
+
+def main(argv=None) -> int:
+    """CLI: print the mastery report or retention curve from the event ledger."""
+    import argparse
+    import json as jsonlib
+
+    from .events import EventStore, default_store_path
+
+    parser = argparse.ArgumentParser(description="mastery evidence report (read-only)")
+    parser.add_argument("--retention", action="store_true", help="show the recall-by-delay curve instead")
+    parser.add_argument("--db", default=str(default_store_path()))
+    args = parser.parse_args(argv)
+    store = EventStore(args.db)
+    try:
+        events = store.events()
+    finally:
+        store.close()
+    report = retention_curve(events) if args.retention else mastery_report(events)
+    print(jsonlib.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main())

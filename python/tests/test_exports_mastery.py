@@ -84,7 +84,7 @@ class ExportTests(unittest.TestCase):
         path = Path(directory) / "render.manifest.json"
         path.write_text(json.dumps({
             "scene_module": "scenes/demo.py", "scene_class": "Demo", "quality": "-ql",
-            "inputs": [], "output": "out.mp4", "started_at": "t", "finished_at": "t2",
+            "inputs": [], "output": "render.mp4", "started_at": "t", "finished_at": "t2",
             "manim_version": "0.18.1",
         }), encoding="utf-8")
         return path
@@ -139,8 +139,8 @@ class ExportTests(unittest.TestCase):
             second = self.make_artifact(sub_b)
             with self.assertRaises(ValueError):
                 stage_bundle(tmp, [
-                    {"path": str(first), "attribution": "x", "provenance": {"source": "y"}},
-                    {"path": str(second), "attribution": "x", "provenance": {"source": "y"}},
+                    {"path": str(first), "attribution": "x", "provenance": {"source": "y"}, "references": {"competency_ids": ["c"]}},
+                    {"path": str(second), "attribution": "x", "provenance": {"source": "y"}, "references": {"competency_ids": ["c"]}},
                 ], "collision-bundle")
 
     def test_restaging_voids_prior_approval(self):
@@ -150,7 +150,7 @@ class ExportTests(unittest.TestCase):
             bundle.mkdir()
             (bundle / "OWNER-APPROVED.txt").write_text("stale approval\n", encoding="utf-8")
             stage_bundle(tmp, [
-                {"path": str(artifact), "attribution": "x", "provenance": {"source": "y"}}
+                {"path": str(artifact), "attribution": "x", "provenance": {"source": "y"}, "references": {"competency_ids": ["c"]}}
             ], "restage")
             self.assertFalse((bundle / "OWNER-APPROVED.txt").exists())
             with self.assertRaises(PermissionError):
@@ -166,6 +166,94 @@ class ExportTests(unittest.TestCase):
                     "attribution": "x",
                     "provenance": {"source": "studio render"},
                 }], "no-manifest")
+
+
+
+class ExportSecurityTests(unittest.TestCase):
+    """Regression tests for the approval-gate hardening."""
+
+    def make_file(self, directory, name, content=b"x"):
+        path = Path(directory) / name
+        path.write_bytes(content)
+        return path
+
+    def artifact(self, path):
+        return {
+            "path": str(path),
+            "attribution": "x",
+            "provenance": {"source": "y"},
+            "references": {"competency_ids": ["c"]},
+        }
+
+    def test_reserved_filename_artifact_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            evil = self.make_file(tmp, "OWNER-APPROVED.txt")
+            with self.assertRaises(ValueError):
+                stage_bundle(tmp, [self.artifact(evil)], "b")
+
+    def test_bundle_name_traversal_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = self.make_file(tmp, "a.bin")
+            for bad in ("../escape", "/absolute", ".."):
+                with self.assertRaises(ValueError):
+                    stage_bundle(tmp, [self.artifact(artifact)], bad)
+
+    def test_tampered_artifact_fails_finalize(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = self.make_file(tmp, "a.bin")
+            stage_bundle(tmp, [self.artifact(artifact)], "b")
+            staging = Path(tmp) / "b"
+            (staging / "OWNER-APPROVED.txt").write_text("approved" + chr(10), encoding="utf-8")
+            (staging / "a.bin").write_bytes(b"tampered")
+            with self.assertRaises(ValueError):
+                finalize_for_publish(tmp, "b")
+
+
+class EventIntegrityTests(unittest.TestCase):
+    def make_store(self, tmp):
+        return EventStore(Path(tmp) / "events.sqlite3")
+
+    def test_delayed_recall_requires_valid_details(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self.make_store(tmp)
+            with self.assertRaises(ValueError):
+                store.record("delayed_recall", "s", {"delay_days": 3})  # no success bool
+            with self.assertRaises(ValueError):
+                store.record("delayed_recall", "s", {"success": True})  # no delay
+            store.close()
+
+    def test_failed_recall_never_demonstrates_mastery(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self.make_store(tmp)
+            store.record("delayed_recall", "s", {"delay_days": 2, "success": False})
+            report = mastery_report(store.events())
+            self.assertFalse(report["subjects"]["s"]["demonstrated"])
+            store.close()
+
+    def test_empty_subject_ref_does_not_broaden_query(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self.make_store(tmp)
+            store.record("material_viewed", "a")
+            store.record("material_viewed", "b")
+            self.assertEqual(len(store.events("")), 0)
+            self.assertEqual(len(store.events(None)), 2)
+            store.close()
+
+    def test_timestamps_normalized_to_utc(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self.make_store(tmp)
+            store.record("material_viewed", "a", occurred_at="2026-01-01T12:00:00+05:00")
+            stamp = store.events()[0]["occurred_at"]
+            self.assertIn("+00:00", stamp)
+            self.assertTrue(stamp.startswith("2026-01-01T07:00"))
+            store.close()
 
 
 if __name__ == "__main__":

@@ -54,16 +54,31 @@ class EventStore:
     def record(self, event_type: str, subject_ref: str, details: dict | None = None, occurred_at: str | None = None):
         if event_type not in EVENT_TYPES:
             raise ValueError(f"unknown event type: {event_type}")
+        payload = details or {}
+        if event_type == "delayed_recall":
+            delay = payload.get("delay_days")
+            if not isinstance(delay, (int, float)) or isinstance(delay, bool) or delay < 0:
+                raise ValueError("delayed_recall requires non-negative numeric details.delay_days")
+            if not isinstance(payload.get("success"), bool):
+                raise ValueError("delayed_recall requires boolean details.success")
+        if occurred_at is None:
+            stamp = datetime.now(timezone.utc).isoformat()
+        else:
+            # Normalize to UTC so text ordering matches chronological ordering.
+            parsed = datetime.fromisoformat(occurred_at)
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            stamp = parsed.astimezone(timezone.utc).isoformat()
         self.db.execute(
             "INSERT INTO learning_events (event_type, subject_ref, occurred_at, details) VALUES (?, ?, ?, ?)",
-            (event_type, subject_ref, occurred_at or datetime.now(timezone.utc).isoformat(), json.dumps(details or {})),
+            (event_type, subject_ref, stamp, json.dumps(payload)),
         )
         self.db.commit()
 
     def events(self, subject_ref: str | None = None) -> list[dict]:
         query = "SELECT event_type, subject_ref, occurred_at, details FROM learning_events"
         args: tuple = ()
-        if subject_ref:
+        if subject_ref is not None:
             query += " WHERE subject_ref = ?"
             args = (subject_ref,)
         rows = self.db.execute(query + " ORDER BY occurred_at", args).fetchall()
