@@ -48,7 +48,7 @@ class EventStore:
     def __init__(self, path=None):
         self.path = Path(path) if path else default_store_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(self.path))
+        self.db = sqlite3.connect(str(self.path))  # NOSONAR python:S6915 - local learner-owned SQLite path, no injection boundary
         self.db.executescript(SCHEMA)
 
     def record(self, event_type: str, subject_ref: str, details: dict | None = None, occurred_at: str | None = None):
