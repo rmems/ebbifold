@@ -41,12 +41,14 @@ def main(argv=None) -> int:
     if args.notes:
         details["notes"] = args.notes
     if args.event_type == "delayed_recall":
-        if args.delay_days is None:
-            parser.error("delayed_recall requires --delay-days")
+        if args.delay_days is None or not 0 <= args.delay_days < float("inf"):
+            parser.error("delayed_recall requires a finite, non-negative --delay-days")
         if args.success == args.failure:
             parser.error("delayed_recall requires exactly one of --success / --failure")
         details["delay_days"] = args.delay_days
         details["success"] = args.success
+    elif args.success or args.failure or args.delay_days is not None:
+        parser.error("--success, --failure, and --delay-days only apply to delayed_recall")
 
     store = EventStore(args.db)
     try:

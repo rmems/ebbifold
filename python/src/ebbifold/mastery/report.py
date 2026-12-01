@@ -25,7 +25,7 @@ def mastery_report(events: list[dict]) -> dict:
                 # Only a successful recall is evidence — failures and
                 # success-less records never demonstrate mastery.
                 return event["details"].get("success") is True
-            return event["details"].get("success", True) is not False
+            return event["details"].get("success", True) is True
 
         independent = [
             e for e in items
@@ -90,6 +90,10 @@ def main(argv=None) -> int:
     parser.add_argument("--retention", action="store_true", help="show the recall-by-delay curve instead")
     parser.add_argument("--db", default=str(default_store_path()))
     args = parser.parse_args(argv)
+    import os
+
+    if not os.path.exists(args.db):
+        parser.error(f"no event ledger at {args.db} — record events with python -m ebbifold.mastery.record first")
     store = EventStore(args.db)
     try:
         events = store.events()
