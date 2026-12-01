@@ -55,6 +55,30 @@ def validate_render_manifest(path) -> dict:
     return data
 
 
+def validate_artifact(artifact: dict) -> Path:
+    """Fail-closed validation of one artifact; returns its source path."""
+    if not artifact.get("attribution") or not artifact.get("provenance"):
+        raise ValueError(f"artifact refused — attribution and provenance required: {artifact.get('path')}")
+    if not artifact.get("references"):
+        raise ValueError(f"artifact refused — lesson/competency references required: {artifact.get('path')}")
+    source = Path(artifact["path"])
+    if source.name in RESERVED_FILENAMES:
+        raise ValueError(f"artifact refused — reserved control filename: {source.name}")
+    if not source.exists():
+        raise ValueError(f"artifact missing: {source}")
+    if artifact.get("kind") == "manim-render":
+        manifest_ref = (artifact.get("provenance") or {}).get("manifest")
+        if not manifest_ref:
+            raise ValueError("manim-render artifacts require provenance.manifest")
+        manifest_path = Path(manifest_ref)
+        if not manifest_path.is_absolute():
+            manifest_path = source.parent / manifest_ref
+        manifest = validate_render_manifest(manifest_path)
+        if Path(manifest["output"]).name != source.name:
+            raise ValueError(f"render manifest does not describe artifact: {source.name}")
+    return source
+
+
 def stage_bundle(staging_dir, artifacts: list[dict], bundle_name: str) -> dict:
     """Stage an export locally. artifacts: [{"path", "kind", "attribution", "provenance", "references"}].
 
@@ -72,25 +96,7 @@ def stage_bundle(staging_dir, artifacts: list[dict], bundle_name: str) -> dict:
         stale_approval.unlink()  # restaging changes contents: prior approval is void
     record_entries = []
     for artifact in artifacts:
-        if not artifact.get("attribution") or not artifact.get("provenance"):
-            raise ValueError(f"artifact refused — attribution and provenance required: {artifact.get('path')}")
-        if not artifact.get("references"):
-            raise ValueError(f"artifact refused — lesson/competency references required: {artifact.get('path')}")
-        source = Path(artifact["path"])
-        if source.name in RESERVED_FILENAMES:
-            raise ValueError(f"artifact refused — reserved control filename: {source.name}")
-        if not source.exists():
-            raise ValueError(f"artifact missing: {source}")
-        if artifact.get("kind") == "manim-render":
-            manifest_ref = (artifact.get("provenance") or {}).get("manifest")
-            if not manifest_ref:
-                raise ValueError("manim-render artifacts require provenance.manifest")
-            manifest_path = Path(manifest_ref)
-            if not manifest_path.is_absolute():
-                manifest_path = source.parent / manifest_ref
-            manifest = validate_render_manifest(manifest_path)
-            if Path(manifest["output"]).name != source.name:
-                raise ValueError(f"render manifest does not describe artifact: {source.name}")
+        source = validate_artifact(artifact)
         destination = staging / source.name
         shutil.copy2(source, destination)
         record_entries.append({

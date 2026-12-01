@@ -46,6 +46,13 @@ def mastery_report(events: list[dict]) -> dict:
     }
 
 
+def delay_bucket(delay: float) -> str:
+    for limit, label in ((1, "0-1"), (3, "1-3"), (7, "3-7"), (30, "7-30")):
+        if delay <= limit:
+            return label
+    return "30+"
+
+
 def retention_curve(events: list[dict]) -> list[dict]:
     """Recall success rate by delay bucket, for retention evaluation (#45).
 
@@ -60,7 +67,7 @@ def retention_curve(events: list[dict]) -> list[dict]:
         success = event["details"].get("success") is True
         if delay is None:
             continue
-        bucket = "0-1" if delay <= 1 else "1-3" if delay <= 3 else "3-7" if delay <= 7 else "7-30" if delay <= 30 else "30+"
+        bucket = delay_bucket(delay)
         buckets[bucket].append(success)
     return [
         {
