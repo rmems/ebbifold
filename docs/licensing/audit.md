@@ -15,11 +15,13 @@ proposed.
 | Scheduler/manifold golden fixtures (`python/tests/fixtures/`) | MIT (with engine) | MD3 Contributors | Exported from upstream TypeScript for parity; see `docs/typescript-cutover.md` |
 | Root `LICENSE` | MIT | 2025–2026 MD3 Contributors | Inherited upstream notice — **must be preserved verbatim** |
 | `LICENSE-CONTENT.md` | CC BY 4.0 grant text + exceptions | MD3 contributors (attribution string) | Inherited content boundary |
-| E078 calculus corpus (`open-content/calculus/`) | CC BY 4.0 | authored for ebbifold (#32); attribution string currently "MD3 contributors" ⚠ see §3 | Original work authored in this fork |
+| E078 calculus corpus (`open-content/calculus/`) | CC BY 4.0 | authored for ebbifold (#32); all 13 provenance envelopes record attribution "ebbifold contributors" | Original work authored in this fork |
 | Inherited USMLE/module/card banks (`open-content/usmle/`, `open-content/modules/`) | CC BY 4.0 (MD3-owned items); per-source terms for evidence quotes | MD3 contributors | Inherited, frozen, regression-only (#61) |
 | `open-content/medical-figures/` | MIT (nested `LICENSE`) | 2025–2026 MD3 Contributors | Inherited; proposed removal tranche in `docs/inventory/medical-retirement.md` |
-| `open-content/anatomy-scaffolds/` | MIT (nested `LICENSE` files) | 2025–2026 MD3 Contributors | Inherited; proposed removal tranche |
-| `open-content/gamsat/` | unsettled ⚠ | unknown | Inherited passages; no license file found in-tree; proposed removal tranche |
+| `open-content/anatomy-scaffolds/` (except `focus-figures/`) | MIT (nested `LICENSE` files) | 2025–2026 MD3 Contributors | Inherited; proposed removal tranche |
+| `open-content/anatomy-scaffolds/focus-figures/` | CC BY 4.0-style adaptation notice (nested `LICENSE` is not MIT) | adapted from public-domain Gray's Anatomy plates | Inherited; proposed removal tranche — reuse terms differ from the MIT scaffolds |
+| `open-content/gamsat/` structured records | CC BY 4.0 per in-record `licence` metadata | MD3 contributors (inherited) | Project-authored compilations with verified per-record metadata |
+| `open-content/gamsat/` quoted passages and source material | unsettled ⚠ | unknown | Inherited ACER quotations; rights review required before any use; quarantined; proposed removal tranche |
 | Course catalog (`curriculum/catalog-202607.json`) | factual metadata; CC BY 4.0 for original structure ⚠ | compilation of public program-guide facts | Factual course metadata is not copyrightable in the same way as prose; registry structure is original |
 | JSON schemas (`schemas/`) | MIT (with engine) ⚠ verify | authored in this fork | Contracts for registry/corpus/attempt records |
 | Labs (`labs/python/`) | MIT (with engine) ⚠ undocumented | authored in this fork (#33, #34) | Starter code, hints, reference solutions |
@@ -59,11 +61,10 @@ fork's own contributors.
 
 Open questions flagged for the owner:
 
-1. ⚠ The E078 corpus (`open-content/calculus/e078-v1.json`) records attribution
-   as "MD3 contributors" today although it was authored in this fork. Adopting
-   the proposal means updating its envelope and the digest-locked admission
-   fixtures — a deliberate, reviewable change. **Deferred to a follow-up; this
-   PR does not touch the frozen corpus.**
+1. The E078 corpus (`open-content/calculus/e078-v1.json`) already records
+   attribution as "ebbifold contributors" in all 13 provenance envelopes —
+   the committed metadata matches the proposal, and no envelope or fixture
+   change is needed. This question is recorded as resolved by inspection.
 2. ⚠ AI-assisted authorship: substantial new scaffolding is agent-generated
    under the owner's direction. Whether and how copyright attaches is an
    unsettled legal question; the proposal assigns ownership to "the ebbifold

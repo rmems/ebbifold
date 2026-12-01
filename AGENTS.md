@@ -13,7 +13,7 @@ adapters. Do not add a second full policy copy for any agent.
 Local-first personal AI-engineering study system. The Python package
 (`python/src/ebbifold/`) is the implementation of record; an upstream
 TypeScript application was retired after golden-fixture parity was captured.
-Content under `open-content/` is a frozen, verified corpus. This repository is a
+Content under `open-content/` is a frozen corpus; verified records only. Content with unresolved rights (currently `open-content/gamsat/`) is quarantined: it must not be used or redistributed until the owner resolves its license or removal. This repository is a
 fork of `todd866/cohort` (MIT software; CC BY 4.0 educational content).
 
 The inherited medical corpus (`open-content/usmle/`, `open-content/modules/`)

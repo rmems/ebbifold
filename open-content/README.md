@@ -1,8 +1,11 @@
 # Open educational content
 
 This directory holds redistributable educational content plus the frozen
-inherited regression corpus. It is deliberately separate from private course,
-textbook, deck, and social-media material, which must never be committed.
+inherited regression corpus. Content with unresolved rights (currently
+`gamsat/`) is quarantined and must not be redistributed until the owner
+approves its license or removal. It is deliberately separate from private
+course, textbook, deck, and social-media material, which must never be
+committed.
 
 Unless a file records another compatible licence, original educational content
 here is licensed under CC-BY-4.0 as described in `LICENSE-CONTENT.md`.

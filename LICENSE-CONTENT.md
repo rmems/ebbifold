@@ -4,7 +4,7 @@ This document is inherited from the upstream MD3 project and continues to
 govern the inherited content verbatim. "MD3" below refers to the upstream
 project and its contributors; their grant is preserved unchanged. Original
 educational content authored in this fork (for example the E078 calculus
-corpus) is licensed under the same CC BY 4.0 terms described here; see
+corpus) is proposed for licensing under the same CC BY 4.0 terms described here; see
 `docs/licensing/audit.md` for the ownership audit and proposed attribution
 wording pending owner review.
 

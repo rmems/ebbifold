@@ -87,9 +87,11 @@ Every record carries its provenance envelope, and admission is fail-closed:
 nothing unverified enters the bank.
 
 The inherited medical banks are retained solely as the regression oracle for
-corpus admission and scheduler behavior (#61). They are not a study path, not a
-product surface, and not medical advice; their proposed retirement tranche is
-tracked in `docs/inventory/medical-retirement.md` pending owner decision.
+corpus admission and scheduler behavior (#61). They are not a study path and
+not medical advice. The installed CLI and review API still load them as the
+explicit regression/demo surface for that oracle — this is a test fixture
+role, not a product surface. Their proposed retirement tranche is tracked in
+`docs/inventory/medical-retirement.md` pending owner decision.
 
 ## TypeScript cutover
 

@@ -46,7 +46,10 @@ Do not:
 - Extrapolate from a partial trace.
 
 Keep raw telemetry and private prompts out of Git. Save raw CSV and a session
-manifest in a timestamped folder under `C:\Users\Raul\Dev\Telemetry\ebbifold`.
+manifest in a timestamped folder under a local, gitignored telemetry directory
+configured per machine (for example `%LOCALAPPDATA%\ebbifold\telemetry` on
+Windows or `~/.local/share/ebbifold/telemetry` on Linux). Agents must not
+assume access to any author-specific filesystem path.
 
 ## Controlled vs. agentic work
 

@@ -14,8 +14,10 @@ before any destructive corpus deletion.
 - The corpus gate (`python/tests/test_corpus.py`) reads the real frozen corpus
   and asserts exact counts: **1357 JSON files, 556 Step 1 questions, 25 baseline
   items, 392 module questions, 2136 cloze cards**. `load_corpus` scans
-  `open-content/**` recursively (`rglob("*.json")`), so **every** JSON removal
-  under `open-content/` changes the regression oracle.
+  `open-content/**` recursively except `open-content/calculus/` (which has
+  its own independent gate), so every JSON removal under the regression
+  trees (`usmle/`, `modules/`, and the other medical banks) changes the
+  regression oracle. Calculus removals are governed by the calculus gate instead.
 
 ## Inventory
 

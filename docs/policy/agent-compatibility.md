@@ -18,10 +18,10 @@ before autonomous work.
 
 | Agent | Version | Discovery | Scope | Test evidence | Fallback | Status |
 |-------|---------|-----------|-------|---------------|----------|--------|
-| Codex (CLI) | 0.172.0 | Reads `AGENTS.md` at repo root; supports nested instructions | Root + `docs/policy/` adapters | Disposable task: confirm it follows the learner boundary and issue-linked commits | Manual startup prompt | verified |
-| Cursor | 3.31.15 | Reads root `AGENTS.md`; `.cursor/rules` not used here | Root + adapters | Disposable task: confirm policy adherence | Manual startup prompt | verified |
+| Codex (CLI) | 0.172.0 | Reads `AGENTS.md` at repo root; supports nested instructions | Root + `docs/policy/` adapters | Disposable task planned, not yet run | Manual startup prompt | documented-only |
+| Cursor | 3.31.15 | Reads root `AGENTS.md`; `.cursor/rules` not used here | Root + adapters | Disposable task planned, not yet run | Manual startup prompt | documented-only |
 | Claude Code | — | Reads `CLAUDE.md` (not used here) | Root + adapters | Manual bootstrap | Manual `CLAUDE.md` pointer | untested |
-| Junie | 26.11.3 | Project guidelines + CLI behavior | Root + adapters | In-session: confirm learner boundary honored | Startup prompt | verified |
+| Junie | 26.11.3 | Project guidelines + CLI behavior | Root + adapters | In-session check planned, not yet run | Startup prompt | documented-only |
 | Devin | 3000.14.30821 | Repository instructions / knowledge or task bootstrap | Root + adapters | 2026-11-30 session: followed learner boundary, left core exercise implementations unimplemented, authored only scaffolding/tests/docs | Manual startup prompt | verified |
 | GitHub Copilot | — | Repository instructions | Root + adapters | Manual bootstrap | Repository-instructions pointer | untested |
 | OpenCode | 0.40.x | — | Root + adapters | Manual bootstrap | Manual startup prompt | untested |
