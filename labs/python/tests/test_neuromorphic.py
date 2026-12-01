@@ -76,7 +76,7 @@ class NeuromorphicTests(unittest.TestCase):
         for spike in result["spike_times"][:3]:
             index = min(
                 range(len(result["times"])),
-                key=lambda i: abs(result["times"][i] - spike),
+                key=lambda i, spike=spike: abs(result["times"][i] - spike),
             )
             following = result["voltages"][min(index + 1, len(result["voltages"]) - 1)]
             self.assertLessEqual(following, -50.0)

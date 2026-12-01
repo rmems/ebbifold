@@ -83,8 +83,14 @@ class CoreCasinoTests(SkipMixin, unittest.TestCase):
     def test_gambler_ruin_unfair(self):
         prob = self.run_learner(starter.gambler_ruin_probability, 0.4, 9, 10)
         q_over_p = 0.6 / 0.4
-        expected = (1.0 - q_over_p**9) / (1.0 - q_over_p**10)
+        # ruin probability: ((q/p)^i - (q/p)^N) / (1 - (q/p)^N)
+        # — equivalently 1 - P(reaching target); the win formula
+        # (1-(q/p)^i)/(1-(q/p)^N) is the complement, NOT ruin.
+        expected = (q_over_p**9 - q_over_p**10) / (1.0 - q_over_p**10)
         self.assertAlmostEqual(prob, expected, places=9)
+        # cross-check: ruin + win must sum to 1
+        win = (1.0 - q_over_p**9) / (1.0 - q_over_p**10)
+        self.assertAlmostEqual(expected + win, 1.0, places=12)
 
     def test_gambler_ruin_boundaries(self):
         self.assertAlmostEqual(

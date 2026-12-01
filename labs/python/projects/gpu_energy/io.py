@@ -10,6 +10,7 @@ requires the optional dependencies `pandas` and `pyarrow`
 only the standard library and is what the tests exercise.
 """
 import csv
+import math
 from pathlib import Path
 
 #: Canonical column contract for power traces. Times are seconds since trace
@@ -42,9 +43,12 @@ def load_csv_trace(path):
 
 
 def validate_timestamps(times):
-    """Timestamps must be non-empty and strictly increasing."""
+    """Timestamps must be non-empty, finite, and strictly increasing."""
     if not times:
         raise ValueError("trace has no samples")
+    for value in times:
+        if not math.isfinite(value):
+            raise ValueError(f"non-finite timestamp: {value}")
     for earlier, later in zip(times, times[1:]):
         if later <= earlier:
             raise ValueError(f"timestamps must strictly increase: {earlier} then {later}")
@@ -54,7 +58,7 @@ def validate_timestamps(times):
 def validate_power(powers):
     """Power readings must be non-negative finite watts."""
     for value in powers:
-        if value != value or value < 0:
+        if not math.isfinite(value) or value < 0:
             raise ValueError(f"invalid power reading: {value}")
     return powers
 
@@ -73,12 +77,13 @@ def export_trace_csv(times, powers, path):
 
 
 def load_hf_parquet_batch(path_or_url):
-    """Load one telemetry parquet batch into (times, powers) lists.
+    """Load one telemetry parquet batch as a raw pandas DataFrame.
 
-    Requires the optional `pandas`/`pyarrow` dependencies — they are not
-    part of the core install because the lab is offline-first. Adapt the
-    column mapping to the batch schema after inspecting it once; record the
-    mapping you use in your experiment notes.
+    Returns the unmodified frame for inspection: column names vary between
+    telemetry batches, so inspect the schema first, then extract the time
+    and power columns yourself and record the mapping in your experiment
+    notes. Requires the optional `pandas`/`pyarrow` dependencies — they are
+    not part of the core install because the lab is offline-first.
     """
     try:
         import pandas as pd  # noqa: PLC0415 - intentional lazy optional import
