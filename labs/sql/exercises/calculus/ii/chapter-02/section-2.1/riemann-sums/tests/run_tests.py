@@ -64,7 +64,11 @@ class SqlRiemannSumTests(unittest.TestCase):
 
     def test_riemann_sum(self):
         rows = self.run_learner("04_riemann_sum.sql")
-        result = {str(row[0]): float(row[1]) for row in rows}
+        result = {}
+        for row in rows:
+            key = str(row[0])
+            self.assertNotIn(key, result, f"duplicate rule row: {key}")
+            result[key] = float(row[1])
         self.assertEqual(set(result), {"left", "right", "midpoint"})
         self.assertAlmostEqual(result["left"], 10.0, places=9)
         self.assertAlmostEqual(result["right"], 14.0, places=9)

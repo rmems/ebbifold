@@ -17,8 +17,10 @@ cd exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
 dotnet test tests/RiemannSums.ContractTests.csproj
 ```
 
-Unimplemented starter methods (`NotImplementedException`) skip in the
-harness; wrong implementations fail. Implement `src/RiemannSums.cs` yourself —
+Unimplemented starter methods (`NotImplementedException`) pass without
+checking anything in the harness — the test output notes the skip, but the
+run is green; a green run means "nothing failed", not "implemented". Wrong
+implementations fail. Implement `src/RiemannSums.cs` yourself —
 hints in `hints/` reveal one level at a time.
 
 ## Course workspaces

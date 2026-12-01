@@ -242,12 +242,11 @@ def _check_outline_node(
         errors.append(
             f"{source}: outline node {node['id']} has page end {end} before start {start}"
         )
-    if node["kind"] == "chapter" and node["children"]:
-        for child in node["children"]:
-            if child["kind"] == "chapter":
-                errors.append(
-                    f"{source}: outline node {node['id']} nests a chapter inside a chapter"
-                )
+    for child in node["children"]:
+        if child["kind"] == "chapter" and node["kind"] != "unit":
+            errors.append(
+                f"{source}: outline node {node['id']} nests a chapter inside a {node['kind']}"
+            )
     for child in node["children"]:
         _check_outline_node(context, textbook, child, node_ids)
 

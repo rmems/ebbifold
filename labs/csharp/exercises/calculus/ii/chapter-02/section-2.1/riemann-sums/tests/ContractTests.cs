@@ -31,40 +31,40 @@ public class ContractTests
     }
 
     [Fact]
-    public void PartitionWidthAndNonzeroStart() => Learner(() =>
+    public void PartitionWidthAndNonzeroStart()
     {
-        Assert.Equal(2.0, RiemannSums.PartitionWidth(2, 8, 3), Eps);
-        Assert.Equal(new[] { 2.0, 4.0, 6.0, 8.0 }, RiemannSums.PartitionPoints(2, 8, 3));
-    });
+        Learner(() => Assert.Equal(2.0, RiemannSums.PartitionWidth(2, 8, 3), Eps));
+        Learner(() => Assert.Equal(new[] { 2.0, 4.0, 6.0, 8.0 }, RiemannSums.PartitionPoints(2, 8, 3)));
+    }
 
     [Fact]
-    public void LeftRightAndMidpointSamples() => Learner(() =>
+    public void LeftRightAndMidpointSamples()
     {
-        Assert.Equal(2.0, RiemannSums.SamplePoint(2, 8, 3, 0, SampleMethod.Left), Eps);
-        Assert.Equal(4.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Left), Eps);
-        Assert.Equal(6.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Right), Eps);
-        Assert.Equal(5.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Midpoint), Eps);
-        Assert.Equal(8.0, RiemannSums.SamplePoint(2, 8, 3, 2, SampleMethod.Right), Eps);
-    });
+        Learner(() => Assert.Equal(2.0, RiemannSums.SamplePoint(2, 8, 3, 0, SampleMethod.Left), Eps));
+        Learner(() => Assert.Equal(4.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Left), Eps));
+        Learner(() => Assert.Equal(6.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Right), Eps));
+        Learner(() => Assert.Equal(5.0, RiemannSums.SamplePoint(2, 8, 3, 1, SampleMethod.Midpoint), Eps));
+        Learner(() => Assert.Equal(8.0, RiemannSums.SamplePoint(2, 8, 3, 2, SampleMethod.Right), Eps));
+    }
 
     [Fact]
     public void RectangleAreaValues() => Learner(() =>
         Assert.Equal(4.0, RiemannSums.RectangleArea(_ => 2.0, 2, 4, 3), Eps));
 
     [Fact]
-    public void ConstantFunctionForEverySampleRule() => Learner(() =>
+    public void ConstantFunctionForEverySampleRule()
     {
         foreach (var method in new[] { SampleMethod.Left, SampleMethod.Right, SampleMethod.Midpoint })
-            Assert.Equal(12.0, RiemannSums.RiemannSum(_ => 3.0, 2, 6, 4, method), Eps);
-    });
+            Learner(() => Assert.Equal(12.0, RiemannSums.RiemannSum(_ => 3.0, 2, 6, 4, method), Eps));
+    }
 
     [Fact]
-    public void IncreasingAndDecreasingFunctions() => Learner(() =>
+    public void IncreasingAndDecreasingFunctions()
     {
-        Assert.Equal(10.0, RiemannSums.RiemannSum(x => x, 1, 5, 4, SampleMethod.Left), Eps);
-        Assert.Equal(14.0, RiemannSums.RiemannSum(x => x, 1, 5, 4, SampleMethod.Right), Eps);
-        Assert.Equal(8.0, RiemannSums.RiemannSum(x => 5.0 - x, 1, 5, 4, SampleMethod.Midpoint), Eps);
-    });
+        Learner(() => Assert.Equal(10.0, RiemannSums.RiemannSum(x => x, 1, 5, 4, SampleMethod.Left), Eps));
+        Learner(() => Assert.Equal(14.0, RiemannSums.RiemannSum(x => x, 1, 5, 4, SampleMethod.Right), Eps));
+        Learner(() => Assert.Equal(8.0, RiemannSums.RiemannSum(x => 5.0 - x, 1, 5, 4, SampleMethod.Midpoint), Eps));
+    }
 
     [Fact]
     public void KnownMidpointValue() => Learner(() =>

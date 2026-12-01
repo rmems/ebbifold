@@ -25,8 +25,8 @@ Finish with a teach-back explaining the partition, sample choice, and sum.
 The exercise is independent practice; it does not run through the scheduler or
 lesson runtime.
 It is intended to complement the verified practice corpus in #32 and the
-teach-back workflow in #41. When #31's canonical registry contract is
-available, link those resources using its shared competency IDs.
+teach-back workflow in #41. Resources are linked through the canonical
+registry's shared competency IDs (`../../curriculum/catalog-202607.json`).
 
 For mastery mode, complete the prediction, implementation, tests, variation,
 and teach-back without AI completion. If any assistance is used, copy
@@ -45,7 +45,7 @@ answer.
 
 Exercises live under readable subject/course/chapter/section paths, for
 example `exercises/calculus/ii/chapter-02/section-2.1/riemann-sums/`. The
-registry (`curriculum/catalog-202607.json`) is the authoritative logical
+registry (`../../curriculum/catalog-202607.json`) is the authoritative logical
 hierarchy; these paths are for the learner's own code only. Institution course
 codes stay in manifest metadata rather than directory names.
 

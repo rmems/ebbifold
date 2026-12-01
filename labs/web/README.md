@@ -7,11 +7,19 @@ No build step, no dependencies: ES modules + the Node.js built-in test runner.
 ## Quickstart
 
 ```
-cd exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
+cd labs/web/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
 npm test
 ```
 
-Open `index.html` in a browser for the visualization once tests pass.
+For the visualization once tests pass, serve the directory (ES module
+imports are blocked under `file://` in browsers):
+
+```
+cd exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
+python -m http.server 8000
+```
+
+then open http://localhost:8000/index.html .
 Unimplemented starter functions skip in the harness; wrong ones fail.
 Implement `src/riemann.js` yourself — hints in `hints/` reveal one level at
 a time.

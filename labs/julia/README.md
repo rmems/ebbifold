@@ -7,7 +7,7 @@ own starter, test runner, graduated hints, and learner-owned implementation.
 ## Quickstart
 
 ```
-cd exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
+cd labs/julia/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
 julia --project=. test/runtests.jl
 ```
 

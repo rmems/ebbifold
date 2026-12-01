@@ -28,7 +28,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -76,7 +76,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -96,7 +96,8 @@
         "independent-implementation",
         "test-run"
       ],
-      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1"
+      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1",
+      "working_dir": "rust/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums"
     },
     {
       "id": "E078-SEC2.1-RIEMANN-SUM-JULIA",
@@ -112,7 +113,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -132,7 +133,8 @@
         "independent-implementation",
         "test-run"
       ],
-      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1"
+      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1",
+      "working_dir": "julia/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums"
     },
     {
       "id": "E078-SEC2.1-RIEMANN-SUM-SQL",
@@ -148,7 +150,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -168,7 +170,8 @@
         "independent-implementation",
         "test-run"
       ],
-      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1"
+      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1",
+      "working_dir": "sql/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums"
     },
     {
       "id": "E078-SEC2.1-RIEMANN-SUM-WEB",
@@ -184,7 +187,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -204,7 +207,8 @@
         "independent-implementation",
         "test-run"
       ],
-      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1"
+      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1",
+      "working_dir": "web/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums"
     },
     {
       "id": "E078-SEC2.1-RIEMANN-SUM-CSHARP",
@@ -220,7 +224,7 @@
         "competency:e078:2.1:riemann-sums"
       ],
       "prerequisite_competency_ids": [
-        "competency:e078:2.1:partitions",
+        "competency:e078:2.1:sigma-notation",
         "competency:e078:2.1:rectangles"
       ],
       "registry_status": "linked",
@@ -240,7 +244,8 @@
         "independent-implementation",
         "test-run"
       ],
-      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1"
+      "subject_path": "Mathematics / Calculus II for Engineers / chapter-02 / section-2.1",
+      "working_dir": "csharp/exercises/calculus/ii/chapter-02/section-2.1/riemann-sums"
     }
   ]
 }

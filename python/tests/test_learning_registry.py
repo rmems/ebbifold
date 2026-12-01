@@ -341,6 +341,21 @@ def test_registry_accepts_nested_subsections_and_multiple_textbooks() -> None:
     validate_registry(payload, repo_root=REPO_ROOT)
 
 
+def test_registry_rejects_chapter_nested_inside_section() -> None:
+    payload = _payload()
+    section_with_chapter = _node(
+        "outline:test:9.1", "section", "9.1",
+        section_id="section:e078:2.1",
+        children=[_node("outline:test:9.1.x", "chapter", "X")],
+    )
+    chapter = _node("outline:test:9", "chapter", "9", children=[section_with_chapter])
+    payload.setdefault("textbooks", []).append(
+        _textbook("textbook:test:nested-chapter-source", ["course:e078"], [chapter])
+    )
+    with pytest.raises(RegistryValidationError, match="nests a chapter inside a section"):
+        validate_registry(payload, repo_root=REPO_ROOT)
+
+
 def test_registry_fails_closed_for_duplicate_outline_nodes() -> None:
     payload = _payload()
     child = _node("outline:test:dup", "section", "2.1", section_id="section:e078:2.1")

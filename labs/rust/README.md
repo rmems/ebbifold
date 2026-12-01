@@ -12,7 +12,7 @@ cd exercises/calculus/ii/chapter-02/section-2.1/riemann-sums
 cargo test
 ```
 
-`todo!()` starter bodies report as skips in the harness; wrong implementations
+`todo!()` starter bodies return early — tests report as passed with a skip note visible only under `cargo test -- --nocapture`, so read a green run as "nothing failed", not "implemented"; wrong implementations
 fail. Implement `src/lib.rs` yourself — hints in `hints/` reveal one level at
 a time.
 
