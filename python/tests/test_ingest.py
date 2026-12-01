@@ -33,10 +33,7 @@ class KnowtTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notes.md"
-            path.write_text("intro before headings
-# First
-body
-", encoding="utf-8")
+            path.write_text("intro before headings\n# First\nbody\n", encoding="utf-8")
             notes = parse_notes_markdown(path)
             self.assertIn("intro before headings", notes.get("preamble", ""))
 
