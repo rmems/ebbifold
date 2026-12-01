@@ -88,7 +88,7 @@ def main(argv):
         scene_module=str(scene_file), scene_class=scene_class,
         quality=quality, inputs=inputs, output="",
     )
-    result = subprocess.run(
+    result = subprocess.run(  # NOSONAR python:S5883 - local CLI tool; argv is validated above, user is the input source
         [sys.executable, "-m", "manim", "render", quality, "--config_file", "manim.cfg",
          "--media_dir", "renders", scene_file, scene_class],
         cwd=STUDIO, env=env,
