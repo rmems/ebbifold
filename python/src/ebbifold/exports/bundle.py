@@ -37,6 +37,12 @@ def stage_bundle(staging_dir, artifacts: list[dict], bundle_name: str) -> dict:
     """
     staging = Path(staging_dir) / bundle_name
     staging.mkdir(parents=True, exist_ok=True)
+    names = [Path(a["path"]).name for a in artifacts]
+    if len(names) != len(set(names)):
+        raise ValueError("artifact filename collision — rename before staging")
+    stale_approval = staging / APPROVAL_FILENAME
+    if stale_approval.exists():
+        stale_approval.unlink()  # restaging changes contents: prior approval is void
     record_entries = []
     for artifact in artifacts:
         if not artifact.get("attribution") or not artifact.get("provenance"):
@@ -44,6 +50,14 @@ def stage_bundle(staging_dir, artifacts: list[dict], bundle_name: str) -> dict:
         source = Path(artifact["path"])
         if not source.exists():
             raise ValueError(f"artifact missing: {source}")
+        if artifact.get("kind") == "manim-render":
+            manifest_ref = (artifact.get("provenance") or {}).get("manifest")
+            if not manifest_ref:
+                raise ValueError("manim-render artifacts require provenance.manifest")
+            manifest_path = Path(manifest_ref)
+            if not manifest_path.is_absolute():
+                manifest_path = source.parent / manifest_ref
+            validate_render_manifest(manifest_path)
         destination = staging / source.name
         shutil.copy2(source, destination)
         record_entries.append({

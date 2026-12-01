@@ -9,7 +9,6 @@ subject no matter how many accumulate.
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import datetime
 
 from .events import INDEPENDENT_EVIDENCE
 
@@ -21,7 +20,11 @@ def mastery_report(events: list[dict]) -> dict:
         by_subject[event["subject_ref"]].append(event)
     subjects = {}
     for ref, items in by_subject.items():
-        independent = [e for e in items if e["event_type"] in INDEPENDENT_EVIDENCE]
+        independent = [
+            e for e in items
+            if e["event_type"] in INDEPENDENT_EVIDENCE
+            and e["details"].get("success", True) is not False
+        ]
         engagement = [e for e in items if e["event_type"] not in INDEPENDENT_EVIDENCE]
         subjects[ref] = {
             "demonstrated": bool(independent),

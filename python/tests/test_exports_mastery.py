@@ -28,6 +28,14 @@ class MasteryTests(unittest.TestCase):
         self.assertFalse(report["subjects"]["competency:a"]["demonstrated"])
         self.assertEqual(report["demonstrated_count"], 0)
 
+    def test_failed_recall_does_not_demonstrate(self):
+        events = [
+            {"event_type": "delayed_recall", "subject_ref": "competency:a", "occurred_at": "t",
+             "details": {"delay_days": 3, "success": False}},
+        ]
+        report = mastery_report(events)
+        self.assertFalse(report["subjects"]["competency:a"]["demonstrated"])
+
     def test_independent_implementation_demonstrates(self):
         events = [
             {"event_type": "assisted_practice", "subject_ref": "competency:a", "occurred_at": "t", "details": {}},
@@ -98,6 +106,7 @@ class ExportTests(unittest.TestCase):
     def test_stage_and_approval_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             artifact = self.make_artifact(tmp)
+            self.valid_manifest(tmp)
             record = stage_bundle(tmp, [{
                 "path": str(artifact),
                 "kind": "manim-render",
@@ -119,6 +128,44 @@ class ExportTests(unittest.TestCase):
             artifact = self.make_artifact(tmp)
             with self.assertRaises(ValueError):
                 stage_bundle(tmp, [{"path": str(artifact)}], "bad-bundle")
+
+    def test_filename_collision_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sub_a = Path(tmp) / "a"
+            sub_b = Path(tmp) / "b"
+            sub_a.mkdir()
+            sub_b.mkdir()
+            first = self.make_artifact(sub_a)
+            second = self.make_artifact(sub_b)
+            with self.assertRaises(ValueError):
+                stage_bundle(tmp, [
+                    {"path": str(first), "attribution": "x", "provenance": {"source": "y"}},
+                    {"path": str(second), "attribution": "x", "provenance": {"source": "y"}},
+                ], "collision-bundle")
+
+    def test_restaging_voids_prior_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = self.make_artifact(tmp)
+            bundle = Path(tmp) / "restage"
+            bundle.mkdir()
+            (bundle / "OWNER-APPROVED.txt").write_text("stale approval\n", encoding="utf-8")
+            stage_bundle(tmp, [
+                {"path": str(artifact), "attribution": "x", "provenance": {"source": "y"}}
+            ], "restage")
+            self.assertFalse((bundle / "OWNER-APPROVED.txt").exists())
+            with self.assertRaises(PermissionError):
+                finalize_for_publish(tmp, "restage")
+
+    def test_manim_render_requires_valid_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            artifact = self.make_artifact(tmp)
+            with self.assertRaises(ValueError):
+                stage_bundle(tmp, [{
+                    "path": str(artifact),
+                    "kind": "manim-render",
+                    "attribution": "x",
+                    "provenance": {"source": "studio render"},
+                }], "no-manifest")
 
 
 if __name__ == "__main__":
