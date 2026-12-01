@@ -40,3 +40,7 @@ __pycache__/
 # Machine-specific IDE project state (local setup notes belong in docs/)
 .idea/
 .junie/
+
+# Rust build artifacts
+target/
+Cargo.lock

@@ -66,6 +66,10 @@
     "assessments": {
       "type": "array",
       "items": { "$ref": "#/$defs/assessment" }
+    },
+    "textbooks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/textbook" }
     }
   },
   "$defs": {
@@ -437,6 +441,97 @@
         "independentMastery": { "type": "boolean" },
         "contentCoverage": { "$ref": "#/$defs/coverage" },
         "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "outlineVerification": { "enum": ["verified", "partial", "unknown"] },
+    "outlinePages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "verification"],
+      "properties": {
+        "start": { "type": ["integer", "null"], "minimum": 1 },
+        "end": { "type": ["integer", "null"], "minimum": 1 },
+        "verification": { "$ref": "#/$defs/outlineVerification" }
+      }
+    },
+    "outlineNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "sourceNumber",
+        "title",
+        "verification",
+        "sectionId",
+        "pages",
+        "children"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["chapter", "section", "subsection", "unit"] },
+        "sourceNumber": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "verification": { "$ref": "#/$defs/outlineVerification" },
+        "sectionId": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9:._-]*$" },
+        "pages": { "$ref": "#/$defs/outlinePages" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/outlineNode" }
+        }
+      }
+    },
+    "textbookEdition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["designation", "publisher", "publicationYear", "verification"],
+      "properties": {
+        "designation": { "type": "string", "minLength": 1 },
+        "publisher": { "type": ["string", "null"], "minLength": 1 },
+        "publicationYear": { "type": ["integer", "null"], "minimum": 1900 },
+        "verification": { "$ref": "#/$defs/outlineVerification" }
+      }
+    },
+    "textbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "courseIds",
+        "edition",
+        "accessRights",
+        "provenance",
+        "outlineCoverage",
+        "outline"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "courseIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "edition": { "$ref": "#/$defs/textbookEdition" },
+        "accessRights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["redistribution", "note"],
+          "properties": {
+            "redistribution": {
+              "enum": ["restricted", "personal-use", "open", "unknown"]
+            },
+            "note": { "type": "string", "minLength": 1 }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "outlineCoverage": { "enum": ["complete", "partial", "unknown"] },
+        "outline": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/outlineNode" }
+        }
       }
     }
   }

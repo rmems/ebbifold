@@ -338,6 +338,20 @@
               "resourceIds": []
             },
             {
+              "id": "section:e078:4.5",
+              "title": "Numerical integration",
+              "contentCoverage": "planned",
+              "competencyIds": [],
+              "resourceIds": []
+            },
+            {
+              "id": "section:e078:4.6",
+              "title": "Numerical integration (continued)",
+              "contentCoverage": "planned",
+              "competencyIds": [],
+              "resourceIds": []
+            },
+            {
               "id": "section:e078:4.7",
               "title": "Improper integrals",
               "contentCoverage": "planned",
@@ -470,6 +484,13 @@
               "contentCoverage": "planned",
               "competencyIds": [],
               "resourceIds": []
+            },
+            {
+              "id": "section:e078:6.7",
+              "title": "Skill Shop",
+              "contentCoverage": "planned",
+              "competencyIds": [],
+              "resourceIds": []
             }
           ],
           "learningPaths": [
@@ -556,6 +577,13 @@
             {
               "id": "section:e078:8.1",
               "title": "Parametric equations",
+              "contentCoverage": "planned",
+              "competencyIds": [],
+              "resourceIds": []
+            },
+            {
+              "id": "section:e078:8.2",
+              "title": "Skill Shop: Creating parametric equations",
               "contentCoverage": "planned",
               "competencyIds": [],
               "resourceIds": []
@@ -1938,6 +1966,698 @@
         "locator": "E078 §2.1 assessment contract",
         "url": null
       }
+    }
+  ],
+  "textbooks": [
+    {
+      "id": "textbook:e078:zybooks-calculus-ii",
+      "title": "zyBooks interactive textbook for Calculus II for Engineers (exact title unverified)",
+      "courseIds": [
+        "course:e078"
+      ],
+      "edition": {
+        "designation": "zyBooks interactive courseware; print-to-PDF artifacts dated 2026-10-07",
+        "publisher": "zyBooks",
+        "publicationYear": null,
+        "verification": "partial"
+      },
+      "accessRights": {
+        "redistribution": "restricted",
+        "note": "Commercial courseware accessed under the learner's enrollment. Only structural metadata (numbering, titles, counts) is recorded here; no textbook content enters version control."
+      },
+      "provenance": {
+        "source": "Learner's local zyBooks print artifacts and authorized Knowt study notes",
+        "locator": "Print-to-PDF section artifacts (verified page counts: ch2 208, ch3 194, ch4 167, ch5 109, ch6 173, ch7 124, ch8 126 rasterized pages); section numbering and titles cross-checked against Knowt notes e078-section{2..8}-notes.md. Chapter 1 and front matter not present in the local artifacts; individual page ranges are not machine-extractable because the prints are rasterized.",
+        "url": null
+      },
+      "outlineCoverage": "partial",
+      "outline": [
+        {
+          "id": "outline:e078-zybooks:2",
+          "kind": "chapter",
+          "sourceNumber": "2",
+          "title": "Integration",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:2.1",
+              "kind": "section",
+              "sourceNumber": "2.1",
+              "title": "Approximating Areas",
+              "verification": "verified",
+              "sectionId": "section:e078:2.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.2",
+              "kind": "section",
+              "sourceNumber": "2.2",
+              "title": "The Definite Integral",
+              "verification": "verified",
+              "sectionId": "section:e078:2.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.3",
+              "kind": "section",
+              "sourceNumber": "2.3",
+              "title": "The Fundamental Theorem of Calculus",
+              "verification": "verified",
+              "sectionId": "section:e078:2.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.4",
+              "kind": "section",
+              "sourceNumber": "2.4",
+              "title": "Integration Formulas and the Net Change Theorem",
+              "verification": "verified",
+              "sectionId": "section:e078:2.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.5",
+              "kind": "section",
+              "sourceNumber": "2.5",
+              "title": "Substitution",
+              "verification": "verified",
+              "sectionId": "section:e078:2.5",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.6",
+              "kind": "section",
+              "sourceNumber": "2.6",
+              "title": "Integrals of Exponential and Logarithmic Functions",
+              "verification": "verified",
+              "sectionId": "section:e078:2.6",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:2.7",
+              "kind": "section",
+              "sourceNumber": "2.7",
+              "title": "Integrals Resulting in Inverse Trigonometric Functions",
+              "verification": "verified",
+              "sectionId": "section:e078:2.7",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:3",
+          "kind": "chapter",
+          "sourceNumber": "3",
+          "title": "Applications of Integration",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:3.1",
+              "kind": "section",
+              "sourceNumber": "3.1",
+              "title": "Areas Between Curves",
+              "verification": "verified",
+              "sectionId": "section:e078:3.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:3.2",
+              "kind": "section",
+              "sourceNumber": "3.2",
+              "title": "Volumes by Slicing: Disks and Washers",
+              "verification": "verified",
+              "sectionId": "section:e078:3.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:3.3",
+              "kind": "section",
+              "sourceNumber": "3.3",
+              "title": "Volumes by Cylindrical Shells",
+              "verification": "verified",
+              "sectionId": "section:e078:3.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:3.4",
+              "kind": "section",
+              "sourceNumber": "3.4",
+              "title": "Arc Length and Surface Area",
+              "verification": "verified",
+              "sectionId": "section:e078:3.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:3.5",
+              "kind": "section",
+              "sourceNumber": "3.5",
+              "title": "Physical Applications: Mass, Work, and Fluid Force",
+              "verification": "verified",
+              "sectionId": "section:e078:3.5",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:3.6",
+              "kind": "section",
+              "sourceNumber": "3.6",
+              "title": "Moments and Centers of Mass",
+              "verification": "verified",
+              "sectionId": "section:e078:3.6",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:4",
+          "kind": "chapter",
+          "sourceNumber": "4",
+          "title": "Techniques of Integration",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:4.1",
+              "kind": "section",
+              "sourceNumber": "4.1",
+              "title": "Integration by Parts",
+              "verification": "verified",
+              "sectionId": "section:e078:4.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.2",
+              "kind": "section",
+              "sourceNumber": "4.2",
+              "title": "Trigonometric Integrals",
+              "verification": "verified",
+              "sectionId": "section:e078:4.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.3",
+              "kind": "section",
+              "sourceNumber": "4.3",
+              "title": "Trigonometric Substitution",
+              "verification": "verified",
+              "sectionId": "section:e078:4.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.4",
+              "kind": "section",
+              "sourceNumber": "4.4",
+              "title": "Partial Fractions",
+              "verification": "verified",
+              "sectionId": "section:e078:4.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.5",
+              "kind": "section",
+              "sourceNumber": "4.5",
+              "title": "Numerical Integration",
+              "verification": "partial",
+              "sectionId": "section:e078:4.5",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.6",
+              "kind": "section",
+              "sourceNumber": "4.6",
+              "title": "Numerical Integration (continued)",
+              "verification": "partial",
+              "sectionId": "section:e078:4.6",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:4.7",
+              "kind": "section",
+              "sourceNumber": "4.7",
+              "title": "Improper Integrals",
+              "verification": "verified",
+              "sectionId": "section:e078:4.7",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:5",
+          "kind": "chapter",
+          "sourceNumber": "5",
+          "title": "Differential Equations",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:5.1",
+              "kind": "section",
+              "sourceNumber": "5.1",
+              "title": "Basics of Differential Equations",
+              "verification": "verified",
+              "sectionId": "section:e078:5.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:5.2",
+              "kind": "section",
+              "sourceNumber": "5.2",
+              "title": "Direction Fields and Numerical Methods",
+              "verification": "verified",
+              "sectionId": "section:e078:5.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:5.3",
+              "kind": "section",
+              "sourceNumber": "5.3",
+              "title": "Separable Equations",
+              "verification": "verified",
+              "sectionId": "section:e078:5.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:5.4",
+              "kind": "section",
+              "sourceNumber": "5.4",
+              "title": "The Logistic Equation",
+              "verification": "verified",
+              "sectionId": "section:e078:5.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:6",
+          "kind": "chapter",
+          "sourceNumber": "6",
+          "title": "Sequences and Series",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:6.1",
+              "kind": "section",
+              "sourceNumber": "6.1",
+              "title": "Sequences",
+              "verification": "verified",
+              "sectionId": "section:e078:6.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.2",
+              "kind": "section",
+              "sourceNumber": "6.2",
+              "title": "Infinite Series",
+              "verification": "verified",
+              "sectionId": "section:e078:6.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.3",
+              "kind": "section",
+              "sourceNumber": "6.3",
+              "title": "The Divergence and Integral Tests",
+              "verification": "verified",
+              "sectionId": "section:e078:6.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.4",
+              "kind": "section",
+              "sourceNumber": "6.4",
+              "title": "Comparison Tests",
+              "verification": "verified",
+              "sectionId": "section:e078:6.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.5",
+              "kind": "section",
+              "sourceNumber": "6.5",
+              "title": "Alternating Series",
+              "verification": "verified",
+              "sectionId": "section:e078:6.5",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.6",
+              "kind": "section",
+              "sourceNumber": "6.6",
+              "title": "Ratio and Root Tests",
+              "verification": "verified",
+              "sectionId": "section:e078:6.6",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:6.7",
+              "kind": "section",
+              "sourceNumber": "6.7",
+              "title": "Skill Shop",
+              "verification": "verified",
+              "sectionId": "section:e078:6.7",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:7",
+          "kind": "chapter",
+          "sourceNumber": "7",
+          "title": "Power Series",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:7.1",
+              "kind": "section",
+              "sourceNumber": "7.1",
+              "title": "Power Series and Functions",
+              "verification": "verified",
+              "sectionId": "section:e078:7.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:7.2",
+              "kind": "section",
+              "sourceNumber": "7.2",
+              "title": "Properties of Power Series",
+              "verification": "verified",
+              "sectionId": "section:e078:7.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:7.3",
+              "kind": "section",
+              "sourceNumber": "7.3",
+              "title": "Taylor and Maclaurin Series",
+              "verification": "verified",
+              "sectionId": "section:e078:7.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:7.4",
+              "kind": "section",
+              "sourceNumber": "7.4",
+              "title": "Working with Taylor Series",
+              "verification": "verified",
+              "sectionId": "section:e078:7.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "outline:e078-zybooks:8",
+          "kind": "chapter",
+          "sourceNumber": "8",
+          "title": "Parametric Equations and Polar Coordinates",
+          "verification": "verified",
+          "sectionId": null,
+          "pages": {
+            "start": null,
+            "end": null,
+            "verification": "unknown"
+          },
+          "children": [
+            {
+              "id": "outline:e078-zybooks:8.1",
+              "kind": "section",
+              "sourceNumber": "8.1",
+              "title": "Parametric Equations",
+              "verification": "verified",
+              "sectionId": "section:e078:8.1",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:8.2",
+              "kind": "section",
+              "sourceNumber": "8.2",
+              "title": "Skill Shop: Creating Parametric Equations",
+              "verification": "verified",
+              "sectionId": "section:e078:8.2",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:8.3",
+              "kind": "section",
+              "sourceNumber": "8.3",
+              "title": "Calculus of Parametric Curves",
+              "verification": "verified",
+              "sectionId": "section:e078:8.3",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:8.4",
+              "kind": "section",
+              "sourceNumber": "8.4",
+              "title": "Polar Coordinates",
+              "verification": "verified",
+              "sectionId": "section:e078:8.4",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            },
+            {
+              "id": "outline:e078-zybooks:8.5",
+              "kind": "section",
+              "sourceNumber": "8.5",
+              "title": "Area and Arc Length in Polar Coordinates",
+              "verification": "verified",
+              "sectionId": "section:e078:8.5",
+              "pages": {
+                "start": null,
+                "end": null,
+                "verification": "unknown"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }
