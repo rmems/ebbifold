@@ -9,8 +9,8 @@ understand the mathematics of why the house wins, not to play.
 ## Mathematical prerequisites
 
 - Probability: expectation as a probability-weighted average; variance as
-  spread around the expectation (E078 probability prerequisites; any
-  introductory probability source covers the needed pieces).
+  spread around the expectation; an introductory probability source covers
+  the needed pieces.
 - Sequences and recurrence relations for the gambler's ruin derivation.
 - No calculus required for the core module.
 
@@ -29,7 +29,7 @@ understand the mathematics of why the house wins, not to play.
 `random_walk` and `drawdown_series` return plain lists of floats indexed by
 round — pass them directly to `matplotlib.pyplot.plot`. No plotting library
 is required to complete the exercises; visualization examples live in the
-Manim studio (PR 4) and dashboard experiments.
+Manim studio (`studio/`) and dashboard experiments.
 
 ## Tests
 
@@ -38,7 +38,8 @@ python -m unittest discover -s tests -v   # from labs/python/
 ```
 
 The harness skips functions you have not implemented yet and fails on wrong
-results — it never tells you the answer beyond the mathematical definition.
+results. The tests do state expected outputs for their fixed examples —
+that is verification of your implementation, not the method for deriving them.
 
 ## The first video
 

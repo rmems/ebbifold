@@ -35,6 +35,8 @@ def load_csv_trace(path):
         if tuple(reader.fieldnames or ()) != TRACE_COLUMNS:
             raise ValueError(f"trace header must be {TRACE_COLUMNS}, got {reader.fieldnames}")
         for row in reader:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"malformed row (missing or surplus fields): {row}")
             times.append(float(row["time_s"]))
             powers.append(float(row["power_w"]))
     validate_timestamps(times)

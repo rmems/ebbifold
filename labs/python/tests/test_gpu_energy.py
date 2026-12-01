@@ -58,8 +58,10 @@ class LearnerIntegrationTests(unittest.TestCase):
     def test_fixture_energy_hand_computed(self):
         times, powers = io.load_csv_trace(PROJECT / "fixtures" / "synthetic_session.csv")
         # step-shaped bursts: 210 W for t in [120, 240), 260 W for [360, 480),
-        # 45 W elsewhere over [0, 600]; trapezoids on a step fixture sampled
-        # at the step edges are exact.
+        # 45 W elsewhere over [0, 600]. The trapezoid edge errors in this
+        # symmetric fixture cancel (and left/right Riemann sums agree at the
+        # endpoints), so this pins the total energy — the linear-function
+        # tests above are what pin the trapezoid method specifically.
         expected_j = (
             45.0 * 120 + 210.0 * 120 + 45.0 * 120 + 260.0 * 120 + 45.0 * 120
         )

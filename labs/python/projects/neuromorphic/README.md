@@ -12,8 +12,9 @@ model — groundwork for later neuromorphic-computing research.
 
 ## Interfaces
 
-- Membrane potential: voltages are plain floats in millivolts-by-convention
-  (units are consistent but arbitrary — the mathematics is unit-agnostic).
+- Membrane potential: voltages are plain floats in millivolts (mV). Times
+  (`times`, `spike_times`, `tau_m`, `dt`, `t_stop`) are in milliseconds (ms),
+  and `resistance * current` is in mV.
 - Threshold crossings: `threshold_crossings` returns spike times from any
   voltage series, independent of how it was produced.
 - Spike visualization contract: `simulate_lif` returns
