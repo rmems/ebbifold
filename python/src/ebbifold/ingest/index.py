@@ -12,6 +12,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .lessons import CONTENT_TYPES, RIGHTS_VALUES
+
 
 def build_index(entries: list[dict]) -> dict:
     return {
@@ -29,6 +31,10 @@ def write_index(index: dict, path) -> Path:
 
 
 def entry_for_file(relative_path: str, content_type: str, rights: str, provenance: dict, links: dict | None = None) -> dict:
+    if content_type not in CONTENT_TYPES:
+        raise ValueError(f"unknown content type: {content_type}")
+    if rights not in RIGHTS_VALUES:
+        raise ValueError(f"undeclared or invalid rights: {rights}")
     return {
         "path": relative_path,
         "type": content_type,

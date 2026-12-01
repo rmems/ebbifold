@@ -59,20 +59,29 @@ def validate_lesson(document: dict) -> list[str]:
     return errors
 
 
-def admit_resource(document: dict, registry_course_ids: set[str] | None = None) -> dict:
+def admit_resource(
+    document: dict,
+    registry_course_ids: set[str] | None = None,
+    registry_competency_ids: set[str] | None = None,
+) -> dict:
     """Admission gate: validate, then check canonical links when present.
 
     Raises ValueError on any violation — admission is fail-closed because
     unprovenanced educational content must never enter the index silently.
+    When a registry set is supplied for a link kind, every reference of
+    that kind must resolve; unverifiable kinds are left to the indexer.
     """
     errors = validate_lesson(document)
     if errors:
         raise ValueError("admission refused: " + "; ".join(errors))
-    for key in ("course_ids", "competency_ids"):
-        for reference in document.get(key) or []:
-            if registry_course_ids is not None and key == "course_ids":
-                if reference not in registry_course_ids:
-                    raise ValueError(f"admission refused: unknown course id {reference}")
+    if registry_course_ids is not None:
+        for reference in document.get("course_ids") or []:
+            if reference not in registry_course_ids:
+                raise ValueError(f"admission refused: unknown course id {reference}")
+    if registry_competency_ids is not None:
+        for reference in document.get("competency_ids") or []:
+            if reference not in registry_competency_ids:
+                raise ValueError(f"admission refused: unknown competency id {reference}")
     return document
 
 
