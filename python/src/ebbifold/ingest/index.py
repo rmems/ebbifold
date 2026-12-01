@@ -35,6 +35,8 @@ def entry_for_file(relative_path: str, content_type: str, rights: str, provenanc
         raise ValueError(f"unknown content type: {content_type}")
     if rights not in RIGHTS_VALUES:
         raise ValueError(f"undeclared or invalid rights: {rights}")
+    if not isinstance(provenance, dict) or not provenance.get("source"):
+        raise ValueError("provenance.source is required")
     return {
         "path": relative_path,
         "type": content_type,

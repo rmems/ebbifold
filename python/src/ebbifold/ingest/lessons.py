@@ -7,8 +7,9 @@ Every artifact is a JSON document with a type tag, provenance, and rights
 metadata; admission refuses anything missing provenance or rights, and
 anything claiming to be original learner work that wasn't authored locally.
 
-Verification gates (docs/policy/integrity.md): provenance required, rights
-declared, canonical course/competency links validated against the registry.
+Verification gates (docs/ingestion/e078-pilot.md, Admit step): provenance
+required, rights declared, canonical course/competency links validated
+against the registry.
 """
 from __future__ import annotations
 
@@ -56,6 +57,14 @@ def validate_lesson(document: dict) -> list[str]:
     provenance = document.get("provenance")
     if not isinstance(provenance, dict) or not provenance.get("source"):
         errors.append("provenance.source is required")
+    if document.get("rights") == "original-learner-work":
+        # Local-authorship must be explicit and attributable — a bare rights
+        # string is a claim, not evidence. The provenance must name the
+        # learner as author and assert local authorship.
+        if not isinstance(provenance, dict) or provenance.get("author") != "learner" or provenance.get("authored_locally") is not True:
+            errors.append(
+                "original-learner-work requires provenance author='learner' and authored_locally=true"
+            )
     return errors
 
 
@@ -74,6 +83,12 @@ def admit_resource(
     errors = validate_lesson(document)
     if errors:
         raise ValueError("admission refused: " + "; ".join(errors))
+    # Fail closed: a document carrying canonical links cannot be admitted
+    # without the registry to validate them against.
+    if document.get("course_ids") and registry_course_ids is None:
+        raise ValueError("admission refused: course links present but no registry supplied")
+    if document.get("competency_ids") and registry_competency_ids is None:
+        raise ValueError("admission refused: competency links present but no registry supplied")
     if registry_course_ids is not None:
         for reference in document.get("course_ids") or []:
             if reference not in registry_course_ids:

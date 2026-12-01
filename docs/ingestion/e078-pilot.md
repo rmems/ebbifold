@@ -18,7 +18,7 @@ against the exports.
 `term<TAB>definition` per line with LaTeX inline in single dollars;
 notes are markdown per section. The notes yielded the complete zyBooks
 section numbering, including sections missing from the initial catalog:
-4.5–4.6 (numerical integration), 6.7, 8.2 — now registered (PR 2).
+4.5–4.6 (numerical integration), 6.7, 8.2 — now registered in `curriculum/catalog-202607.json`.
 
 **Exam preparation, study guides, formula sheets, deep dives** — present
 in the course folder; admit progressively with page-level provenance.
@@ -40,9 +40,11 @@ in the course folder; admit progressively with page-level provenance.
    and rights are required, unknown course links are refused, and rights
    must be one of the declared values. Restricted sources are marked
    `restricted-local-only` and never leave the machine.
-5. **Index** — `ingest.index` writes the local resource index to the
-   gitignored `.tmp/` directory; entries reference library-relative paths
-   with provenance, rights, and canonical course/competency links.
+5. **Index** — call `ingest.index.write_index` with a path under the
+   gitignored `.tmp/` directory; entries store library-relative paths,
+   provenance, rights, and caller-supplied links. Validate links against
+   the registry at admission time (step 4) — the indexer stores but does
+   not re-validate them.
 
 ## Rights boundaries
 

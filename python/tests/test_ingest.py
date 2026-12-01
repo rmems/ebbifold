@@ -14,8 +14,8 @@ class KnowtTests(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "cards.tsv"
-            path.write_text("sigma notation\t$\sum_{i=1}^n$ shorthand\npartition\tsplit of [a,b]\n", encoding="utf-8")
-            cards = parse_flashcard_tsv(path)
+            path.write_text("sigma notation\t$\\sum_{i=1}^n$ shorthand\npartition\tsplit of [a,b]\n", encoding="utf-8")
+            cards = parse_flashcard_tsv(path, authorization="test-fixture-authorized")
             self.assertEqual(len(cards), 2)
             self.assertEqual(cards[0].term, "sigma notation")
             self.assertEqual(cards[0].line, 1)
@@ -27,14 +27,14 @@ class KnowtTests(unittest.TestCase):
             path = Path(tmp) / "bad.tsv"
             path.write_text("no tab here\n", encoding="utf-8")
             with self.assertRaises(ValueError):
-                parse_flashcard_tsv(path)
+                parse_flashcard_tsv(path, authorization="test-fixture-authorized")
 
     def test_notes_preamble_preserved(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notes.md"
             path.write_text("intro before headings\n# First\nbody\n", encoding="utf-8")
-            notes = parse_notes_markdown(path)
+            notes = parse_notes_markdown(path, authorization="test-fixture-authorized")
             self.assertIn("intro before headings", notes.get("preamble", ""))
 
     def test_notes_outline_preserves_structure(self):
@@ -42,7 +42,7 @@ class KnowtTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "2.1-notes.md"
             path.write_text("# 2.1 Approximating Areas\nintro\n## Sigma notation\nbody\n", encoding="utf-8")
-            notes = parse_notes_markdown(path)
+            notes = parse_notes_markdown(path, authorization="test-fixture-authorized")
             self.assertEqual(notes["title"], "2.1 Approximating Areas")
             self.assertEqual(len(notes["sections"]), 2)
             self.assertEqual(notes["sections"][1]["level"], 2)
@@ -71,7 +71,7 @@ class LessonTests(unittest.TestCase):
         return {
             "type": "worked-example",
             "title": "Riemann sum of x^2 on [0,2]",
-            "provenance": {"source": "learner-authored", "locator": "local"},
+            "provenance": {"source": "learner-authored", "locator": "local", "author": "learner", "authored_locally": True},
             "rights": "original-learner-work",
             "body": {"steps": []},
         }
@@ -106,6 +106,24 @@ class LessonTests(unittest.TestCase):
             doc = self.valid_doc()
             doc["type"] = ctype
             self.assertEqual(validate_lesson(doc), [])
+
+    def test_unknown_competency_link_refused(self):
+        doc = self.valid_doc()
+        doc["competency_ids"] = ["competency:does-not-exist"]
+        with self.assertRaises(ValueError):
+            admit_resource(doc, registry_course_ids={"course:e078"}, registry_competency_ids={"competency:riemann-sums"})
+
+    def test_links_without_registry_fail_closed(self):
+        doc = self.valid_doc()
+        doc["course_ids"] = ["course:e078"]
+        with self.assertRaises(ValueError):
+            admit_resource(doc)
+
+    def test_unverified_authorship_claim_refused(self):
+        doc = self.valid_doc()
+        doc["provenance"] = {"source": "some-file"}
+        with self.assertRaises(ValueError):
+            admit_resource(doc)
 
 
 class IndexTests(unittest.TestCase):
