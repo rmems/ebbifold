@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from .navigation import (
+    DASHBOARD_SECTIONS,
     degree_tree,
     review_status,
     studio_index,
@@ -26,13 +27,10 @@ from .navigation import (
 app = FastAPI(title="ebbifold learning dashboard", docs_url=None, redoc_url=None)
 
 SECTION_SLUGS = {
-    "Learn": "learn",
-    "Practice": "practice",
-    "Review": "review",
-    "Implement": "implement",
-    "Experiment": "experiment",
-    "Mastery Check": "mastery",
-    "Educational Studio": "studio",
+    section: {"Mastery Check": "mastery", "Educational Studio": "studio"}.get(
+        section, section.lower().replace(" ", "-")
+    )
+    for section in DASHBOARD_SECTIONS
 }
 
 PAGE_STYLE = """
@@ -57,7 +55,7 @@ def esc(value) -> str:
 
 def shell(title: str, body: str) -> str:
     links = "".join(
-        f'<a href="/#{slug}">{esc(section)}</a>' for section, slug in SECTION_SLUGS.items()
+        f'<a href="/sections/{slug}">{esc(section)}</a>' for section, slug in SECTION_SLUGS.items()
     )
     return f"""<!doctype html>
 <html lang="en">
@@ -110,7 +108,7 @@ def section_page(slug: str):
                 f'<span class="badge {course["availability"]}">{course["availability"]}</span></li>'
                 for course in subject["courses"]
             )
-            parts.append(f"<h2>{esc(subject['track'])}</h2><ul>{items}</ul>")
+            parts.append(f"<h2>{esc(subject.get('name') or subject['track'])}</h2><ul>{items}</ul>")
         body += "".join(parts)
     elif section in ("Practice", "Implement", "Experiment"):
         index = workspace_index()

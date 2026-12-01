@@ -20,7 +20,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(e078["availability"], "full")
         self.assertEqual(len(e078["textbooks"]), 1)
         section_count = sum(len(ch["sections"]) for ch in e078["chapters"])
-        self.assertGreaterEqual(section_count, 35)
+        self.assertEqual(section_count, 40)
 
     def test_courses_without_content_are_metadata_only(self):
         tree = degree_tree()
@@ -61,6 +61,14 @@ class RouteTests(unittest.TestCase):
         for section in ("Learn", "Practice", "Review", "Implement", "Experiment", "Mastery Check", "Educational Studio"):
             self.assertIn(section, response.text)
         self.assertIn('aria-label="Dashboard sections"', response.text)
+
+    def test_every_section_route_responds(self):
+        from ebbifold.dashboard.api import SECTION_SLUGS
+
+        for section, slug in SECTION_SLUGS.items():
+            response = self.client.get(f"/sections/{slug}")
+            self.assertEqual(response.status_code, 200, f"{section} at /sections/{slug}")
+            self.assertIn(section, response.text)
 
     def test_learn_section_shows_degree(self):
         response = self.client.get("/sections/learn")

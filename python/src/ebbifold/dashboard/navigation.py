@@ -87,9 +87,10 @@ def degree_tree(root: Path = REPO_ROOT) -> dict:
             ],
         }
         subjects.setdefault(track, []).append(entry)
+    track_names = {tr["id"]: tr.get("name") or tr["id"] for tr in (catalog.get("tracks") or [])}
     return {
         "subjects": [
-            {"track": track, "courses": sorted(courses, key=lambda c: c["id"])}
+            {"track": track, "name": track_names.get(track, track), "courses": sorted(courses, key=lambda c: c["id"])}
             for track, courses in sorted(subjects.items())
         ],
         "course_count": len(catalog["courses"]),
@@ -125,7 +126,11 @@ def review_status(store_path: Path | None = None) -> dict:
 
     Returns an explicit empty state when no review database exists yet.
     """
-    path = store_path or (REPO_ROOT / ".tmp" / "review-store.sqlite3")
+    if store_path is None:
+        from ebbifold.review.store import default_store_path
+
+        store_path = Path(default_store_path())
+    path = Path(store_path)
     if not path.exists():
         return {"state": "no-records", "message": "No review records yet — complete a review session to see progress here.", "due_count": 0, "total_attempts": 0}
     db = None
