@@ -17,7 +17,6 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from .navigation import (
-    DASHBOARD_SECTIONS,
     degree_tree,
     review_status,
     studio_index,
@@ -97,7 +96,7 @@ Availability badges: <span class="badge full">full</span> section content regist
 
 
 @app.get("/sections/{slug}", response_class=HTMLResponse)
-def section_page(slug: str) -> str:
+def section_page(slug: str):
     section = next((s for s, sl in SECTION_SLUGS.items() if sl == slug), None)
     if section is None:
         return HTMLResponse(shell("not found", "<h1>unknown section</h1>"), status_code=404)

@@ -128,16 +128,19 @@ def review_status(store_path: Path | None = None) -> dict:
     path = store_path or (REPO_ROOT / ".tmp" / "review-store.sqlite3")
     if not path.exists():
         return {"state": "no-records", "message": "No review records yet — complete a review session to see progress here.", "due_count": 0, "total_attempts": 0}
+    db = None
     try:
         db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         attempts = 0
         if "attempts" in tables:
             attempts = db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]
-        db.close()
         return {"state": "active", "due_count": 0, "total_attempts": attempts}
     except sqlite3.Error:
         return {"state": "unreadable", "message": "Review database present but unreadable.", "due_count": 0, "total_attempts": 0}
+    finally:
+        if db is not None:
+            db.close()
 
 
 def studio_index(root: Path = REPO_ROOT) -> dict:
