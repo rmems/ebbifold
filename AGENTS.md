@@ -16,9 +16,11 @@ TypeScript application was retired after golden-fixture parity was captured.
 Content under `open-content/` is a frozen corpus; verified records only. Content with unresolved rights (currently `open-content/gamsat/`) is quarantined: it must not be used or redistributed until the owner resolves its license or removal. This repository is a
 fork of `todd866/cohort` (MIT software; CC BY 4.0 educational content).
 
-The inherited medical corpus (`open-content/usmle/`, `open-content/modules/`)
-is a regression-only fixture, not a study path or product surface. Do not
-delete any of it without the owner decision recorded in
+The inherited medical corpus was retired per owner decision (#61):
+`open-content/usmle/` and `open-content/modules/` now hold a small synthetic
+domain-neutral regression corpus (regenerate with
+`python scripts/generate_synthetic_corpus.py` using the python/ venv); it is test
+infrastructure, not a study path. Provenance record:
 `docs/inventory/medical-retirement.md`. License, copyright, and attribution
 rules are audited in `docs/licensing/audit.md`; preserve every inherited
 notice.
