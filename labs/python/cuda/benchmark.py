@@ -15,6 +15,15 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class BenchmarkConfig:
+    label: str
+    warmup: int = 3
+    repetitions: int = 10
+    synchronize: Callable[[], None] | None = None
+    transfer_inclusive: bool = False
+
+
+@dataclass(frozen=True)
 class BenchmarkResult:
     label: str
     times_seconds: tuple[float, ...]
@@ -68,50 +77,42 @@ def cuda_synchronize() -> None:
     cuda.synchronize()
 
 
-def benchmark_operation(
-    operation: Callable[[], None],
-    *,
-    label: str,
-    warmup: int = 3,
-    repetitions: int = 10,
-    synchronize: Callable[[], None] | None = None,
-    transfer_inclusive: bool = False,
-) -> BenchmarkResult:
-    """Benchmark an operation with warmup and repeated synchronized timing.
-
-    Args:
-        operation: Callable measured once per repetition. It must include all
-            work intended to be measured.
-        label: Human-readable measurement label.
-        warmup: Unrecorded executions before measurement.
-        repetitions: Recorded executions.
-        synchronize: Optional synchronization callable invoked before stopping
-            each timer; pass `cuda_synchronize` for GPU work.
-        transfer_inclusive: Whether `operation` includes host/device transfers.
-    """
-    if warmup < 0:
+def _validate_config(config: BenchmarkConfig) -> None:
+    if config.warmup < 0:
         raise ValueError("warmup must be non-negative")
-    if repetitions < 1:
+    if config.repetitions < 1:
         raise ValueError("repetitions must be at least one")
 
-    for _ in range(warmup):
-        operation()
-        if synchronize is not None:
-            synchronize()
 
-    times = []
-    for _ in range(repetitions):
-        started = time.perf_counter()
-        operation()
-        if synchronize is not None:
-            synchronize()
-        times.append(time.perf_counter() - started)
+def _execute_once(operation: Callable[[], None], synchronize: Callable[[], None] | None) -> None:
+    operation()
+    if synchronize is not None:
+        synchronize()
 
+
+def _time_once(operation: Callable[[], None], synchronize: Callable[[], None] | None) -> float:
+    started = time.perf_counter()
+    _execute_once(operation, synchronize)
+    return time.perf_counter() - started
+
+
+def benchmark_operation(operation: Callable[[], None], config: BenchmarkConfig) -> BenchmarkResult:
+    """Benchmark an operation using an explicit measurement configuration.
+
+    `operation` is measured once per repetition and must include all work
+    intended to be measured. Pass `cuda_synchronize` in the config for GPU work.
+    Set `transfer_inclusive` when the measured callable includes host/device
+    transfers.
+    """
+    _validate_config(config)
+    for _ in range(config.warmup):
+        _execute_once(operation, config.synchronize)
+    times = tuple(_time_once(operation, config.synchronize) for _ in range(config.repetitions))
     return BenchmarkResult(
-        label=label,
-        times_seconds=tuple(times),
-        warmup=warmup,
-        repetitions=repetitions,
-        transfer_inclusive=transfer_inclusive,
-        synchronized=synchronize is not None,
+        label=config.label,
+        times_seconds=times,
+        warmup=config.warmup,
+        repetitions=config.repetitions,
+        transfer_inclusive=config.transfer_inclusive,
+        synchronized=config.synchronize is not None,
     )

@@ -39,6 +39,35 @@ def _compile_kernel(kernel):
     return cuda.jit(kernel)
 
 
+def _validated_float32_vectors(a, b) -> tuple[np.ndarray, np.ndarray]:
+    left = np.asarray(a, dtype=np.float32)
+    right = np.asarray(b, dtype=np.float32)
+    if left.ndim != 1 or right.ndim != 1:
+        raise ValueError("vector addition expects one-dimensional inputs")
+    if left.shape != right.shape:
+        raise ValueError("input vectors must have the same shape")
+    return left, right
+
+
+def _available_cuda():
+    from numba import cuda
+
+    if not cuda.is_available():
+        raise RuntimeError("CUDA device unavailable; GPU execution was not validated")
+    return cuda
+
+
+def _execute_on_gpu(cuda, left, right, block_size: int) -> np.ndarray:
+    device_left = cuda.to_device(left)
+    device_right = cuda.to_device(right)
+    device_out = cuda.device_array(left.size, dtype=np.float32)
+    blocks = (left.size + block_size - 1) // block_size
+    kernel = _compile_kernel(vector_add_kernel)
+    kernel[blocks, block_size](device_left, device_right, device_out)
+    cuda.synchronize()
+    return device_out.copy_to_host()
+
+
 def launch_vector_add(a, b, *, block_size: int = 128) -> np.ndarray:
     """Launch the learner kernel and return the copied-back output.
 
@@ -47,30 +76,10 @@ def launch_vector_add(a, b, *, block_size: int = 128) -> np.ndarray:
     """
     if block_size < 1:
         raise ValueError("block_size must be positive")
-    left = np.asarray(a, dtype=np.float32)
-    right = np.asarray(b, dtype=np.float32)
-    if left.ndim != 1 or right.ndim != 1:
-        raise ValueError("vector addition expects one-dimensional inputs")
-    if left.shape != right.shape:
-        raise ValueError("input vectors must have the same shape")
-
-    from numba import cuda
-
-    if not cuda.is_available():
-        raise RuntimeError("CUDA device unavailable; GPU execution was not validated")
-
-    size = left.size
-    if size == 0:
+    left, right = _validated_float32_vectors(a, b)
+    if left.size == 0:
         return np.empty(0, dtype=np.float32)
-
-    device_left = cuda.to_device(left)
-    device_right = cuda.to_device(right)
-    device_out = cuda.device_array(size, dtype=np.float32)
-    blocks = (size + block_size - 1) // block_size
-    kernel = _compile_kernel(vector_add_kernel)
-    kernel[blocks, block_size](device_left, device_right, device_out)
-    cuda.synchronize()
-    return device_out.copy_to_host()
+    return _execute_on_gpu(_available_cuda(), left, right, block_size)
 
 
 def assert_vector_add_close(actual, expected) -> None:

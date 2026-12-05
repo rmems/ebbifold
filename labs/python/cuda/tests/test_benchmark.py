@@ -9,7 +9,7 @@ LAB_ROOT = Path(__file__).resolve().parents[1]
 if str(LAB_ROOT) not in sys.path:
     sys.path.insert(0, str(LAB_ROOT))
 
-from benchmark import benchmark_operation  # noqa: E402
+from benchmark import BenchmarkConfig, benchmark_operation  # noqa: E402
 
 
 def test_benchmark_runs_warmup_and_repeated_measurements():
@@ -20,9 +20,7 @@ def test_benchmark_runs_warmup_and_repeated_measurements():
 
     result = benchmark_operation(
         operation,
-        label="unit-test",
-        warmup=2,
-        repetitions=5,
+        BenchmarkConfig(label="unit-test", warmup=2, repetitions=5),
     )
 
     assert calls["count"] == 7
@@ -41,11 +39,13 @@ def test_benchmark_records_synchronization_and_transfer_boundary():
 
     result = benchmark_operation(
         lambda: None,
-        label="sync-test",
-        warmup=1,
-        repetitions=2,
-        synchronize=lambda: calls.__setitem__("sync", calls["sync"] + 1),
-        transfer_inclusive=True,
+        BenchmarkConfig(
+            label="sync-test",
+            warmup=1,
+            repetitions=2,
+            synchronize=lambda: calls.__setitem__("sync", calls["sync"] + 1),
+            transfer_inclusive=True,
+        ),
     )
 
     assert calls["sync"] == 3
@@ -56,6 +56,6 @@ def test_benchmark_records_synchronization_and_transfer_boundary():
 
 def test_benchmark_rejects_invalid_repetition_counts():
     with pytest.raises(ValueError):
-        benchmark_operation(lambda: None, label="bad", repetitions=0)
+        benchmark_operation(lambda: None, BenchmarkConfig(label="bad", repetitions=0))
     with pytest.raises(ValueError):
-        benchmark_operation(lambda: None, label="bad", warmup=-1)
+        benchmark_operation(lambda: None, BenchmarkConfig(label="bad", warmup=-1))
