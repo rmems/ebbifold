@@ -10,7 +10,7 @@ with fields n, estimate, signed_error (estimate minus exact), and absolute_error
 Accept an empty counts vector. Reject a nonpositive count with DomainError.
 Replace missing with your implementation after recording your prediction.
 """
-function error_trace(estimator::Function, exact::Real, counts::AbstractVector{<:Integer})
+function error_trace(estimator, exact::Real, counts::AbstractVector{<:Integer})
     missing
 end
 

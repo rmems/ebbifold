@@ -2,6 +2,12 @@ using Test
 include("../src/Refinement.jl")
 using .Refinement
 
+struct ConstantEstimate{T}
+    value::T
+end
+
+(estimator::ConstantEstimate)(::Integer) = estimator.value
+
 @testset "refinement and error" begin
     @test applicable(error_trace, identity, 0, [1])
     # A deterministic, separate estimator isolates bookkeeping from the
@@ -18,7 +24,7 @@ using .Refinement
         ]
         @test observed == expected
     end
-    exact_case = error_trace(n -> 5, 5, [1])
+    exact_case = error_trace(ConstantEstimate(5), 5, [1])
     if ismissing(exact_case)
         @test_skip !ismissing(exact_case)
     else
