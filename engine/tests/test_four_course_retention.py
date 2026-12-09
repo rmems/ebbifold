@@ -8,6 +8,8 @@ from datetime import date, timedelta
 from fractions import Fraction
 
 import pytest
+from fastapi.testclient import TestClient
+
 from ebbifold.dashboard.api import app
 from ebbifold.dashboard.navigation import review_status
 from ebbifold.review.check_catalog import BY_COMPETENCY, BY_COURSE
@@ -15,7 +17,6 @@ from ebbifold.review.daily_store import DailyStudy
 from ebbifold.review.history import review_history
 from ebbifold.study import main
 from ebbifold.workspaces import ExerciseIndex
-from fastapi.testclient import TestClient
 
 
 def sql_result(prompt):
