@@ -154,6 +154,33 @@ def test_materials_protect_private_records_and_display_starters_as_inert_text(we
     assert web.get("/", headers={"Host": "external.invalid"}).status_code == 400
 
 
+def test_e077_course_opens_reading_ledgers_and_competency_practice(web):
+    course = "subjects/artificial-intelligence/intro-to-ai-engineering"
+    overview = web.get(material_url(f"{course}/README.md"))
+    assert overview.is_success
+    for ledger in ("COVERAGE.md", "READINGS.md"):
+        url = material_url(f"{course}/{ledger}")
+        assert url in overview.text
+        assert web.get(url).is_success
+
+    for practice in (
+        "programming-practice/sample-routing",
+        "mathematics-practice/sensor-evidence",
+    ):
+        guide_url = material_url(f"{course}/{practice}/README.md")
+        assert guide_url in overview.text
+        guide = web.get(guide_url)
+        assert guide.is_success
+        for name in ("python/starter.py", "variation.md"):
+            url = material_url(f"{course}/{practice}/{name}")
+            assert url in guide.text
+            assert web.get(url).is_success
+    suite = material_url(
+        f"{course}/programming-practice/sample-routing/python/test_routing.py"
+    )
+    assert web.get(suite).status_code == 404
+
+
 def test_curated_course_ledgers_open_readings_and_unregistered_local_starters(tmp_path):
     for relative in ("curriculum/catalog-202607.json", "labs/manifest.json"):
         target = tmp_path / relative

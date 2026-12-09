@@ -99,6 +99,19 @@ class MaterialLibrary:
         )
         for entry in self.index.by_id.values():
             self._register(entry)
+        intro_ai = self.course_paths.get("E077")
+        if intro_ai:
+            self.registered.update(
+                f"{intro_ai}/{guide}"
+                for guide in (
+                    "COVERAGE.md",
+                    "READINGS.md",
+                    "programming-practice/sample-routing/README.md",
+                    "programming-practice/sample-routing/variation.md",
+                    "mathematics-practice/sensor-evidence/README.md",
+                    "mathematics-practice/sensor-evidence/variation.md",
+                )
+            )
         engine = Path(__file__).resolve().parents[1] / "labs"
         if engine.is_relative_to(self.root):
             for name in ("riemann.py", "riemann_app.py", "riemann_svg.py"):
