@@ -1,12 +1,11 @@
 # Your first browser and Node.js session
 
-Install Node.js 20+ with npm and Python 3.12+ for the local preview. Open a terminal at the repository root.
+Install Node.js 20+ with npm for the tests and local preview. Open a terminal at the repository root.
 
 ```sh
 cd subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums/web
 node --version
 npm --version
-python --version
 node
 ```
 
