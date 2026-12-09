@@ -41,3 +41,12 @@ def scalar_autograd() -> dict[str, float]:
     - "dy_db": the scalar gradient on b as a Python float
     """
     raise NotImplementedError("learner-owned: implement scalar_autograd")
+
+
+def weight_loss(weight: float) -> tuple[float, float]:
+    """Return squared loss and its derivative with respect to weight on CPU.
+
+    Use one input (2.0), one target (3.0) and prediction = weight * input.
+    Return two Python floats after computing the derivative with autograd.
+    """
+    raise NotImplementedError("learner-owned: implement weight_loss")

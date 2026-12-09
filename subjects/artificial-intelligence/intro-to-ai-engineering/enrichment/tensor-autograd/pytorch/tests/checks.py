@@ -17,6 +17,7 @@ def check_tensor_operations(module) -> None:
     expected_elementwise = torch.tensor([[1.0, 2.0, 7.0], [-2.0, 10.0, 8.0]])
     expected_matrix = torch.tensor([[4.0, 2.0], [13.0, 5.0]])
 
+    # Elementwise broadcasting keeps the input shape; the matrix product has a distinct shape.
     for key, expected in {
         "x": expected_x,
         "w": expected_w,

@@ -1,5 +1,7 @@
 # Exercise 01 — vector addition with a learner-authored CUDA kernel
 
+Start with the [topic guide](../README.md) and [first Numba-CUDA session](../../../../../../docs/toolchains/cuda.md). Open [starter.py](starter.py). The shell commands below assume this directory and the locked setup in [SETUP.md](SETUP.md).
+
 **Track:** Independent CUDA / computer architecture enrichment
 **Registry competencies:** `competency:c952:enrichment:cuda-thread-indexing`,
 `competency:c952:enrichment:gpu-memory-transfers`,
@@ -56,7 +58,7 @@ are run. CPU tests must pass even when CUDA is unavailable.
 Run:
 
 ```powershell
-python -m uv run --no-sync pytest -q
+uv run --no-sync pytest -q
 ```
 
 Expected local outcomes:

@@ -11,7 +11,7 @@ import torch
 from checks import check_scalar_autograd, check_tensor_operations, run_all_checks
 
 LAB_ROOT = Path(__file__).resolve().parents[1]
-STARTER_PATH = LAB_ROOT / "exercises/01_tensor_autograd/starter.py"
+STARTER_PATH = LAB_ROOT / "starter.py"
 
 
 def _load_starter():
@@ -85,3 +85,17 @@ def test_combined_checker_requires_both_parts():
     )
     with pytest.raises((AssertionError, NotImplementedError)):
         run_all_checks(incomplete)
+
+
+@pytest.mark.parametrize(
+    ("weight", "expected_loss", "expected_gradient"),
+    [(1.0, 1.0, -4.0), (1.25, 0.25, -2.0), (1.5, 0.0, 0.0), (2.0, 1.0, 4.0)],
+)
+def test_weight_loss(weight, expected_loss, expected_gradient):
+    try:
+        loss, gradient = starter.weight_loss(weight)
+    except NotImplementedError:
+        pytest.skip("implement weight_loss in starter.py")
+    assert isinstance(loss, float) and isinstance(gradient, float)
+    assert loss == pytest.approx(expected_loss, abs=1e-6)
+    assert gradient == pytest.approx(expected_gradient, abs=1e-6)
