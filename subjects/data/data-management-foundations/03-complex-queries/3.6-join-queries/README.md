@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** An outer join retains a parent that has no child. Counting the padded row can invent one reading.
+**Worked example.** Relay A has two events and relay B has none. A left join produces three rows, one padded for B. Counting event IDs returns A = 2 and B = 0 because the padded ID is NULL.
 
 **Your turn.** List every station name and count its readings, including Cedar with zero. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

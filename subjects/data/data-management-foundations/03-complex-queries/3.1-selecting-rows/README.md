@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** A strict threshold excludes a value equal to that threshold.
+**Worked example.** Three test cells measure 3, 5 and 7 V. With a strict lower bound of 5 V, only the last cell qualifies. The value exactly on the boundary drops out.
 
 **Your turn.** List IDs of readings above 8 V. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

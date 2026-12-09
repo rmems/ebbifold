@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** A display transformation can change the returned string without modifying the stored name.
+**Worked example.** A display label `Elm` has three characters. Converting the label to uppercase displays `ELM`. A second read of the stored column still gives `Elm`.
 
 **Your turn.** Return each station name in uppercase alongside its character count. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

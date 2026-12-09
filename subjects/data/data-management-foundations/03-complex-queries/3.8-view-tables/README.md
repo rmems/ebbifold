@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** A view can expose validated observations and automatically reflect a later base-table correction.
+**Worked example.** A live view lists test cells with positive charge. If cell Q changes from 0 to 4 mAh, the next read of the view gains Q. A table copied before the update still has the earlier rows.
 
 **Your turn.** Create a view named known_readings with columns id and volts, omitting unknown observations. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

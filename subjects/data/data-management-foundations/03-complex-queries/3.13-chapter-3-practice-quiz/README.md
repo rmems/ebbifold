@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** A predicate on a group summary is evaluated after forming the groups.
+**Worked example.** Two test cells report 3 and 11 V. Their mean is 7 V, below an 8 V cutoff. Dropping the 3 V observation first would leave 11 V and incorrectly admit the group.
 
 **Your turn.** List station names whose average known voltage exceeds 9 V. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

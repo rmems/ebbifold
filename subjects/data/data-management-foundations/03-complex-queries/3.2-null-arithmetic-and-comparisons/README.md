@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** If an unknown temperature rises by a known amount, its actual final value is still unknown.
+**Worked example.** Add 2 °C to two readings, 10 °C and NULL. The adjusted values are 12 °C and NULL. A comparison of the second adjusted value with 12 is also unknown.
 
 **Your turn.** Return each ID and volts plus 1, preserving the missing result. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 

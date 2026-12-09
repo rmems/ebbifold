@@ -4,7 +4,7 @@
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
-**Worked example.** A 4 V, NULL, 8 V group averages to 6 V over two known observations.
+**Worked example.** Three readings of 4 V, NULL and 8 V contain two known voltages. Their sum is 12 V, so their mean is 6 V. A group with only NULL readings has zero known values and a NULL mean.
 
 **Your turn.** Return station_id, known voltage count and average voltage for each represented station. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 
