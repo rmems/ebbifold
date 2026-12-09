@@ -16,6 +16,7 @@ Choose a lesson, sketch a prediction, then open its starter in any editor. Each 
 | 2 | [HTML Fundamentals](02-html-fundamentals/README.md) | 16 |
 | 3 | [More HTML](03-more-html/README.md) | 12 |
 | 4 | [CSS Fundamentals](04-css-fundamentals/README.md) | 13 |
+| 5 | [More CSS](05-more-css/README.md) | 11 |
 
 Each chapter ledger records the source page, what was authored and what its executable check covers. Source locators refer to one-based pages within the *Web Development Foundations* zyBooks WGUD276v3 chapter exports. Printed activity headings supply subject locators. Practice prompts, miniatures and checks are original. Course competencies for HTML structure, CSS presentation and debugging appear on p. 15 of WGU's *BSAIE Program Guidebook*, catalog 202607 (May 7, 2026). The linked program page can change with the catalog. A task-specific official assessment rubric was unavailable. [WGU program guide](https://www.wgu.edu/online-it-degrees/ai-engineering-bachelors-program/program-guide.html)
 
