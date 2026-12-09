@@ -106,3 +106,19 @@ jobs:
       - name: Check every authored SQL fixture and starter contract
         working-directory: subjects/data/data-management-foundations
         run: python -m unittest discover -s practice -v
+
+  calculus-sections:
+    name: E078 Julia chapter experiments
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2
+        with:
+          version: '1'
+      - name: Load each chapter experiment in its own module
+        working-directory: subjects/mathematics/calculus-ii
+        run: julia --startup-file=no check-sections.jl
