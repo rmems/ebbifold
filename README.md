@@ -61,8 +61,8 @@ The exact-arithmetic implementation is in `python/src/ebbifold/labs/riemann.py`.
 
 ## PyTorch and CUDA learning laboratories
 
-The isolated PyTorch and CUDA workspaces live under `labs/python/pytorch/` and
-`labs/python/cuda/`. They are independent enrichment tracks linked to the
+The isolated PyTorch and CUDA workspaces live under [Intro to AI Engineering · tensor/autograd](subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/README.md) and
+[Computer Architecture · vector addition](subjects/systems/computer-architecture/enrichment/vector-addition/README.md). They are independent enrichment tracks linked to the
 competency registry with official alignment explicitly unknown; they are not
 official WGU assessments and are not part of the core engine dependency set.
 Start with the CPU tensor/autograd exercise and the CUDA vector-addition CPU

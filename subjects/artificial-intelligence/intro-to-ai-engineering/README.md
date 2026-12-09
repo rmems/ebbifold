@@ -1,6 +1,6 @@
 # Introduction to AI Engineering
 
-Work through [weighted predictions](enrichment/weighted-score/README.md), [classification errors](enrichment/decision-thresholds/README.md), then the [CPU tensor/autograd lab](../../../labs/python/pytorch/exercises/01_tensor_autograd/README.md). Keep the signed paper prediction for each lab.
+Work through [weighted predictions](enrichment/weighted-score/README.md), [classification errors](enrichment/decision-thresholds/README.md), then the [CPU tensor/autograd lab](enrichment/tensor-autograd/README.md). Keep the signed paper prediction for each lab.
 
 ## Source and coverage ledger
 

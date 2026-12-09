@@ -76,7 +76,7 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(exercise["official_alignment"], "unknown-independent-enrichment")
             self.assertIn("not an official WGU", exercise["alignment_note"])
             self.assertEqual(exercise["reference_solutions"], [])
-            self.assertTrue((REPOSITORY_ROOT / "labs" / exercise["delayed_recall"]).is_file())
+            self.assertTrue((REPOSITORY_ROOT / exercise["delayed_recall"]).is_file())
 
 
 if __name__ == "__main__":
