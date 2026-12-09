@@ -66,10 +66,20 @@ def _write_probe(output):
     output[0] = 8
 
 
-def test_backend_compiles_and_runs_one_gpu_thread():
-    cuda = pytest.importorskip("numba.cuda")
+def _physical_cuda():
+    from cuda.pathfinder import DynamicLibNotFoundError
+
+    try:
+        from numba import cuda
+    except (ImportError, DynamicLibNotFoundError) as error:
+        pytest.skip(f"CUDA runtime unavailable: {error}")
     if cuda.config.ENABLE_CUDASIM or not cuda.is_available():
-        pytest.skip("physical CUDA device unavailable for backend probe")
+        pytest.skip("physical CUDA device unavailable")
+    return cuda
+
+
+def test_backend_compiles_and_runs_one_gpu_thread():
+    cuda = _physical_cuda()
     output = cuda.to_device(np.zeros(1, dtype=np.int32))
     cuda.jit(_write_probe)[1, 1](output)
     assert output.copy_to_host().tolist() == [8]
@@ -79,12 +89,7 @@ def test_protected_kernel_on_gpu_or_explicit_skip():
     if _kernel_is_unimplemented():
         pytest.skip("implement the protected vector_add_kernel before GPU validation")
 
-    try:
-        from numba import cuda
-    except Exception:
-        pytest.skip("Numba-CUDA unavailable; GPU execution was not validated")
-    if cuda.config.ENABLE_CUDASIM or not cuda.is_available():
-        pytest.skip("physical CUDA device unavailable for learner-kernel validation")
+    _physical_cuda()
 
     for size in (1, 3, 127, 257):
         a = np.arange(size, dtype=np.float32)

@@ -29,7 +29,7 @@ jobs:
       - name: Run the locked environment on CPU
         working-directory: ${{ matrix.suite }}
         run: |
-          uv sync --locked --python 3.12
+          uv sync --locked --no-build --python 3.12
           uv run --no-sync pytest -q -rs
   indexing:
     runs-on: ubuntu-latest
