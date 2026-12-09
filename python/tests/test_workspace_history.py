@@ -2,6 +2,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from ebbifold.dashboard.navigation import workspace_index
 from ebbifold.review.history import lab_history, review_history
 from ebbifold.review.store import AttemptInput, SQLiteReviewStore
@@ -128,3 +130,33 @@ def test_lab_records_and_absent_database(tmp_path):
     missing = tmp_path / "missing.db"
     assert review_history(missing, index) == []
     assert not missing.exists()
+
+
+def test_home_relative_history_uses_the_writers_database(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    _, _, _, db, _, _ = save_old_history(tmp_path)
+    index = ExerciseIndex(tmp_path)
+    assert review_history(Path("~") / db.name, index) == review_history(db, index)
+
+
+def test_lab_history_requires_a_regular_json_file(tmp_path):
+    legacy_manifest(tmp_path)
+    index = ExerciseIndex(tmp_path)
+    text_file = tmp_path / "attempt.txt"
+    text_file.write_text(json.dumps({"exercise_id": PILOT}))
+    directory = tmp_path / "attempt.json"
+    directory.mkdir()
+    for selection in (text_file, directory):
+        with pytest.raises(ValueError, match="regular .json attempt file"):
+            lab_history(selection, index)
+
+
+@pytest.mark.parametrize("folder", [".", "./"])
+def test_repository_root_is_a_valid_working_directory(tmp_path, folder):
+    manifest, legacy, _ = legacy_manifest(tmp_path)
+    exercise = {**legacy, "working_dir": folder, "path_base": "repo"}
+    manifest.write_text(
+        json.dumps({"workspaces": {"python": "python/"}, "exercises": [exercise]})
+    )
+    assert ExerciseIndex(tmp_path).by_id[PILOT]["working_dir"] == "."

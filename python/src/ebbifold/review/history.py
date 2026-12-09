@@ -11,6 +11,7 @@ from ebbifold.workspaces import ExerciseIndex
 
 
 def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
+    path = path.expanduser()
     if not path.exists():
         return []
     with closing(
@@ -50,7 +51,7 @@ def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
 def lab_history(path: Path, index: ExerciseIndex) -> dict:
     # This local CLI accepts an explicitly selected attempt anywhere on disk.
     # Open an existing regular JSON record, never a directory or device.
-    selected = path.resolve(strict=True)
+    selected = path.expanduser().resolve(strict=True)
     if selected.suffix.lower() != ".json" or not selected.is_file():
         raise ValueError("select a regular .json attempt file")
     with selected.open(encoding="utf-8-sig") as stream:

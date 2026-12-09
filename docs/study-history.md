@@ -16,4 +16,4 @@ uv run --locked python -m ebbifold.study history --db path/to/review.sqlite3
 uv run --locked python -m ebbifold.study history --attempt-file path/to/attempt.json
 ```
 
-The output includes the saved record, current topic and any recorded implementation. An older calculus review can identify its competency without recording a language. Private lab JSON uses `exercise_id` to identify the implementation. An unrecognized item remains visible with an empty topic list. Historical dates, recorded help and answers stay in the original local record.
+The output includes the saved record, current topic and any recorded implementation. An older review can identify a topic through its recorded competency even when its item ID is absent from the exercise manifest. A record with neither an exercise match nor a competency match remains visible with an empty topic list. Private lab JSON uses `exercise_id`; the output reports `resolved: false` for an unregistered implementation. Historical dates, help and answers stay in the original local record.

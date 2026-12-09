@@ -16,7 +16,7 @@ def load_manifest(root: Path | None = None) -> dict:
 def _repo_path(value: str, base: str = "") -> str:
     path = PurePosixPath(value)
     windows = PureWindowsPath(value)
-    invalid = (not path.parts, bool(windows.anchor), ".." in path.parts, "\\" in value)
+    invalid = (not value, bool(windows.anchor), ".." in path.parts, "\\" in value)
     if any(invalid):
         raise ValueError(f"expected a repository-relative manifest path, got {value!r}")
     return str(PurePosixPath(base) / path)
