@@ -26,8 +26,8 @@ def main(argv: list[str] | None = None) -> int:
         "--attempt-file", type=Path, help="existing local lab attempt JSON"
     )
     args = parser.parse_args(argv)
-    index = ExerciseIndex()
     try:
+        index = ExerciseIndex()
         if args.action == "exercise":
             if args.exercise_id not in index.by_id:
                 parser.error(f"unknown exercise {args.exercise_id}")

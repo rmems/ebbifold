@@ -15,13 +15,9 @@ def load_manifest(root: Path | None = None) -> dict:
 
 def _repo_path(value: str, base: str = "") -> str:
     path = PurePosixPath(value)
-    if (
-        not value
-        or path.is_absolute()
-        or ".." in path.parts
-        or PureWindowsPath(value).drive
-        or "\\" in value
-    ):
+    windows = PureWindowsPath(value)
+    invalid = (not path.parts, bool(windows.anchor), ".." in path.parts, "\\" in value)
+    if any(invalid):
         raise ValueError(f"expected a repository-relative manifest path, got {value!r}")
     return str(PurePosixPath(base) / path)
 
@@ -66,9 +62,11 @@ class ExerciseIndex:
             if entry["id"] in self.by_id:
                 raise ValueError(f"duplicate exercise ID: {entry['id']}")
             self.by_id[entry["id"]] = entry
-        for entry in self.by_id.values():
-            if entry["topic_id"] not in self.by_id:
-                raise ValueError(f"{entry['id']}: unknown topic {entry['topic_id']}")
+        unknown = {
+            entry["topic_id"] for entry in self.by_id.values()
+        } - self.by_id.keys()
+        if unknown:
+            raise ValueError(f"unknown topic IDs: {sorted(unknown)}")
 
     def location(self, item_id: str, competency_id: str | None = None) -> dict:
         """A competency-only review has no recorded implementation language."""

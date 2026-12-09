@@ -20,7 +20,7 @@ def test_dashboard_starters_and_test_directories_resolve_from_repo_root():
         assert (ROOT / entry["working_dir"]).is_dir(), entry["id"]
 
 
-def test_older_history_survives_a_move_and_reordering(tmp_path):
+def legacy_manifest(tmp_path):
     legacy = {
         "id": PILOT,
         "title": "Riemann sums",
@@ -49,6 +49,11 @@ def test_older_history_survives_a_move_and_reordering(tmp_path):
             }
         )
     )
+    return manifest, legacy, julia
+
+
+def save_old_history(tmp_path):
+    manifest, legacy, julia = legacy_manifest(tmp_path)
     old_index = ExerciseIndex(tmp_path)
     assert old_index.by_id[julia["id"]]["starter"] == "labs/julia/src/RiemannSums.jl"
 
@@ -70,6 +75,10 @@ def test_older_history_survives_a_move_and_reordering(tmp_path):
     store.complete_session(session)
     raw_before = [dict(row) for row in store.attempts()]
 
+    return manifest, legacy, julia, db, store, raw_before
+
+
+def move_manifest(manifest, legacy, julia):
     topic = "subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums"
     for entry, language in ((julia, "julia"), (legacy, "python")):
         entry.update(
@@ -88,6 +97,12 @@ def test_older_history_survives_a_move_and_reordering(tmp_path):
             }
         )
     )
+    return topic
+
+
+def test_older_history_survives_a_move_and_reordering(tmp_path):
+    manifest, legacy, julia, db, store, raw_before = save_old_history(tmp_path)
+    topic = move_manifest(manifest, dict(legacy), dict(julia))
     index = ExerciseIndex(tmp_path)
     history = {entry["record"]["item_id"]: entry for entry in review_history(db, index)}
     assert (
@@ -101,9 +116,15 @@ def test_older_history_survives_a_move_and_reordering(tmp_path):
     assert history["unregistered"]["topics"] == []
     assert [dict(row) for row in store.attempts()] == raw_before
 
+
+def test_lab_records_and_absent_database(tmp_path):
+    legacy_manifest(tmp_path)
+    index = ExerciseIndex(tmp_path)
     attempt = tmp_path / "attempt.json"
     attempt.write_text(json.dumps({"exercise_id": PILOT, "assistance_received": []}))
     assert lab_history(attempt, index)["implementation"]["language"] == "python"
+    attempt.write_text(json.dumps({"exercise_id": "unknown"}))
+    assert lab_history(attempt, index)["resolved"] is False
     missing = tmp_path / "missing.db"
     assert review_history(missing, index) == []
     assert not missing.exists()
