@@ -33,6 +33,7 @@ async function sections() {
 
 async function checkSection(browser, origin, { id, folder }) {
   const page = await browser.newPage({ viewport: { width: 960, height: 700 } });
+  page.setDefaultTimeout(2000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {
