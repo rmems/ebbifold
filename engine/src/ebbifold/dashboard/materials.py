@@ -34,6 +34,16 @@ SOURCE_SUFFIXES = {
     ".c",
     ".cpp",
 }
+COURSE_SUPPLEMENTS = {
+    "E077": (
+        "COVERAGE.md",
+        "READINGS.md",
+        "programming-practice/sample-routing/README.md",
+        "programming-practice/sample-routing/variation.md",
+        "mathematics-practice/sensor-evidence/README.md",
+        "mathematics-practice/sensor-evidence/variation.md",
+    )
+}
 
 
 def route_data(root: Path) -> dict:
@@ -99,23 +109,16 @@ class MaterialLibrary:
         )
         for entry in self.index.by_id.values():
             self._register(entry)
-        intro_ai = self.course_paths.get("E077")
-        if intro_ai:
-            self.registered.update(
-                f"{intro_ai}/{guide}"
-                for guide in (
-                    "COVERAGE.md",
-                    "READINGS.md",
-                    "programming-practice/sample-routing/README.md",
-                    "programming-practice/sample-routing/variation.md",
-                    "mathematics-practice/sensor-evidence/README.md",
-                    "mathematics-practice/sensor-evidence/variation.md",
-                )
-            )
+        self._register_course_supplements()
         engine = Path(__file__).resolve().parents[1] / "labs"
         if engine.is_relative_to(self.root):
             for name in ("riemann.py", "riemann_app.py", "riemann_svg.py"):
                 self.registered.add((engine / name).relative_to(self.root).as_posix())
+
+    def _register_course_supplements(self) -> None:
+        for code, directory in self.course_paths.items():
+            guides = COURSE_SUPPLEMENTS.get(code, ())
+            self.registered.update(f"{directory}/{guide}" for guide in guides)
 
     def _register(self, entry: dict) -> None:
         self.registered.add(entry["starter"])
