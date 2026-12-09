@@ -13,7 +13,8 @@
   ],
   "reject": [
     "insert into technician values(2,'May')",
-    "insert into technician values(3,null)"
+    "insert into technician values(3,null)",
+    "insert into technician values('not-an-integer','May')"
   ],
   "feedback": "A repeated name should survive while a repeated ID should fail.",
   "probe": {
