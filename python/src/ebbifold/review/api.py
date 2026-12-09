@@ -185,7 +185,7 @@ class ReviewApi:
 
 
 def create_app(content: str | Path | None = None, db: str | Path | None = None) -> FastAPI:
-    content_root = open_content_root(Path(content).resolve() if content else Path.cwd())
+    content_root = open_content_root(content)
     api = ReviewApi(ReviewEngine(load_corpus(content_root)), SQLiteReviewStore(db), content_root)
     app = FastAPI(title="ebbifold local review API")
     app.get("/health")(api.health)

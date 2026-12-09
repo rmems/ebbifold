@@ -124,7 +124,7 @@ def _review_loop(ctx: CliContext, size: int) -> int:
 
 
 def run(args: argparse.Namespace) -> int:
-    content_root = open_content_root(Path(args.content).resolve() if args.content else Path.cwd())
+    content_root = open_content_root(args.content)
     snapshot = load_corpus(content_root)
     store = SQLiteReviewStore(args.db)
     session_id = _open_session(args, store, content_root)
