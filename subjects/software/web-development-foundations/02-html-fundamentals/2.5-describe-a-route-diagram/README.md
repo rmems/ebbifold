@@ -25,7 +25,7 @@ A named image should appear in the accessibility tree. Compare its name with the
 
 ## Check and explain
 
-A named image should appear in the accessibility tree. Compare its name with the caption, then check that your description agrees with the diagram. From the course directory run `npm test -- 2.5`. The untouched starter should fail this behavior check. The message identifies the next edit to investigate.
+A named image should appear in the accessibility tree. The browser check verifies the loaded file and its accessible name. Check meaning separately: read the alternative text with the picture hidden, mark the route it describes on paper, then compare the direction and river crossing with the diagram. From the course directory run `npm test -- 2.5`. An untouched starter should fail the accessible-name check.
 
 Which visual details did you leave out, and what information did you preserve? Write your explanation beside your dated prediction. If you used a hint, note which one.
 
