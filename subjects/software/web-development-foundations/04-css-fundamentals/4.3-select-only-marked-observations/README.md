@@ -25,7 +25,7 @@ Read the three computed font weights. Both readings should be at least 600 and t
 
 ## Check and explain
 
-Read the three computed font weights. Both readings should be at least 600 and the maintenance note should be below 600. From the course directory run `npm test -- 4.3`. The untouched starter should fail this behavior check. The message identifies the next edit to investigate.
+Read the three computed font weights. Both readings should be at least 700 and the maintenance note should be below 700. From the course directory run `npm test -- 4.3`. The untouched starter should fail this behavior check. The message identifies the next edit to investigate.
 
 What happens to a new paragraph if you forget to mark it as a reading? Write your explanation beside your dated prediction. If you used a hint, note which one.
 
