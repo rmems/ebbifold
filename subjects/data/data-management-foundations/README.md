@@ -7,7 +7,7 @@ The BSAIE *Program Guidebook*, catalog 202607, PDF p. 16, identifies three group
 ## Chapters
 
 - [Chapter 1 · Introduction to Databases](01-introduction-to-databases/README.md)
-- Chapter 2 · Database Management (ledger follows in a later chapter PR)
+- [Chapter 2 · Database Management](02-database-management/README.md)
 - Chapter 3 · Complex Queries (ledger follows in a later chapter PR)
 - Chapter 4 · Database Design (ledger follows in a later chapter PR)
 - Chapter 5 · Indexes (ledger follows in a later chapter PR)

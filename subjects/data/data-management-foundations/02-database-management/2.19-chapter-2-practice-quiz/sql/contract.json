@@ -1,0 +1,9 @@
+{
+  "query": true,
+  "rows": [
+    [
+      1
+    ]
+  ],
+  "feedback": "Filter before identifying distinct stations."
+}

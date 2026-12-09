@@ -1,0 +1,14 @@
+{
+  "query": false,
+  "observe": "select id,label from tray",
+  "rows": [
+    [
+      9,
+      "moss"
+    ]
+  ],
+  "reject": [
+    "insert into tray values(9,'fern')"
+  ],
+  "feedback": "Try inserting a second tray with the same ID."
+}

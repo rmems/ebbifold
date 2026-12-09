@@ -1,0 +1,14 @@
+{
+  "query": false,
+  "observe": "select station_id from visit",
+  "rows": [
+    [
+      2
+    ]
+  ],
+  "reject": [
+    "insert into visit values(99)",
+    "insert into visit values(null)"
+  ],
+  "feedback": "Check the referenced table and its key."
+}

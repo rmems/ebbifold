@@ -1,0 +1,20 @@
+{
+  "query": false,
+  "observe": "select station_id,slot from allocation",
+  "rows": [
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "reject": [
+    "insert into allocation values(1,2)",
+    "insert into allocation values(77,7)",
+    "insert into allocation values(1,null)"
+  ],
+  "feedback": "Check duplicate pairs and unknown parents separately."
+}

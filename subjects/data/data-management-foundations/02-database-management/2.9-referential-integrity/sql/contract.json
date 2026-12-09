@@ -1,0 +1,13 @@
+{
+  "query": false,
+  "observe": "select id from station",
+  "rows": [
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "feedback": "Identify both inbound relationships before deleting."
+}

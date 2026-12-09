@@ -1,0 +1,16 @@
+{
+  "query": false,
+  "observe": "select * from instrument",
+  "rows": [
+    [
+      7,
+      "P7"
+    ]
+  ],
+  "reject": [
+    "insert into instrument values(8,'P7')",
+    "insert into instrument values(7,'P8')",
+    "insert into instrument values(8,null)"
+  ],
+  "feedback": "Try duplicating the serial under a different ID."
+}
