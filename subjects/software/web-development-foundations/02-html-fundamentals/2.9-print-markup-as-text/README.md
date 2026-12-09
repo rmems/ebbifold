@@ -6,7 +6,7 @@ The reading for this objective is *Web Development Foundations*, zyBooks WGUD276
 
 ## Your attempt
 
-Make the code sample display the literal characters <gate> & <rail>. Preserve the surrounding code element and avoid creating elements named gate or rail. Predict the outcome on paper before editing or inspecting a result.
+Make the code sample display the literal characters `<gate> & <rail>`. Preserve the surrounding code element and avoid creating elements named gate or rail. Predict the outcome on paper before editing or inspecting a result.
 
 Open [index.html](web/index.html) in your editor. From the [course directory](../../README.md), follow the [first-session setup](../../first-session.md) and run `npm run preview`. Open [this lab on localhost](http://127.0.0.1:8027/02-html-fundamentals/2.9-print-markup-as-text/web/). Save edits and refresh the page.
 
