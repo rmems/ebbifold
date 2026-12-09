@@ -169,6 +169,19 @@ def test_materials_protect_private_records_and_display_starters_as_inert_text(we
     assert web.get("/", headers={"Host": "external.invalid"}).status_code == 400
 
 
+def test_transfer_guides_open_from_their_owning_lessons(web):
+    lessons = {
+        "subjects/software/web-development-foundations": "portfolio-handoff.md",
+        "subjects/mathematics/probability/enrichment/behavioral-risk": "julia/variation.md",
+        "subjects/mathematics/calculus-ii/enrichment/single-neuron": "julia/variation.md",
+        "subjects/mathematics/calculus-ii/enrichment/gpu-energy": "variation.md",
+    }
+    for lesson, guide in lessons.items():
+        url = material_url(f"{lesson}/{guide}")
+        assert url in web.get(material_url(f"{lesson}/README.md")).text
+        assert web.get(url).is_success
+
+
 def test_e077_course_opens_reading_ledgers_and_competency_practice(web):
     course = "subjects/artificial-intelligence/intro-to-ai-engineering"
     overview = web.get(material_url(f"{course}/README.md"))

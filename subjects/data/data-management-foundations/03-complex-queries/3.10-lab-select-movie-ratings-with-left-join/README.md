@@ -21,3 +21,5 @@ python ../../../practice/lab.py check
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Add a condition requiring more than 10 V to the join’s ON clause. Predict the rows, then move that condition to WHERE and identify which station names disappear.
 
 Original practice, worked example, fixture and contract by OpenAI Codex, 2026-12-09. The learner writes the query, prediction and explanation.
+
+Before checking your work, save the original prediction and a private notebook reference. Date your correction separately and record the help you actually used. The [daily study route](../../../../../docs/daily-study.md) shows how to keep both attempts.

@@ -12,3 +12,5 @@ Start here if you can multiply signed numbers and add them. A feature is an inpu
 
 **Teach back.** If two records trigger the same alert, must their scores match? Justify your answer with a pair of inputs you chose. Stop after a fresh input gives the same answer on paper and in code. For a delayed check, have a study partner choose a new pair of signed weights and a boundary case. Log the answer before running it.
 Original prompts, fixtures and tests by OpenAI Codex, 2026-12-09. You own your prediction, implementation, interpretation and teach-back. A passing scaffold check records implementation readiness.
+
+Before checking your work, save the original prediction and a private notebook reference. Date your correction separately and record the help you actually used. The [daily study route](../../../../../docs/daily-study.md) shows how to keep both attempts.
