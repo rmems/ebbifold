@@ -1,5 +1,7 @@
 export default async function check(page, assert) {
-  await page.getByLabel("Service date").fill("2030-06-12");
+  const date = page.getByLabel("Service date");
+  assert.equal(await date.getAttribute("type"), "date", "Use a date-specific control for the service date.");
+  await date.fill("2030-06-12");
   const notes = page.getByLabel("Notes");
   assert.equal(await notes.evaluate(node => node.tagName), "TEXTAREA");
   await notes.fill("Gate\nLatch");
