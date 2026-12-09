@@ -132,7 +132,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
       - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2
         with:
           version: '1'
@@ -143,7 +145,7 @@ jobs:
         shell: bash
         run: |
           for project in subjects/mathematics/{calculus-ii/enrichment/{gpu-energy,single-neuron},probability/enrichment/behavioral-risk}; do
-            (cd "$project/python" && uv run --no-project --python 3.12 python -m unittest discover -s tests -v)
+            (cd "$project/python" && python -m unittest discover -s tests -v)
             if test -f "$project/julia/test/runtests.jl"; then
               (cd "$project/julia" && julia --project=. test/runtests.jl)
             fi
