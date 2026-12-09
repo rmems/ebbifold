@@ -6,7 +6,7 @@ The reading for this objective is *Web Development Foundations*, zyBooks WGUD276
 
 ## Your attempt
 
-Put the three tags in a wrapping flex row with at least an 8px gap. Predict how many rows will fit in the supplied 204px container. Predict the outcome on paper before editing or inspecting a result.
+Put the three tags in a wrapping flex row with an 8px gap. Predict how many rows will fit in the supplied 204px container. Predict the outcome on paper before editing or inspecting a result.
 
 Open [starter.css](web/starter.css) in your editor. From the [course directory](../../README.md), follow the [first-session setup](../../first-session.md) and run `npm run preview`. Open [this lab on localhost](http://127.0.0.1:8027/05-more-css/5.1-wrap-a-row-of-tags/web/). Save edits and refresh the page.
 
