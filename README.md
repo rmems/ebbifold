@@ -7,6 +7,7 @@
 Sketch four left rectangles for `x²` on `[0, 1]` and predict the direction of the error. Then open the Julia starter from the lesson. The six implementations share the same topic.
 
 - [Introduction to AI Engineering](subjects/artificial-intelligence/intro-to-ai-engineering/README.md)
+- [Web Development Foundations](subjects/software/web-development-foundations/README.md)
 - [Browse subjects](subjects/README.md)
 - [Daily practice, private paper records and delayed checks](docs/daily-study.md)
 - [Open a saved exercise](docs/study-history.md)
