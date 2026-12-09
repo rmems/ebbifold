@@ -21,7 +21,7 @@ The WGU *Program Guidebook: Bachelor of Science, AI Engineering*, BSAIE catalog 
 | [4. Techniques of Integration](04-techniques-of-integration/README.md) | 7 | 7 | 167 | 21 cases checked |
 | [5. Differential Equations](05-differential-equations/README.md) | 4 | 4 | 109 | 13 cases checked |
 | [6. Sequences and Series](06-sequences-and-series/README.md) | 7 | 7 | 173 | 23 cases checked |
-| 7. Power Series | 4 | 0 | 124 | Awaiting original lessons |
+| [7. Power Series](07-power-series/README.md) | 4 | 4 | 124 | 13 cases checked |
 | 8. Parametric Equations and Polar Coordinates | 5 | 0 | 126 | Awaiting original lessons |
 
 **Source gaps.** The course reference also lists Introduction and a Formula Sheet. The supplied file set has no introductory textbook chapter with numbered sections. A formula sheet is available as a private reference. The supplied outline gives no later numbered chapter. Current live registration and any chapters added after these exports remain unverified. The three skill-shop exports provide printed descriptions. The interactive applets require the original platform.
