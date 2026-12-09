@@ -1,0 +1,19 @@
+{
+  "query": false,
+  "observe": "select id,volts from known_readings",
+  "rows": [
+    [
+      11,
+      8.0
+    ],
+    [
+      13,
+      12.0
+    ],
+    [
+      14,
+      12.0
+    ]
+  ],
+  "feedback": "Put the missing-value predicate inside the view definition."
+}

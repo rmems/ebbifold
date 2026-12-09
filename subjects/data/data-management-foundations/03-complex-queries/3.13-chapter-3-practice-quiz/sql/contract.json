@@ -1,0 +1,9 @@
+{
+  "query": true,
+  "rows": [
+    [
+      "Birch"
+    ]
+  ],
+  "feedback": "A raw-row filter can change the mean itself."
+}
