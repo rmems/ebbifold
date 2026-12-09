@@ -6,7 +6,7 @@ The reading for this objective is *Web Development Foundations*, zyBooks WGUD276
 
 ## Your attempt
 
-Build an article about the provided gauge reading. Include a heading, a time element for 2030-04-03, and one paragraph explaining what the reading describes. Predict the outcome on paper before editing or inspecting a result.
+Build an article about the provided gauge reading. Include a heading, a time element with both a machine-readable date and visible full date for 2030-04-03 (English month name or ISO format), and one paragraph explaining what the reading describes. Predict the outcome on paper before editing or inspecting a result.
 
 Open [index.html](web/index.html) in your editor. From the [course directory](../../README.md), follow the [first-session setup](../../first-session.md) and run `npm run preview`. Open [this lab on localhost](http://127.0.0.1:8027/02-html-fundamentals/2.12-publish-a-field-dispatch/web/). Save edits and refresh the page.
 

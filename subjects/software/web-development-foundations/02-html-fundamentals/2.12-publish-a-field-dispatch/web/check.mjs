@@ -1,4 +1,11 @@
 export default async function check(page, assert) {
-  const meetsObjective = await page.evaluate(() => !!document.querySelector("article :is(h1,h2)") && document.querySelector("article time")?.dateTime === "2030-04-03" && !!document.querySelector("article p"));
-  assert.ok(meetsObjective, "Choose which content still makes sense when copied out of this page.");
+  const article = page.getByRole("article");
+  assert.equal(await article.getByRole("heading").count(), 1, "Give the dispatch an article heading.");
+  assert.equal(await article.locator("p").count(), 1, "Describe the gauge reading in a paragraph.");
+  const time = article.locator("time");
+  assert.equal(await time.getAttribute("datetime"), "2030-04-03", "Use the date in the fixture.");
+  const visible = (await time.innerText()).trim();
+  const dateMatches = visible === "2030-04-03" ||
+    Date.parse(visible + " 12:00 UTC") === Date.UTC(2030, 3, 3, 12);
+  assert.ok(dateMatches, "Show the same complete date in visible text, using the English month name or ISO date.");
 }
