@@ -6,6 +6,8 @@
 
 Sketch four left rectangles for `x²` on `[0, 1]` and predict the direction of the error. Then open the Julia starter from the lesson. The six implementations share the same topic.
 
+- [Calculus II for Engineers · seven chapter guides](subjects/mathematics/calculus-ii/README.md)
+- [Data Management Foundations · five SQLite chapters](subjects/data/data-management-foundations/README.md)
 - [Introduction to AI Engineering](subjects/artificial-intelligence/intro-to-ai-engineering/README.md)
 - [Web Development Foundations](subjects/software/web-development-foundations/README.md)
 - [Browse subjects](subjects/README.md)
@@ -13,6 +15,7 @@ Sketch four left rectangles for `x²` on `[0, 1]` and predict the direction of t
 - [Open a saved exercise](docs/study-history.md)
 - [How to choose a language](docs/policy/educational-languages.md)
 - [Author a lesson](docs/lesson-template.md)
+- [Current courses, additional selections and reading availability](curriculum/README.md)
 - [Versioned degree catalog](docs/course-registry.md)
 
 ## Local review app
