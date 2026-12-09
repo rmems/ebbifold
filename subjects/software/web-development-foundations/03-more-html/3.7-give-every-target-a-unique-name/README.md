@@ -6,7 +6,7 @@ The reading for this objective is *Web Development Foundations*, zyBooks WGUD276
 
 ## Your attempt
 
-Repair the duplicate station ids and the two navigation links. Keep the station headings and link text; each link should lead to its matching heading. Predict the outcome on paper before editing or inspecting a result.
+Both navigation links initially lead to Dock. Give Gate a unique id and repair its link. Keep the station headings and link text; each link should lead to its matching heading. Predict the outcome on paper before editing or inspecting a result.
 
 Open [index.html](web/index.html) in your editor. From the [course directory](../../README.md), follow the [first-session setup](../../first-session.md) and run `npm run preview`. Open [this lab on localhost](http://127.0.0.1:8027/03-more-html/3.7-give-every-target-a-unique-name/web/). Save edits and refresh the page.
 
