@@ -1,4 +1,4 @@
-//! See the first-session guide in the project README for Cargo commands.
+//! See docs/toolchains/rust.md at the repository root for Cargo commands.
 //! E078 §2.1 Riemann sums — independent Rust variant (starter).
 //!
 //! Learner-owned exercise: implement each function so the integration tests
