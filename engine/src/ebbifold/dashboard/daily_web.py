@@ -199,7 +199,7 @@ def feedback(item_id: str, worked: bool = False) -> str:
     body = f"<h1>Submitted check</h1><p>{esc(result['next_action'])}</p>"
     if worked:
         body += "<p>" + esc(result["check_values"]) + "</p><ul>"
-        steps = result.get("worked_steps", [])
+        steps = list(result.get("worked_steps", ()))
         for rectangle in result.get("rectangles", []):
             steps.append(f"At {rectangle['sample']}, height {rectangle['height']}, area {rectangle['area']}")
         body += "".join("<li>" + esc(step) + "</li>" for step in steps) + "</ul>"
