@@ -42,4 +42,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except EOFError:
+        raise SystemExit("Input ended before the notebook entry was complete. Run the check again.") from None
