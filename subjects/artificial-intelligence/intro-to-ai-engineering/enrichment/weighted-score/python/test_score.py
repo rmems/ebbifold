@@ -16,8 +16,8 @@ class PredictionTests(unittest.TestCase):
     def test_empty_and_mismatched_inputs(self):
         self.assertEqual(self.call(score, (), (), -3), -3)
         with self.assertRaises(ValueError):
-            score((1, 2), (1,), 0)
+            self.call(score, (1, 2), (1,), 0)
 
     def test_decision_boundary(self):
         self.assertIs(self.call(alert, 5, 5), True, "Equality reaches this threshold.")
-        self.assertIs(alert(4, 5), False)
+        self.assertIs(self.call(alert, 4, 5), False)
