@@ -90,3 +90,16 @@ jobs:
         env:
           CHECK: ${{ matrix.check }}
         run: $CHECK
+
+  sql-course:
+    name: D426 SQLite fixtures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check every authored SQL fixture and starter contract
+        working-directory: subjects/data/data-management-foundations
+        run: python -m unittest discover -s practice -v
