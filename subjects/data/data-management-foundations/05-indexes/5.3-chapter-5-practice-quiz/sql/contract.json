@@ -1,0 +1,15 @@
+{
+  "query": false,
+  "observe": "select seqno,name from pragma_index_info('by_station_voltage')",
+  "rows": [
+    [
+      0,
+      "station_id"
+    ],
+    [
+      1,
+      "volts"
+    ]
+  ],
+  "feedback": "The sequence number in pragma_index_info describes index-column order."
+}

@@ -1,0 +1,11 @@
+{
+  "query": false,
+  "observe": "select name from pragma_index_info('by_volts')",
+  "rows": [
+    [
+      "volts"
+    ]
+  ],
+  "feedback": "Inspect the key column with pragma_index_info; check SCAN or SEARCH in the plan. A four-row timing is not a speed benchmark.",
+  "plan": "SELECT id FROM reading WHERE volts = 12"
+}

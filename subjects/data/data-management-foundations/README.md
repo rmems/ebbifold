@@ -10,6 +10,6 @@ The BSAIE *Program Guidebook*, catalog 202607, PDF p. 16, identifies three group
 - [Chapter 2 · Database Management](02-database-management/README.md)
 - [Chapter 3 · Complex Queries](03-complex-queries/README.md)
 - [Chapter 4 · Database Design](04-database-design/README.md)
-- Chapter 5 · Indexes (ledger follows in a later chapter PR)
+- [Chapter 5 · Indexes](05-indexes/README.md)
 
 From a section’s SQL directory run `python ../../../practice/lab.py fixture` before your first attempt. `reset` creates the editable local database and `check` evaluates your SQL. Flashcards and exams stay in Knowt.
