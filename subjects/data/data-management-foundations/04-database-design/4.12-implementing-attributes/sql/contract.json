@@ -1,0 +1,19 @@
+{
+  "query": false,
+  "observe": "select name,status from station",
+  "rows": [
+    [
+      "Aster",
+      "online"
+    ],
+    [
+      "Birch",
+      "online"
+    ],
+    [
+      "Cedar",
+      "offline"
+    ]
+  ],
+  "feedback": "Check the old rows as well as the newly changed station."
+}

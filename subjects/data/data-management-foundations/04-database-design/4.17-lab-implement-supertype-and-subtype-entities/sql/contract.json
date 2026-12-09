@@ -1,0 +1,20 @@
+{
+  "query": false,
+  "observe": "select meter.id,nickname,wavelength_nm from meter left join optical on meter.id=optical.id",
+  "rows": [
+    [
+      10,
+      "red",
+      660
+    ],
+    [
+      11,
+      "plain",
+      null
+    ]
+  ],
+  "reject": [
+    "insert into optical values(12,500)"
+  ],
+  "feedback": "Design a join that still shows the ordinary meter."
+}

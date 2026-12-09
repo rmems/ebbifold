@@ -1,0 +1,15 @@
+{
+  "query": false,
+  "observe": "select * from supplier",
+  "rows": [
+    [
+      "N",
+      "North"
+    ]
+  ],
+  "reject": [
+    "insert into supplier values('N','New')",
+    "insert into supplier values(null,'Null')"
+  ],
+  "feedback": "Demonstrate identity without a parent row."
+}
