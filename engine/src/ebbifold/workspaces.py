@@ -33,6 +33,7 @@ def _implementation(raw: dict) -> dict:
         "topic_id": raw.get("variant_of", raw["id"]),
         "topic_path": _repo_path(raw["topic_path"]) if raw.get("topic_path") else None,
         "course_code": raw["course_code"],
+        "related_course_codes": raw.get("related_course_codes", []),
         "section": raw.get("section"),
         "title": raw["title"],
         "workspace": language,

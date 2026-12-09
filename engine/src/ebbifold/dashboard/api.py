@@ -1,195 +1,393 @@
-"""Local HTTP surface for the unified learning dashboard.
+"""The local course and topic dashboard. Launch with python -m ebbifold.dashboard.api."""
 
-Follows the repository's review-api pattern: thin FastAPI routes over
-canonical data, no fabricated content, everything local. Launch:
-
-    uv run python -m ebbifold.dashboard.api
-
-then open http://127.0.0.1:8765 — the studio and labs remain independent;
-this surface only navigates them.
-"""
 from __future__ import annotations
 
 import argparse
-import html
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from ebbifold.review.daily_items import PILOT
+
+from . import daily_web
+from .layout import SECTION_SLUGS, esc, link, material, shell, topic_url
+from .materials import MaterialLibrary
 from .navigation import (
-    DASHBOARD_SECTIONS,
+    REPO_ROOT,
+    course_materials,
     degree_tree,
     review_status,
     studio_index,
+    study_route,
+    topic_index,
     workspace_index,
 )
+from .reader import display_file
 
-app = FastAPI(title="ebbifold learning dashboard", docs_url=None, redoc_url=None)
+app = FastAPI(title="Ebbifold learning dashboard", docs_url=None, redoc_url=None)
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+)
+app.include_router(daily_web.router)
 
-SECTION_SLUGS = {
-    section: {"Mastery Check": "mastery", "Educational Studio": "studio"}.get(
-        section, section.lower().replace(" ", "-")
+
+@app.exception_handler(ValueError)
+async def invalid_submission(request: Request, error: ValueError):
+    return HTMLResponse(
+        shell(
+            "Study input",
+            "<h1>Study input</h1><p>" + esc(error) + "</p>" + link("Daily study", "/"),
+        ),
+        status_code=400,
     )
-    for section in DASHBOARD_SECTIONS
-}
-
-PAGE_STYLE = """
-body { font-family: system-ui, sans-serif; margin: 0; color: #17202e; background: #f7f8fa; }
-nav { background: #1c2740; padding: 0.6rem 1rem; }
-nav a { color: #dbe4ff; margin-right: 1rem; text-decoration: none; }
-nav a:focus, nav a:hover { text-decoration: underline; outline: none; }
-main { padding: 1rem 1.4rem; max-width: 60rem; }
-h1 { font-size: 1.3rem; }
-h2 { font-size: 1.05rem; margin-top: 1.4rem; }
-.badge { font-size: 0.72rem; padding: 0.1rem 0.45rem; border-radius: 0.6rem; margin-left: 0.5rem; }
-.full { background: #d3f9d8; } .structure { background: #fff3bf; } .metadata-only { background: #ffe3e3; }
-.empty { color: #862e2e; background: #ffe3e3; padding: 0.5rem 0.8rem; border-radius: 0.4rem; }
-code { background: #eceff4; padding: 0.05rem 0.3rem; border-radius: 0.25rem; }
-li { margin: 0.2rem 0; }
-"""
 
 
-def esc(value) -> str:
-    return html.escape(str(value))
+def _courses(rows: list[dict]) -> str:
+    items = [
+        f"<li>{link(c['subject_name'], '/subjects/' + c['subject_id'])} / "
+        f"{link(c['code'] + ' · ' + c['title'], '/courses/' + c['id'])}</li>"
+        for c in rows
+    ]
+    return "<ul>" + "".join(items) + "</ul>"
 
 
-def shell(title: str, body: str) -> str:
-    links = "".join(
-        f'<a href="/sections/{slug}">{esc(section)}</a>' for section, slug in SECTION_SLUGS.items()
+def _route_body() -> str:
+    route = study_route()
+    body = "<h2>Current courses</h2>" + _courses(route["current"])
+    if route["selected"]:
+        body += (
+            "<details><summary>Other selected courses</summary>"
+            + _courses(route["selected"])
+            + "</details>"
+        )
+    remaining = (
+        "Remaining requirements unconfirmed."
+        if route["remaining_count"] is None
+        else f"Remaining requirements: {esc(route['remaining_count'])}."
     )
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{esc(title)} — ebbifold dashboard</title>
-<style>{PAGE_STYLE}</style>
-</head>
-<body>
-<nav aria-label="Dashboard sections">{links}</nav>
-<main>
-{body}
-</main>
-</body>
-</html>"""
+    return (
+        body
+        + f"<p>Study route: {esc(route['status'])}. {remaining} "
+        + link("Full catalog reference", "/catalog")
+        + "</p>"
+    )
 
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
-    tree = degree_tree()
-    sections_list = "".join(
-        f'<li><a href="/sections/{slug}">{esc(section)}</a></li>'
-        for section, slug in SECTION_SLUGS.items()
+    status = review_status()
+    body = (
+        "<h1>Daily study</h1>"
+        + link("Start the calculator-free warm-up", "/daily/warmup")
+        + daily_web.paper_prompt()
     )
-    body = f"""
-<h1>ebbifold learning dashboard</h1>
-<p>{tree["course_count"]} courses &middot; {tree["credit_units"]} credit units in the registry.
-Availability badges: <span class="badge full">full</span> section content registered,
-<span class="badge structure">structure</span> outline only,
-<span class="badge metadata-only">metadata-only</span> no navigable content yet.</p>
-<h2>Sections</h2>
-<ul>{sections_list}</ul>
-"""
-    return shell("home", body)
+    body += (
+        link("E078 · Riemann sums lesson and Julia starter", topic_url(PILOT))
+        + " · "
+        + material("Preserve your handwriting", "docs/daily-study.md")
+    )
+    body += (
+        "<h2>Independent review</h2>"
+        + daily_web.retests(status)
+        + daily_web.independent_start()
+    )
+    return shell("Daily study", body + _route_body())
+
+
+@app.get("/catalog", response_class=HTMLResponse)
+def catalog_page() -> str:
+    tree = degree_tree()
+    body = f"<h1>Degree catalog</h1><p>{tree['course_count']} courses · {tree['credit_units']} catalog credit units.</p>"
+    body += "".join(
+        "<h2>"
+        + link(s["name"], "/subjects/" + s["track"] + "?catalog=true")
+        + "</h2>"
+        + _courses(s["courses"])
+        for s in tree["subjects"]
+    )
+    return shell("Degree catalog", body)
+
+
+@app.get("/subjects/{subject_id}", response_class=HTMLResponse)
+def subject_page(subject_id: str, catalog: bool = False):
+    subject = next(
+        (s for s in degree_tree()["subjects"] if s["track"] == subject_id), None
+    )
+    if subject is None:
+        raise HTTPException(404, "Unknown subject.")
+    body = "<h1>" + esc(subject["name"]) + "</h1>"
+    if catalog:
+        body += _courses(subject["courses"])
+    else:
+        route = study_route()
+        selected = [
+            c
+            for c in route["current"] + route["selected"]
+            if c["subject_id"] == subject_id
+        ]
+        body += _courses(selected) + link(
+            "All courses in this catalog subject",
+            "/subjects/" + subject_id + "?catalog=true",
+        )
+    return shell(subject["name"], body)
+
+
+def _implement(language: str | None) -> str:
+    index = workspace_index()
+    options = "".join(
+        f'<option value="{esc(lang)}" {"selected" if lang == language else ""}>{esc(lang)}</option>'
+        for lang in index["workspaces"]
+    )
+    form = f'<form method="get"><label>Language <select name="language"><option value="">All</option>{options}</select></label><button>Filter</button></form>'
+    rows = [
+        link(e["title"] + " · " + e["language"], topic_url(e["topic_id"], e["id"]))
+        for e in index["entries"]
+        if not language or e["language"] == language
+    ]
+    return form + "<ul>" + "".join("<li>" + row + "</li>" for row in rows) + "</ul>"
+
+
+def _portfolio() -> str:
+    body = "<h2>Private portfolio evidence</h2>"
+    if "GPU-ENERGY-INTEGRATION" in topic_index():
+        body += link(
+            "GPU energy integration candidate", topic_url("GPU-ENERGY-INTEGRATION")
+        )
+    return (
+        body
+        + "<p>Record your own prediction, changed input, design choice and limitation before requesting publication.</p>"
+    )
+
+
+def _studio() -> str:
+    index = studio_index()
+    body = "<h2>Public teaching</h2><p>Publication follows human review of the source, narration and captions.</p>"
+    body += " · ".join(
+        link(name, f"https://github.com/rmems/ebbifold/issues/{n}")
+        for n, name in ((35, "Animation"), (36, "Narration"), (37, "Publication"))
+    )
+    body += (
+        "<h2>Local scenes</h2><ul>"
+        + "".join(f"<li>{esc(scene)}</li>" for scene in index["scenes"])
+        + "</ul>"
+    )
+    if index["setup_required"]:
+        body += "<p>Studio setup is available in studio/README.md.</p>"
+    return body
+
+
+def _practice() -> str:
+    return (
+        link("Calculator-free warm-up", "/daily/warmup")
+        + "<p>Original practice and one-at-a-time hints are available in the "
+        + link("Riemann sums lesson", topic_url(PILOT))
+        + ".</p>"
+    )
 
 
 @app.get("/sections/{slug}", response_class=HTMLResponse)
-def section_page(slug: str):
-    section = next((s for s, sl in SECTION_SLUGS.items() if sl == slug), None)
-    if section is None:
-        return HTMLResponse(shell("not found", "<h1>unknown section</h1>"), status_code=404)
-    body = f"<h1>{esc(section)}</h1>"
-    if section == "Learn":
-        tree = degree_tree()
-        parts = []
-        for subject in tree["subjects"]:
-            items = "".join(
-                f'<li><a href="/courses/{esc(course["id"])}">{esc(course["code"] or course["id"])} — {esc(course["title"])}</a>'
-                f'<span class="badge {course["availability"]}">{course["availability"]}</span></li>'
-                for course in subject["courses"]
-            )
-            parts.append(f"<h2>{esc(subject.get('name') or subject['track'])}</h2><ul>{items}</ul>")
-        body += "".join(parts)
-    elif section in ("Practice", "Implement", "Experiment"):
-        index = workspace_index()
-        rows = "".join(
-            f'<li><strong>{esc(e["title"])}</strong> <code>{esc(e["workspace"])}</code> — {esc(e["kind"])};'
-            f' run <code>{esc(e["test_command"])}</code>; starter <code>{esc(e["starter"])}</code></li>'
-            for e in index["entries"]
+def section_page(slug: str, language: str | None = None):
+    names = {value: key for key, value in SECTION_SLUGS.items()}
+    if slug not in names:
+        raise HTTPException(404, "Unknown study mode.")
+    actions = {
+        "learn": lambda: _route_body() + link("E078 · Riemann sums", topic_url(PILOT)),
+        "practice": _practice,
+        "implement": lambda: _implement(language),
+        "experiment": lambda: (
+            link("Riemann sums visualization guide", topic_url(PILOT)) + _portfolio()
+        ),
+        "review": lambda: (
+            daily_web.retests(review_status()) + daily_web.independent_start()
+        ),
+        "mastery": lambda: (
+            daily_web.independent_start() + daily_web.retests(review_status())
+        ),
+        "studio": _studio,
+    }
+    return shell(names[slug], "<h1>" + esc(names[slug]) + "</h1>" + actions[slug]())
+
+
+def _section_list(chapter: dict) -> str:
+    rows = []
+    for section in chapter["sections"]:
+        topics = " ".join(
+            link(t["title"], topic_url(t["id"])) for t in section["topics"]
         )
-        body += f"<p>Workspaces: {', '.join(index['workspaces'])}</p><ul>{rows}</ul>"
-    elif section in ("Review", "Mastery Check"):
-        status = review_status()
-        if status["state"] == "active":
-            body += f"<p>Recorded attempts: {status['total_attempts']}.</p>"
-        else:
-            body += f'<p class="empty">{esc(status.get("message", "no records"))}</p>'
-    elif section == "Educational Studio":
-        studio = studio_index()
-        if studio["setup_required"]:
-            body += '<p class="empty">Studio virtualenv not set up — see studio/README.md.</p>'
-        scenes = "".join(f"<li>{esc(s)}</li>" for s in studio["scenes"])
-        renders = "".join(f"<li>{esc(r)}</li>" for r in studio["renders"]) or "<li>no renders yet</li>"
-        body += f"<h2>Scenes</h2><ul>{scenes}</ul><h2>Render manifests</h2><ul>{renders}</ul>"
-    return shell(section, body)
+        rows.append("<li>" + esc(section["title"]) + " " + topics + "</li>")
+    return "<h2>" + esc(chapter["title"]) + "</h2><ul>" + "".join(rows) + "</ul>"
+
+
+def _resources(resources: dict) -> str:
+    body = (
+        material("Open course guide and source coverage", resources["guide"])
+        if resources["guide"]
+        else ""
+    )
+    body += "".join(
+        "<p>" + material(ch["title"] + " · section ledger", ch["path"]) + "</p>"
+        for ch in resources["chapters"]
+    )
+    return body + "".join(
+        "<p>" + link(t["title"], topic_url(t["id"])) + "</p>"
+        for t in resources["topics"]
+    )
 
 
 @app.get("/courses/{course_id}", response_class=HTMLResponse)
-def course_page(course_id: str) -> str:
+def course_page(course_id: str):
     tree = degree_tree()
     course = next(
-        (c for s in tree["subjects"] for c in s["courses"] if c["id"] == course_id), None
+        (c for s in tree["subjects"] for c in s["courses"] if c["id"] == course_id),
+        None,
     )
     if course is None:
-        return HTMLResponse(shell("not found", "<h1>unknown course</h1>"), status_code=404)
+        raise HTTPException(404, "Unknown course.")
+    resources = course_materials(REPO_ROOT, course["code"])
+    body = "<h1>" + esc(course["code"] + " · " + course["title"]) + "</h1>"
+    body += link(course["subject_name"], "/subjects/" + course["subject_id"])
+    body += _resources(resources)
+    body += "".join("<p>" + esc(t["title"]) + "</p>" for t in course["textbooks"])
+    body += "".join(_section_list(chapter) for chapter in course["chapters"])
+    if course["availability"] == "metadata-only":
+        body += "<p>Catalog metadata only. A local lesson has not been registered.</p>"
+    return shell(course["title"], body)
+
+
+def _implementation(entry: dict, library: MaterialLibrary) -> str:
     body = (
-        f'<h1>{esc(course["code"] or course["id"])} — {esc(course["title"])}</h1>'
-        f'<p><span class="badge {course["availability"]}">{course["availability"]}</span></p>'
+        "<h2>"
+        + esc(entry["language"])
+        + "</h2><p>Open "
+        + material(entry["starter"], entry["starter"])
+        + " in your editor.</p>"
     )
-    if course["textbooks"]:
-        items = "".join(
-            f'<li>{esc(tb.get("title", "textbook"))} — {esc(tb.get("edition", "edition unrecorded"))}</li>'
-            for tb in course["textbooks"]
+    body += f"<p>Working directory <code>{esc(entry['working_dir'])}</code></p><pre><code>{esc(entry['test_command'])}</code></pre>"
+    for label, path in (
+        ("Implementation guide", entry["working_dir"] + "/README.md"),
+        ("First session and setup", "docs/toolchains/" + entry["language"] + ".md"),
+    ):
+        if library.file(path):
+            body += "<p>" + material(label, path) + "</p>"
+    return body
+
+
+def _older_attempts(topic: dict, records: list[dict]) -> int:
+    ids = {entry["id"] for entry in topic["implementations"]}
+    return sum(
+        r["count"]
+        for r in records
+        if r["item_id"] in ids or r["concept_at_attempt"] in topic["competencies"]
+    )
+
+
+def _topic_progress(topic: dict, selected: dict) -> str:
+    status = review_status()
+    if status["state"] == "unreadable":
+        return "<p>" + esc(status["message"]) + "</p>"
+    records = status["skill_results"]
+    shared = [row for row in records if row["competency_id"] in topic["competencies"]]
+    independent = sum(r["count"] for r in shared if r["independent"])
+    correct = sum(r["count"] for r in shared if r["independent"] and r["correct"])
+    assisted = sum(r["count"] for r in shared if not r["independent"])
+    variant = sum(r["count"] for r in shared if r["exercise_id"] == selected["id"])
+    previous = _older_attempts(topic, status["bank_results"])
+    return (
+        f"<h2>Private competency history</h2><p>Independent submissions {independent}, independently correct {correct}, "
+        f"assisted {assisted}. Submissions recording this implementation: {variant}. Earlier review records: {previous}.</p>"
+    )
+
+
+def _selection(choices: list[dict], implementation: str | None) -> dict:
+    if implementation is None:
+        return choices[0]
+    for row in choices:
+        if row["id"] == implementation:
+            return row
+    raise HTTPException(404, "This implementation belongs to a different topic.")
+
+
+@app.get("/topics/{topic_id}", response_class=HTMLResponse)
+def topic_page(topic_id: str, implementation: str | None = None):
+    topic = topic_index().get(topic_id)
+    if topic is None:
+        raise HTTPException(404, "Unknown topic.")
+    choices = topic["implementations"]
+    selected = _selection(choices, implementation)
+    body = "<h1>" + esc(topic["title"]) + "</h1>"
+    if topic["section"] is None:
+        body += (
+            "<p>Independent enrichment. Textbook chapter alignment is unverified.</p>"
         )
-        body += f"<h2>Textbooks</h2><ul>{items}</ul>"
-    if course["chapters"]:
-        chapters = []
-        for chapter in course["chapters"]:
-            sections = "".join(
-                f'<li>{esc(sec["id"])} {esc(sec["title"] or "")}'
-                + ("" if sec["resources"] else ' <span class="badge metadata-only">no local resources</span>')
-                + "</li>"
-                for sec in chapter["sections"]
-            )
-            chapters.append(f"<h2>{esc(chapter['title'] or chapter['id'])}</h2><ul>{sections}</ul>")
-        body += "".join(chapters)
-    else:
-        body += '<p class="empty">Registry metadata only — no chapter structure registered yet.</p>'
-    return shell(course["title"] or course_id, body)
+    if topic["guide"]:
+        body += material("Open the shared lesson", topic["guide"])
+    if topic["prerequisites"]:
+        body += "<p>Prerequisites: " + esc(", ".join(topic["prerequisites"])) + ".</p>"
+    languages = [
+        link(
+            row["language"] + (" (recommended)" if row["recommended"] else ""),
+            topic_url(topic_id, row["id"]),
+        )
+        for row in choices
+    ]
+    body += "<h2>Choose an implementation</h2><p>" + " · ".join(languages) + "</p>"
+    body += _implementation(selected, MaterialLibrary(REPO_ROOT)) + _topic_progress(
+        topic, selected
+    )
+    if topic["id"] == PILOT:
+        body += daily_web.form(
+            "/daily/check/open",
+            f'<input type="hidden" name="exercise" value="{esc(selected["id"])}">',
+            "Start check using this implementation",
+        )
+    return shell(topic["title"], body)
+
+
+@app.get("/materials/{relative:path}", response_class=HTMLResponse)
+def read_material(relative: str):
+    library = MaterialLibrary(REPO_ROOT)
+    selected = library.file(relative)
+    if selected is None:
+        raise HTTPException(404, "Unknown study material.")
+    return shell(selected.name, display_file(selected, library))
 
 
 @app.get("/api/navigation")
-def api_navigation() -> JSONResponse:
-    return JSONResponse(degree_tree())
+def api_navigation():
+    return degree_tree()
+
+
+@app.get("/api/study-route")
+def api_study_route():
+    return study_route()
 
 
 @app.get("/api/workspaces")
-def api_workspaces() -> JSONResponse:
-    return JSONResponse(workspace_index())
+def api_workspaces():
+    return workspace_index()
+
+
+@app.get("/api/topics/{topic_id}")
+def api_topic(topic_id: str):
+    topic = topic_index().get(topic_id)
+    if topic is None:
+        raise HTTPException(404, "Unknown topic.")
+    return topic
 
 
 @app.get("/api/review/status")
-def api_review_status() -> JSONResponse:
-    return JSONResponse(review_status())
+def api_review_status():
+    return review_status()
 
 
 @app.get("/api/studio")
-def api_studio() -> JSONResponse:
-    return JSONResponse(studio_index())
+def api_studio():
+    return studio_index()
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="serve the local learning dashboard")
+    parser = argparse.ArgumentParser(description="Serve the local learning dashboard")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     import uvicorn
