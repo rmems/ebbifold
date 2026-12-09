@@ -15,5 +15,20 @@
       "offline"
     ]
   ],
-  "feedback": "Check the old rows as well as the newly changed station."
+  "feedback": "Check the old rows as well as the newly changed station.",
+  "reject": [
+    "update station set status=null where id=1"
+  ],
+  "probe": {
+    "prepare": [
+      "insert into station(id,name) values(4,'Elm')"
+    ],
+    "observe": "select status from station where id=4",
+    "rows": [
+      [
+        "online"
+      ]
+    ],
+    "feedback": "A new station should receive its default when the status is omitted."
+  }
 }

@@ -9,7 +9,8 @@
     ]
   ],
   "reject": [
-    "insert into chilled values(99,3)"
+    "insert into chilled values(99,3)",
+    "insert into chilled values(2,7)"
   ],
   "feedback": "A separate, unrelated ID would permit a subtype with no parent."
 }

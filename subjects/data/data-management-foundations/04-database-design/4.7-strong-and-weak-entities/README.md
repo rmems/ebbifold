@@ -1,12 +1,12 @@
 # 4.7 · Strong and weak entities
 
-**Objective.** Create channel(station_id, local_no) whose identity is local to a station. Store channel 1 at both stations 1 and 2. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.7, chapter PDF p. 46. The section locator establishes the topic. The example and task below are original.
+**Objective.** Create channel(station_id, local_no) whose identity is local to a station. Require both parts of that identity. Store channel 1 at both stations 1 and 2. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.7, chapter PDF p. 46. The section locator establishes the topic. The example and task below are original.
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
 **Worked example.** Room 3 may exist in multiple buildings. Its local number needs an owner to identify the room.
 
-**Your turn.** Create channel(station_id, local_no) whose identity is local to a station. Store channel 1 at both stations 1 and 2. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
+**Your turn.** Create channel(station_id, local_no) whose identity is local to a station. Require both parts of that identity. Store channel 1 at both stations 1 and 2. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 
 ```sh
 python ../../../practice/lab.py fixture

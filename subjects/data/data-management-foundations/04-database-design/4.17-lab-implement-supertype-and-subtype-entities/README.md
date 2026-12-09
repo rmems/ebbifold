@@ -1,12 +1,12 @@
 # 4.17 · LAB - Implement supertype and subtype entities
 
-**Objective.** Create meter(id, nickname) and optical(id, wavelength_nm). Store meter 10 'red', meter 11 'plain', and optical subtype 10 at 660 nm. Reject orphan subtypes. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.17, chapter PDF p. 126. The section locator establishes the topic. The example and task below are original.
+**Objective.** Create meter(id, nickname) and optical(id, wavelength_nm). Store meter 10 'red', meter 11 'plain', and optical subtype 10 at 660 nm. Require each optical row to share one unique meter identity and reject orphan subtypes. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.17, chapter PDF p. 126. The section locator establishes the topic. The example and task below are original.
 
 **Before you start.** Read the [four-row fixture](../../practice/schema.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL. [SQLite language reference, accessed 2026-12-09](https://sqlite.org/lang.html).
 
 **Worked example.** Keep fields shared by all equipment in the parent table and a wavelength only on optical equipment.
 
-**Your turn.** Create meter(id, nickname) and optical(id, wavelength_nm). Store meter 10 'red', meter 11 'plain', and optical subtype 10 at 660 nm. Reject orphan subtypes. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
+**Your turn.** Create meter(id, nickname) and optical(id, wavelength_nm). Store meter 10 'red', meter 11 'plain', and optical subtype 10 at 660 nm. Require each optical row to share one unique meter identity and reject orphan subtypes. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 
 ```sh
 python ../../../practice/lab.py fixture
