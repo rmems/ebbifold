@@ -189,7 +189,7 @@ def feedback(item_id: str, worked: bool = False) -> str:
         body += "<p>" + esc(result["check_values"]) + "</p><ul>"
         body += (
             "".join(
-                f"<li>At {r['sample']}, height {r['height']}, area {r['area']}</li>"
+                f"<li>At {esc(r['sample'])}, height {esc(r['height'])}, area {esc(r['area'])}</li>"
                 for r in result["rectangles"]
             )
             + "</ul>"

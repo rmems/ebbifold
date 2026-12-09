@@ -300,6 +300,8 @@ def _topic_progress(topic: dict, selected: dict) -> str:
 
 
 def _selection(choices: list[dict], implementation: str | None) -> dict:
+    if not choices:
+        raise HTTPException(404, "This topic has no runnable implementations.")
     if implementation is None:
         return choices[0]
     for row in choices:

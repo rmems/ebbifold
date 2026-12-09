@@ -90,6 +90,8 @@ class MaterialLibrary:
             "docs/policy/educational-languages.md",
             "open-content/calculus/README.md",
             "subjects/README.md",
+            "studio/README.md",
+            "studio/riemann-handoff.md",
         }
         self.registered.update(
             file.relative_to(self.root).as_posix()

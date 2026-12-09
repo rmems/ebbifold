@@ -142,6 +142,9 @@ def test_materials_protect_private_records_and_display_starters_as_inert_text(we
     assert "<details>" in guide
     assert "<summary>" in guide
     assert material_url(pilot["starter"]) in guide
+    handoff = material_url("studio/riemann-handoff.md")
+    assert handoff in guide
+    assert material_url("studio/README.md") in web.get(handoff).text
     for url in (
         "curriculum/catalog-202607.json",
         "labs/python/solutions/e078_riemann_sum.py",
