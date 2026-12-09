@@ -122,6 +122,9 @@ jobs:
       - name: Load each chapter experiment in its own module
         working-directory: subjects/mathematics/calculus-ii
         run: julia --startup-file=no check-sections.jl
+      - name: Check the refinement experiment
+        working-directory: subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums/julia
+        run: julia --project=. test/refinement.jl
 
   applied:
     name: Applied workspaces

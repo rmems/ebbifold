@@ -34,3 +34,5 @@ OpenAI Codex (GPT-6.2 Astra), 2026-12-09, authored the lesson scaffolds and orig
 
 - [GPU power and energy](enrichment/gpu-energy/README.md)
 - [Single-neuron dynamics](enrichment/single-neuron/README.md)
+
+Follow the [Julia progression](JULIA-PROGRESSION.md) from hand rectangles through error measurements to a neuron simulation.
