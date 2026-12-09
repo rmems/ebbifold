@@ -6,7 +6,7 @@ A polar pair specifies a heading and a directed distance. A negative radius reve
 
 **Worked example.** At heading π/2 and radius 3 the point is (0, 3). Following the same heading with radius −3 reaches (0, −3).
 
-**On paper.** Fix r = −2 and sketch the point at θ = π/3. Predict the Cartesian signs first. Give an equivalent polar pair with positive radius, and change only θ. Write down your result and reasoning before opening a hint or running Julia.
+**On paper.** Fix r = −2 and sketch the point at θ = π/3. Predict the Cartesian signs first. Find a positive radius and a heading that describe the same point. Check both Cartesian coordinates. Write down your result and reasoning before opening a hint or running Julia.
 
 <details>
 <summary>First hint</summary>
