@@ -7,14 +7,15 @@ import secrets
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager
-from datetime import date, timedelta
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .daily_items import COMPETENCY, VARIATIONS, warmups
 from .store import _validate_store_path, default_store_path
+from .study_evidence import PaperEntry, Submission, export_new_file, required_text
 
 RETEST_DAYS = (1, 7, 30)
-LEARNER_ROLES = ("derivation", "implementation", "interpretation", "teach_back")
 
 _SCHEMA = """
 BEGIN IMMEDIATE;
@@ -25,7 +26,8 @@ CREATE TABLE IF NOT EXISTS study_items (
 CREATE TABLE IF NOT EXISTS study_responses (
     item_id TEXT PRIMARY KEY REFERENCES study_items, answered_on TEXT NOT NULL,
     answer TEXT NOT NULL, explanation TEXT NOT NULL, help TEXT NOT NULL,
-    contributions TEXT NOT NULL, independent INTEGER NOT NULL, correct INTEGER NOT NULL
+    contributions TEXT NOT NULL, independent INTEGER NOT NULL, correct INTEGER NOT NULL,
+    answered_at TEXT
 );
 CREATE TABLE IF NOT EXISTS study_retests (
     competency_id TEXT NOT NULL, day INTEGER NOT NULL CHECK(day IN (1,7,30)),
@@ -42,37 +44,22 @@ CREATE TABLE IF NOT EXISTS study_paper (
 CREATE TABLE IF NOT EXISTS study_warmups (
     study_date TEXT PRIMARY KEY, responses TEXT NOT NULL, help TEXT NOT NULL
 );
-COMMIT;
 """
 
 
-def _text(value: str, label: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"Supply {label}.")
-    return value.strip()
+def _local_now() -> datetime:
+    return datetime.now().astimezone()
 
 
-def _contributions(
-    help_used: str, agent_roles: list[str], learner_roles: list[str]
-) -> dict:
-    if (set(agent_roles) | set(learner_roles)) - set(LEARNER_ROLES):
-        raise ValueError("Unknown contribution role.")
-    if set(agent_roles) & set(learner_roles):
-        raise ValueError("A role can have only one declared author.")
-    helped = help_used.casefold() != "none"
-    if agent_roles and not helped:
-        raise ValueError("Describe the agent help used for this attempt.")
-    # An answer and an explanation are required. Code and teach-back are
-    # recorded only when the learner explicitly reports those contributions.
-    owners = {key: "agent" for key in ("scaffold", "fixtures", "tests")}
-    for role in LEARNER_ROLES:
-        if role in agent_roles:
-            owners[role] = "agent-created-or-edited"
-        elif role in ("derivation", "interpretation") or role in learner_roles:
-            owners[role] = "learner-with-help" if helped else "learner"
-        else:
-            owners[role] = "not-submitted"
-    return owners
+def _calendar_day(moment: date) -> date:
+    return moment.date() if isinstance(moment, datetime) else moment
+
+
+@dataclass(frozen=True)
+class CheckRequest:
+    day: int | None
+    retry_of: str | None
+    exercise_id: str | None
 
 
 def _responses(conn: sqlite3.Connection, day: int) -> list[dict]:
@@ -119,7 +106,7 @@ def _plan(conn: sqlite3.Connection, today: date) -> list[dict]:
     return result
 
 
-def _retry(conn: sqlite3.Connection, parent: str, day: int | None) -> sqlite3.Row:
+def _retry(conn: sqlite3.Connection, parent: str, day: int | None) -> dict:
     previous = conn.execute(
         "SELECT i.* FROM study_items i JOIN study_responses USING(item_id) WHERE item_id=?",
         (parent,),
@@ -128,23 +115,21 @@ def _retry(conn: sqlite3.Connection, parent: str, day: int | None) -> sqlite3.Ro
         raise ValueError("An assisted retry needs a previously submitted check.")
     if day is not None and day != previous["day"]:
         raise ValueError("The retry belongs to the original check's review day.")
-    return previous
+    return dict(previous)
 
 
 def _reserve(
     conn: sqlite3.Connection,
     today: date,
-    day: int | None,
-    retry_of: str | None,
-    exercise_id: str | None,
+    request: CheckRequest,
 ) -> dict:
     existing = conn.execute(
         """SELECT i.item_id, i.exercise_id FROM study_items i LEFT JOIN study_responses r USING(item_id)
            WHERE i.competency_id=? AND i.day IS ? AND i.retry_of IS ? AND r.item_id IS NULL""",
-        (COMPETENCY, day, retry_of),
+        (COMPETENCY, request.day, request.retry_of),
     ).fetchone()
     if existing:
-        if exercise_id is not None and exercise_id != existing["exercise_id"]:
+        if request.exercise_id is not None and request.exercise_id != existing["exercise_id"]:
             raise ValueError(
                 "An open check already has a recorded implementation. Resume without --exercise."
             )
@@ -158,14 +143,14 @@ def _reserve(
     item_id = secrets.choice(fresh)
     conn.execute(
         "INSERT INTO study_items VALUES(?,?,?,?,?,?)",
-        (item_id, COMPETENCY, today.isoformat(), exercise_id, day, retry_of),
+        (item_id, COMPETENCY, today.isoformat(), request.exercise_id, request.day, request.retry_of),
     )
-    return {"item_id": item_id, "exercise_id": exercise_id, "resumed": False}
+    return {"item_id": item_id, "exercise_id": request.exercise_id, "resumed": False}
 
 
 def _open_response(
     conn: sqlite3.Connection, item_id: str, today: date, independent: bool
-) -> sqlite3.Row:
+) -> dict:
     item = conn.execute(
         """SELECT i.* FROM study_items i LEFT JOIN study_responses r USING(item_id)
            WHERE i.item_id=? AND r.item_id IS NULL""",
@@ -177,7 +162,7 @@ def _open_response(
         raise ValueError("An answer cannot predate its prompt.")
     if item["retry_of"] is not None and independent:
         raise ValueError("Describe the help received for this assisted retry.")
-    return item
+    return dict(item)
 
 
 def _schedule(conn: sqlite3.Connection, item_id: str, today: date) -> None:
@@ -190,22 +175,28 @@ def _schedule(conn: sqlite3.Connection, item_id: str, today: date) -> None:
 
 class DailyStudy:
     def __init__(
-        self, path: Path | None = None, clock: Callable[[], date] = date.today
+        self, path: Path | None = None, clock: Callable[[], date] = _local_now
     ):
         self.path = _validate_store_path(default_store_path() if path is None else path)
-        self.clock = clock
+        self._now = clock
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connection() as conn:
             conn.executescript(_SCHEMA)
+            columns = {row["name"] for row in conn.execute("PRAGMA table_info(study_responses)")}
+            if "answered_at" not in columns:
+                conn.execute("ALTER TABLE study_responses ADD COLUMN answered_at TEXT")
+
+    def clock(self) -> date:
+        return _calendar_day(self._now())
 
     @contextmanager
     def connection(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self.path)) as conn:
+        with closing(sqlite3.connect(self.path, isolation_level=None)) as conn:
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA foreign_keys=ON")
+            if write:
+                conn.execute("BEGIN IMMEDIATE")
             with conn:
-                if write:
-                    conn.execute("BEGIN IMMEDIATE")
                 yield conn
 
     def plan(self) -> list[dict]:
@@ -227,7 +218,7 @@ class DailyStudy:
                 exercise_id = exercise_id or previous["exercise_id"]
             else:
                 day = self._select_day(conn, today, day)
-            item = _reserve(conn, today, day, retry_of, exercise_id)
+            item = _reserve(conn, today, CheckRequest(day, retry_of, exercise_id))
         return {
             **item,
             "competency_id": COMPETENCY,
@@ -243,39 +234,29 @@ class DailyStudy:
         slots = _plan(conn, today)
         if not slots and day is None:
             return None
-        for slot in slots:
-            if day is not None and slot["day"] != day:
-                continue
-            if (
-                slot["due_on"] <= today.isoformat()
-                and slot["status"] != "independently-completed"
-            ):
+        candidates = slots if day is None else [slot for slot in slots if slot["day"] == day]
+        for slot in candidates:
+            if slot["status"] in {"due", "missed", "assisted"}:
                 return slot["day"]
         raise ValueError(
             "No independent retest is due for that selection. Use the plan to see the dates."
         )
 
-    def submit(
-        self,
-        item_id: str,
-        *,
-        answer: str,
-        explanation: str,
-        help_used: str,
-        agent_roles: tuple[str, ...] = (),
-        learner_roles: tuple[str, ...] = (),
-    ) -> dict:
-        answer = _text(answer, "an answer")
-        explanation = _text(explanation, "your explanation")
-        help_used = _text(help_used, "the actual help received, or 'none'")
-        roles = _contributions(help_used, list(agent_roles), list(learner_roles))
-        today = self.clock()
-        independent = help_used.casefold() == "none"
+    def submit(self, item_id: str, **details) -> dict:
+        response = Submission(**details)
+        answer = required_text(response.answer, "an answer")
+        explanation = required_text(response.explanation, "your explanation")
+        help_used = required_text(response.help_used, "the actual help received, or 'none'")
+        roles = response.owners()
+        moment = self._now()
+        today = _calendar_day(moment)
+        independent = response.independent
         with self.connection(write=True) as conn:
             item = _open_response(conn, item_id, today, independent)
             feedback = VARIATIONS[item_id].feedback(answer)
             conn.execute(
-                "INSERT INTO study_responses VALUES(?,?,?,?,?,?,?,?)",
+                """INSERT INTO study_responses(item_id, answered_on, answer, explanation, help,
+                        contributions, independent, correct, answered_at) VALUES(?,?,?,?,?,?,?,?,?)""",
                 (
                     item_id,
                     today.isoformat(),
@@ -285,6 +266,7 @@ class DailyStudy:
                     json.dumps(roles),
                     independent,
                     feedback["correct"],
+                    moment.isoformat() if isinstance(moment, datetime) else None,
                 ),
             )
             if item["day"] is None and independent:
@@ -301,37 +283,19 @@ class DailyStudy:
             raise ValueError("Submit your answer and explanation first.")
         return VARIATIONS[item_id].feedback(row["answer"], worked=worked)
 
-    def save_paper(
-        self,
-        topic_id: str,
-        *,
-        notebook: str | None = None,
-        file: Path | None = None,
-        original_id: int | None = None,
-        error_note: str | None = None,
-    ) -> int:
-        notebook = (
-            _text(notebook, "a notebook locator") if notebook is not None else None
-        )
-        if notebook is None and file is None:
-            raise ValueError("Supply a notebook page or select a local file.")
-        if original_id is not None:
-            error_note = _text(error_note, "a sentence explaining the error")
-        elif error_note is not None:
-            raise ValueError("Choose an original for this correction.")
-        contents = file.read_bytes() if file is not None else None
+    def save_paper(self, topic_id: str, **details) -> int:
+        entry = PaperEntry(**details)
+        notebook = entry.locator()
+        error_note = entry.correction()
+        filename, contents = entry.attachment()
         today = self.clock().isoformat()
         with self.connection(write=True) as conn:
-            if original_id is not None:
+            if entry.original_id is not None:
                 parent = conn.execute(
-                    "SELECT * FROM study_paper WHERE paper_id=? AND original_id IS NULL",
-                    (original_id,),
+                    """SELECT 1 FROM study_paper WHERE paper_id=? AND original_id IS NULL
+                       AND topic_id=? AND recorded_on<=?""", (entry.original_id, topic_id, today),
                 ).fetchone()
-                if (
-                    not parent
-                    or parent["topic_id"] != topic_id
-                    or parent["recorded_on"] > today
-                ):
+                if parent is None:
                     raise ValueError("Choose an earlier original for this topic.")
             row = conn.execute(
                 """INSERT INTO study_paper(topic_id,recorded_on,original_id,error_note,notebook,filename,contents)
@@ -339,10 +303,10 @@ class DailyStudy:
                 (
                     topic_id,
                     today,
-                    original_id,
+                    entry.original_id,
                     error_note,
                     notebook,
-                    file.name if file is not None else None,
+                    filename,
                     contents,
                 ),
             )
@@ -364,19 +328,18 @@ class DailyStudy:
             ).fetchone()
         if not row or row["contents"] is None:
             raise ValueError("This entry has no file attachment.")
-        with destination.open("xb") as output:
-            output.write(row["contents"])
+        export_new_file(destination, row["contents"])
 
     def save_warmup(
         self, day: date, responses: list[tuple[str, str]], help_used: str
     ) -> None:
-        help_used = _text(help_used, "the actual help received, or 'none'")
+        help_used = required_text(help_used, "the actual help received, or 'none'")
         items = warmups(day)
         if len(responses) != len(items):
             raise ValueError("Complete all three warm-up prompts.")
         for item, (answer, reason) in zip(items, responses, strict=True):
-            _text(reason, "your prediction or reasoning")
-            item.check(_text(answer, "your answer"))
+            required_text(reason, "your prediction or reasoning")
+            item.check(required_text(answer, "your answer"))
         with self.connection(write=True) as conn:
             if conn.execute(
                 "SELECT 1 FROM study_warmups WHERE study_date=?", (day.isoformat(),)

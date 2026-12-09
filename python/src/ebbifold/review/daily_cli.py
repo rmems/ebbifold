@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 
 from ebbifold.workspaces import ExerciseIndex
 
 from .daily_items import PAPER_PROMPT, PILOT, warmups
-from .daily_store import LEARNER_ROLES, RETEST_DAYS, DailyStudy
+from .daily_store import RETEST_DAYS, DailyStudy
 from .store import default_store_path
+from .study_evidence import LEARNER_ROLES
 
 
 def _db(parser: argparse.ArgumentParser) -> None:
@@ -56,34 +56,26 @@ def add_commands(commands) -> None:
     )
     for parser in (daily, warmup, check, feedback, plan):
         _db(parser)
+    _paper_commands(commands)
+
+
+def _paper_commands(commands) -> None:
     paper = commands.add_parser(
         "paper", help="preserve a handwritten original or append a correction"
     )
     actions = paper.add_subparsers(dest="paper_action", required=True)
-    for name in ("original", "correct", "list", "export"):
-        action = actions.add_parser(name)
+    original, correction, listing, export = (actions.add_parser(name) for name in ("original", "correct", "list", "export"))
+    for action in (original, correction, listing, export):
         _db(action)
-        if name != "export":
-            action.add_argument(
-                "--topic", default=PILOT, help="a topic or implementation ID"
-            )
-        if name in {"original", "correct"}:
-            action.add_argument(
-                "--notebook", help="a local notebook and page reference"
-            )
-            action.add_argument(
-                "--file", type=Path, help="selected local handwriting file to preserve"
-            )
-        if name == "correct":
-            action.add_argument("original_id", type=int)
-            action.add_argument(
-                "--error", required=True, help="a sentence explaining the error"
-            )
-        if name == "export":
-            action.add_argument("paper_id", type=int)
-            action.add_argument(
-                "destination", type=Path, help="a new private output file"
-            )
+    for action in (original, correction, listing):
+        action.add_argument("--topic", default=PILOT, help="a topic or implementation ID")
+    for action in (original, correction):
+        action.add_argument("--notebook", help="a local notebook and page reference")
+        action.add_argument("--file", type=Path, help="selected local handwriting file to preserve")
+    correction.add_argument("original_id", type=int)
+    correction.add_argument("--error", required=True, help="a sentence explaining the error")
+    export.add_argument("paper_id", type=int)
+    export.add_argument("destination", type=Path, help="a new private output file")
 
 
 def _route(study: DailyStudy, index: ExerciseIndex) -> None:
@@ -103,16 +95,17 @@ def _route(study: DailyStudy, index: ExerciseIndex) -> None:
     print(
         "\nUse 'paper original' for your notebook or scan and 'paper correct' to append a correction."
     )
-    slots = study.plan()
+    _show_plan(study.plan())
+
+
+def _show_plan(slots: list[dict]) -> None:
     print("\nIndependent checks")
     if not slots:
         print("Run 'check' to establish your first independent baseline.")
+        return
     for slot in slots:
         print(f"Day {slot['day']}: {slot['due_on']} · {slot['status']}")
-    if slots:
-        print(
-            "Run 'check' for the oldest due check or 'check --day 7' for a specific due date."
-        )
+    print("Run 'check' for the oldest due check or 'check --day 7' for a specific due date.")
 
 
 def _take_warmup(study: DailyStudy, reveal: bool) -> list[dict] | None:
@@ -191,19 +184,14 @@ def _paper(args: argparse.Namespace, study: DailyStudy, index: ExerciseIndex):
     }
 
 
-def run(args: argparse.Namespace, index: ExerciseIndex) -> None:
+def run(args: argparse.Namespace, index: ExerciseIndex):
     study = DailyStudy(args.db)
-    if args.action == "daily":
-        return _route(study, index)
-    if args.action == "warmup":
-        result = _take_warmup(study, args.reveal)
-    elif args.action == "check":
-        result = _take_check(args, study, index)
-    elif args.action == "feedback":
-        result = study.feedback(args.item, worked=args.worked)
-    elif args.action == "paper":
-        result = _paper(args, study, index)
-    else:
-        result = study.plan()
-    if result is not None:
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+    actions = {
+        "daily": lambda: _route(study, index),
+        "warmup": lambda: _take_warmup(study, args.reveal),
+        "check": lambda: _take_check(args, study, index),
+        "feedback": lambda: study.feedback(args.item, worked=args.worked),
+        "paper": lambda: _paper(args, study, index),
+        "plan": study.plan,
+    }
+    return actions[args.action]()

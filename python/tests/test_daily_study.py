@@ -1,6 +1,6 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime
 from fractions import Fraction
 
 import pytest
@@ -10,6 +10,7 @@ from ebbifold.review import learning_cli
 from ebbifold.review.daily_items import COMPETENCY, PILOT, VARIATIONS, warmups
 from ebbifold.review.daily_store import DailyStudy
 from ebbifold.review.history import review_history
+from ebbifold.review.store import AttemptInput, SQLiteReviewStore
 from ebbifold.study import main
 from ebbifold.workspaces import ExerciseIndex
 
@@ -81,7 +82,8 @@ def test_no_answer_keys_before_submission_or_after_empty_explanation(local):
         explanation="Synthetic first response.",
         help_used="none",
     )
-    assert not wrong["correct"] and "Width check failed" in wrong["next_action"]
+    assert not wrong["correct"]
+    assert "Width check failed" in wrong["next_action"]
     assert "check_values" not in wrong
     assert study.feedback(open_item["item_id"], worked=True)["rectangles"]
     with pytest.raises(ValueError, match="permanent"):
@@ -141,7 +143,8 @@ def test_fixed_due_dates_include_late_submission_and_assisted_retry(local):
     late = study.start(day=1)
     submit(study, late, "Synthetic instructor cue")
     slot = study.plan()[0]
-    assert slot["status"] == "assisted" and slot["overdue_for_independent_check"]
+    assert slot["status"] == "assisted"
+    assert slot["overdue_for_independent_check"]
     independent = study.start(day=1)
     submit(study, independent)
     slot = study.plan()[0]
@@ -154,16 +157,23 @@ def test_fixed_due_dates_include_late_submission_and_assisted_retry(local):
     slot = study.plan()[0]
     assert slot["attempts"][-1]["retry_of"] == late["item_id"]
     assert slot["status"] == "independently-completed"
+    complete_remaining_dates(study, clock)
+    plan = study.plan()
+    assert [s["due_on"] for s in plan] == dates
+    assert all(s["status"] == "independently-completed" for s in plan)
+    assert len({base["item_id"], *retained_item_ids(plan)}) == 6
+
+
+def retained_item_ids(plan):
+    return [attempt["item_id"] for slot in plan for attempt in slot["attempts"]]
+
+
+def complete_remaining_dates(study, clock):
     for day, when in ((7, date(2026, 10, 8)), (30, date(2026, 10, 31))):
         clock[0] = when
         item = study.start()
         assert (item["day"], item["competency_id"]) == (day, COMPETENCY)
         submit(study, item)
-    plan = study.plan()
-    assert [s["due_on"] for s in plan] == dates
-    assert all(s["status"] == "independently-completed" for s in plan)
-    issued = [a["item_id"] for s in plan for a in s["attempts"]]
-    assert len({base["item_id"], *issued}) == 6
 
 
 def test_paper_preserves_original_bytes_and_separate_dated_corrections(local, tmp_path):
@@ -225,7 +235,8 @@ def test_terminal_daily_check_and_history(tmp_path, monkeypatch, capsys):
     db = str(tmp_path / "terminal.db")
     assert main(["daily", "--db", db]) == 0
     opening = capsys.readouterr().out
-    assert "Sketch four left rectangles" in opening and "RiemannSums.jl" in opening
+    assert "Sketch four left rectangles" in opening
+    assert "RiemannSums.jl" in opening
     assert "width 1/" not in opening
     prompts = iter(["0,0,over", "Synthetic reason", "none"])
     monkeypatch.setattr("builtins.input", lambda _: next(prompts))
@@ -236,7 +247,8 @@ def test_terminal_daily_check_and_history(tmp_path, monkeypatch, capsys):
     assert row["record"]["explanation"] == "Synthetic reason"
     assert row["record"]["answer"] == "0,0,over"
     assert row["record"]["help"] == "none"
-    assert row["implementation"] is None and row["topics"][0]["id"] == PILOT
+    assert row["implementation"] is None
+    assert row["topics"][0]["id"] == PILOT
 
 
 def test_concurrent_opens_reserve_a_single_prompt_and_submission(local):
@@ -299,3 +311,43 @@ def test_existing_practice_shows_worked_solution_only_on_request(
     assert item.worked_solution not in capsys.readouterr().out
     assert learning_cli.main([*args, "--worked-feedback"]) == 0
     assert item.worked_solution in capsys.readouterr().out
+
+def test_mixed_history_orders_timed_records_and_retains_date_only_history(tmp_path):
+    db = tmp_path / "chronology.sqlite3"
+    before = datetime(2026, 10, 5, 14).astimezone()
+    middle = before.replace(hour=15)
+    after = before.replace(hour=16)
+    old = DailyStudy(db, lambda: before.date())
+    initial = old.start()
+    submit(old, initial, "synthetic old submission")
+    # Recreate the published pre-timestamp schema. Reading history must also
+    # work for a DB that the current writer has never opened.
+    with old.connection(write=True) as conn:
+        conn.execute("ALTER TABLE study_responses DROP COLUMN answered_at")
+    index = ExerciseIndex()
+    assert review_history(db, index)[0]["record"]["answered_at"] == "2026-10-05"
+
+    timed = DailyStudy(db, lambda: middle)
+    current = timed.start()
+    submit(timed, current)
+    bank = SQLiteReviewStore(db)
+    session = bank.create_session("synthetic history")
+    for name, when in (("morning", before), ("afternoon", after)):
+        bank.record_attempt(AttemptInput(session, name, "practice", False, when))
+
+    rows = [entry["record"] for entry in review_history(db, index)]
+    assert [r["item_id"] for r in rows] == ["morning", current["item_id"], "afternoon", initial["item_id"]]
+    assert rows[1]["answered_at"] == middle.isoformat()
+
+
+def test_private_file_selection_validates_regular_files_and_preserves_destinations(local, tmp_path):
+    study, _ = local
+    with pytest.raises(ValueError, match="regular"):
+        study.save_paper(PILOT, file=tmp_path)
+    with pytest.raises(FileNotFoundError):
+        study.save_paper(PILOT, file=tmp_path / "missing.jpg")
+    original = study.save_paper(PILOT, notebook="page 1")
+    output = tmp_path / "paper.jpg"
+    with pytest.raises(ValueError, match="no file"):
+        study.export_paper(original, output)
+    assert not output.exists()

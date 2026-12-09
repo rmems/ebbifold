@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 from ebbifold.workspaces import ExerciseIndex
@@ -13,17 +14,30 @@ from ebbifold.workspaces import ExerciseIndex
 def _daily_history(conn: sqlite3.Connection, index: ExerciseIndex) -> list[dict]:
     result = []
     rows = conn.execute(
-        """SELECT i.*, r.answered_on AS answered_at, r.answer, r.explanation, r.help,
-                  r.contributions, r.independent, r.correct, t.due_on
+        """SELECT i.*, r.*, t.due_on
            FROM study_items i JOIN study_responses r USING(item_id)
            LEFT JOIN study_retests t ON t.competency_id=i.competency_id AND t.day=i.day"""
     )
     for row in rows:
         record = dict(row)
+        # Records predating timestamps retain their date precision, including when
+        # this read-only command opens a database before the writing app migrates it.
+        record["answered_at"] = record.get("answered_at") or record["answered_on"]
         record["contributions"] = json.loads(record["contributions"])
         result.append({"record": record, "archived": False,
                        **index.location(record["exercise_id"] or record["item_id"], record["competency_id"])})
     return result
+
+
+def _chronology(entry: dict) -> tuple:
+    record = entry["record"]
+    value = record["answered_at"]
+    # Place records with an unknown time after the timed entries on the same
+    # local date. Converting offsets orders known instants chronologically.
+    if len(value) == 10:
+        return value, 1, "", record["item_id"]
+    instant = datetime.fromisoformat(value).astimezone(UTC)
+    return instant.astimezone().date().isoformat(), 0, instant.isoformat(), record.get("attempt_id", record["item_id"])
 
 
 def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
@@ -55,13 +69,7 @@ def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
                             ),
                         }
                     )
-    return sorted(
-        records,
-        key=lambda entry: (
-            entry["record"]["answered_at"],
-            entry["record"].get("attempt_id", entry["record"]["item_id"]),
-        ),
-    )
+    return sorted(records, key=_chronology)
 
 
 def lab_history(path: Path, index: ExerciseIndex) -> dict:

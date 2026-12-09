@@ -101,7 +101,9 @@ class Variation:
         sign = -1 if self.decreasing else 1
         estimate = self.length * shift + sign * base.estimate
         error = sign * base.signed_error
-        direction = "over" if error > 0 else "under" if error < 0 else "exact"
+        direction = "exact"
+        if error:
+            direction = "over" if error > 0 else "under"
         return Fraction(self.length, self.count), estimate, direction
 
     def grade(self, answer: str) -> tuple[bool, bool, bool]:
