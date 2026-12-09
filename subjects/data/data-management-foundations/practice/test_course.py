@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class SectionContracts(unittest.TestCase):
     def test_authored_starters_and_fresh_fixture(self):
-        cases = tuple(ROOT.glob("*/*/sql/contract.json"))
+        cases = tuple(ROOT.glob("[0-9][0-9]-*/*/sql/contract.json"))
         self.assertTrue(cases)
         for case in cases:
             with self.subTest(section=case.parents[1].name):
