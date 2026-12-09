@@ -39,7 +39,7 @@ Give answer parts in order, separated by commas. Integers, equivalent fractions
 and exact finite decimals are accepted. Prompts for a multiple of π ask you to
 enter its coefficient. The one approximate answer in the mastery check accepts
 absolute error up to `1/20000`. Type `hint` during practice for the next cue.
-Submitting reveals the worked solution. Assisted attempts are identified in the
+Submitting shows per-part results. Add `--worked-feedback` to request the worked solution. Assisted attempts are identified in the
 local history and excluded from independent recall estimates. Add `--mastery`
 to run the separate check before viewing its worked solution. The CLI grades the
 numeric parts. Use the oral explanation to check your own reasoning.

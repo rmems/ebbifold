@@ -10,6 +10,22 @@ from pathlib import Path
 from ebbifold.workspaces import ExerciseIndex
 
 
+def _daily_history(conn: sqlite3.Connection, index: ExerciseIndex) -> list[dict]:
+    result = []
+    rows = conn.execute(
+        """SELECT i.*, r.answered_on AS answered_at, r.answer, r.explanation, r.help,
+                  r.contributions, r.independent, r.correct, t.due_on
+           FROM study_items i JOIN study_responses r USING(item_id)
+           LEFT JOIN study_retests t ON t.competency_id=i.competency_id AND t.day=i.day"""
+    )
+    for row in rows:
+        record = dict(row)
+        record["contributions"] = json.loads(record["contributions"])
+        result.append({"record": record, "archived": False,
+                       **index.location(record["exercise_id"] or record["item_id"], record["competency_id"])})
+    return result
+
+
 def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
     path = path.expanduser()
     if not path.exists():
@@ -22,7 +38,7 @@ def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
             row[0]
             for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
         }
-        records = []
+        records = _daily_history(conn, index) if "study_responses" in tables else []
         for table, query in (
             ("attempts", "SELECT * FROM attempts"),
             ("archived_attempts", "SELECT * FROM archived_attempts"),
@@ -43,7 +59,7 @@ def review_history(path: Path, index: ExerciseIndex) -> list[dict]:
         records,
         key=lambda entry: (
             entry["record"]["answered_at"],
-            entry["record"]["attempt_id"],
+            entry["record"].get("attempt_id", entry["record"]["item_id"]),
         ),
     )
 

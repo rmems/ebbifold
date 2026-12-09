@@ -7,6 +7,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+from ebbifold.review import daily_cli
 from ebbifold.review.history import lab_history, review_history
 from ebbifold.review.store import default_store_path
 from ebbifold.workspaces import ExerciseIndex
@@ -25,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     source.add_argument(
         "--attempt-file", type=Path, help="existing local lab attempt JSON"
     )
+    daily_cli.add_commands(commands)
     args = parser.parse_args(argv)
     try:
         index = ExerciseIndex()
@@ -32,10 +34,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.exercise_id not in index.by_id:
                 parser.error(f"unknown exercise {args.exercise_id}")
             result = index.by_id[args.exercise_id]
-        elif args.attempt_file is not None:
-            result = lab_history(args.attempt_file, index)
+        elif args.action == "history":
+            result = lab_history(args.attempt_file, index) if args.attempt_file else review_history(args.db, index)
         else:
-            result = review_history(args.db, index)
+            daily_cli.run(args, index)
+            return 0
+    except (EOFError, KeyboardInterrupt):
+        print("Session interrupted. Any open check can be resumed.")
+        return 0
     except (OSError, ValueError, TypeError, sqlite3.Error) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))
