@@ -9,6 +9,11 @@ Start with one paper prediction, then open a lab in the course guide. Keep the o
 | [D426 · Data Management Foundations](../subjects/data/data-management-foundations/README.md) | Draw the keys and predict a join before opening SQLite | Five chapter ledgers, guidebook outcomes and offline data |
 | [E077 · Introduction to AI Engineering](../subjects/artificial-intelligence/intro-to-ai-engineering/README.md) | Predict a weighted score, then write the Python function | Course lesson headings, rubric criteria and authorized readings |
 
+
+### What was available for alignment
+
+The E077 competency map identifies the three rubric groups, the 11 verified course headings, the three readable textbook extracts and the remaining gaps. In the other three courses the available evidence is the chapter exports and published program-guide competencies. A task-specific assessment rubric for E078, D276 or D426 was unavailable. A heading-only ledger entry identifies the subject of an original practice exercise while keeping the missing reading visible.
+
 ## Additional selections and private readings
 
 The [selected course list](study-route.json) preserves 30 additional selections in the supplied study order. Entries with a course path have a runnable lab or enrichment project. Other entries can be looked up by code in the [versioned program catalog](catalog-202607.json). For example, D843 has catalog metadata and private preparation material. Its official chapter mapping is pending.
