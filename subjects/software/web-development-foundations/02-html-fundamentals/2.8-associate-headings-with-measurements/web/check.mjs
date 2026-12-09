@@ -1,5 +1,6 @@
 export default async function check(page, assert) {
-  const headers = await page.getByRole("columnheader").allTextContents();
+  const headerTexts = await page.getByRole("columnheader").allInnerTexts();
+  const headers = headerTexts.map(text => text.trim().replace(/\s+/g, " "));
   assert.deepEqual(headers, ["Route", "Minutes"], "Identify both columns with table headers.");
   const texts = await page.locator("table tr:has(td)").evaluateAll(rows => rows.map(row =>
     Array.from(row.cells, cell => cell.innerText.trim())));
