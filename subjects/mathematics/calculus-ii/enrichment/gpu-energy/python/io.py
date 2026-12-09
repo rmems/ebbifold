@@ -29,16 +29,21 @@ def load_csv_trace(path):
     Raises ValueError on malformed rows, non-monotonic timestamps, or
     negative power readings.
     """
-    times, powers = [], []
     with open(path, newline="", encoding="utf-8") as handle:
-        reader = csv.DictReader(handle)
-        if tuple(reader.fieldnames or ()) != TRACE_COLUMNS:
-            raise ValueError(f"trace header must be {TRACE_COLUMNS}, got {reader.fieldnames}")
-        for row in reader:
-            if None in row or any(value is None for value in row.values()):
-                raise ValueError(f"malformed row (missing or surplus fields): {row}")
-            times.append(float(row["time_s"]))
-            powers.append(float(row["power_w"]))
+        return read_csv_trace(handle)
+
+
+def read_csv_trace(handle):
+    """Read validated samples from an already selected CSV or standard input."""
+    reader = csv.DictReader(handle)
+    if tuple(reader.fieldnames or ()) != TRACE_COLUMNS:
+        raise ValueError(f"expected CSV columns {TRACE_COLUMNS}")
+    times, powers = [], []
+    for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"malformed CSV fields on line {reader.line_num}")
+        times.append(float(row["time_s"]))
+        powers.append(float(row["power_w"]))
     validate_timestamps(times)
     validate_power(powers)
     return times, powers
@@ -102,7 +107,9 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Inspect the input to a GPU energy estimate.")
-    parser.add_argument("trace", type=Path, help="CSV with time_s,power_w columns")
-    times, powers = load_csv_trace(parser.parse_args().trace)
+    parser.add_argument("trace", type=argparse.FileType("r", encoding="utf-8"),
+                        help="CSV with time_s,power_w columns, or - for standard input")
+    with parser.parse_args().trace as source:
+        times, powers = read_csv_trace(source)
     # A timestamp is a position on the clock. Elapsed time spans the two endpoints.
     print(f"samples={len(times)} duration_s={times[-1] - times[0]:g} peak_w={max(powers):g}")
