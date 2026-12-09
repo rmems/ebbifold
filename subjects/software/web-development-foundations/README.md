@@ -1,0 +1,15 @@
+# D276 · Web Development Foundations
+
+Choose a lesson, sketch a prediction, then open its starter in any editor. Each local page has a browser check and a different design brief to try later. The book's chapter order appears below. [First browser session and setup](first-session.md) · [Educational language policy](../../../docs/policy/educational-languages.md)
+
+## Chapter coverage
+
+| Chapter | Guide and section ledger | Sections |
+| ---: | --- | ---: |
+| 1 | [Introduction to Web Programming](01-introduction-to-web-programming/README.md) | 7 |
+
+Each chapter ledger records the source page, what was authored and what its executable check covers. Source locators refer to one-based pages within the *Web Development Foundations* zyBooks WGUD276v3 chapter exports. Printed activity headings supply subject locators. Practice prompts, miniatures and checks are original. Course competencies for HTML structure, CSS presentation and debugging appear on p. 15 of WGU's *BSAIE Program Guidebook*, catalog 202607 (May 7, 2026). The linked program page can change with the catalog. A task-specific official assessment rubric was unavailable. [WGU program guide](https://www.wgu.edu/online-it-degrees/ai-engineering-bachelors-program/program-guide.html)
+
+For a private study record, write the section number, date, initial prediction, observed behavior, correction and actual help in your notebook. Save a dated copy of any selected attempt in a local `.attempts/` directory. Keep subsequent work in a different file. Open your private D276 Knowt folder separately for flashcards and practice exams. The browser checks measure observable page behavior. Explain and independently transfer it yourself.
+
+Original lesson scaffolds and test fixtures by OpenAI Codex (GPT-6.2 Astra), 2026-12-09. The learner writes the edits and interpretations.
