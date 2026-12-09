@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from ebbifold.review.check_catalog import BY_COURSE
 from ebbifold.review.daily_items import PILOT
 
 from . import daily_web
@@ -235,6 +236,21 @@ def _resources(resources: dict) -> str:
     )
 
 
+def _course_check(code: str) -> str:
+    collection = BY_COURSE.get(code)
+    if collection is None:
+        return ""
+    body = "<h2>" + esc(collection.title) + "</h2><p>" + esc(collection.scope) + "</p>"
+    if MaterialLibrary(REPO_ROOT).file(collection.lesson):
+        body += material("Open the practice lesson", collection.lesson)
+    status = review_status()
+    if status["state"] != "unreadable":
+        records = [r for r in status["skill_results"] if r["competency_id"] == collection.competency]
+        body += "<p>" + _skill_summary(records) + "</p>"
+    slots = [s for s in status["retests"] if s["competency_id"] == collection.competency]
+    return body + daily_web.retests({**status, "retests": slots}) + daily_web.independent_start(collection)
+
+
 @app.get("/courses/{course_id}", response_class=HTMLResponse)
 def course_page(course_id: str):
     tree = degree_tree()
@@ -248,6 +264,7 @@ def course_page(course_id: str):
     body = "<h1>" + esc(course["code"] + " · " + course["title"]) + "</h1>"
     body += link(course["subject_name"], "/subjects/" + course["subject_id"])
     body += _resources(resources)
+    body += _course_check(course["code"])
     body += "".join("<p>" + esc(t["title"]) + "</p>" for t in course["textbooks"])
     body += "".join(_section_list(chapter) for chapter in course["chapters"])
     if course["availability"] == "metadata-only":
@@ -282,20 +299,24 @@ def _older_attempts(topic: dict, records: list[dict]) -> int:
     )
 
 
+def _skill_summary(records: list[dict]) -> str:
+    independent = sum(r["count"] for r in records if r["independent"])
+    correct = sum(r["count"] for r in records if r["independent"] and r["correct"])
+    assisted = sum(r["count"] for r in records if not r["independent"])
+    return f"Independent submissions {independent}, independently correct {correct}, assisted {assisted}."
+
+
 def _topic_progress(topic: dict, selected: dict) -> str:
     status = review_status()
     if status["state"] == "unreadable":
         return "<p>" + esc(status["message"]) + "</p>"
     records = status["skill_results"]
     shared = [row for row in records if row["competency_id"] in topic["competencies"]]
-    independent = sum(r["count"] for r in shared if r["independent"])
-    correct = sum(r["count"] for r in shared if r["independent"] and r["correct"])
-    assisted = sum(r["count"] for r in shared if not r["independent"])
     variant = sum(r["count"] for r in shared if r["exercise_id"] == selected["id"])
     previous = _older_attempts(topic, status["bank_results"])
     return (
-        f"<h2>Private competency history</h2><p>Independent submissions {independent}, independently correct {correct}, "
-        f"assisted {assisted}. Submissions recording this implementation: {variant}. Earlier review records: {previous}.</p>"
+        f"<h2>Private competency history</h2><p>{_skill_summary(shared)} "
+        f"Submissions recording this implementation: {variant}. Earlier review records: {previous}.</p>"
     )
 
 

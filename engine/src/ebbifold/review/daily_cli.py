@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ebbifold.workspaces import ExerciseIndex
 
+from .check_catalog import BY_COMPETENCY, BY_COURSE, COLLECTIONS
 from .daily_items import PAPER_PROMPT, PILOT, warmups
 from .daily_store import RETEST_DAYS, DailyStudy
 from .store import default_store_path
@@ -54,6 +55,9 @@ def add_commands(commands) -> None:
     plan = commands.add_parser(
         "plan", help="show anchored retests, missed dates and recorded outcomes"
     )
+    for parser in (check, plan):
+        parser.add_argument("--course", choices=BY_COURSE, type=str.upper,
+                            help="course for this check or review plan")
     for parser in (daily, warmup, check, feedback, plan):
         _db(parser)
     _paper_commands(commands)
@@ -95,6 +99,11 @@ def _route(study: DailyStudy, index: ExerciseIndex) -> None:
     print(
         "\nUse 'paper original' for your notebook or scan and 'paper correct' to append a correction."
     )
+    print("\nAfter a course lab, choose its original independent check:")
+    for collection in COLLECTIONS:
+        print(f"- check --course {collection.course}: {collection.title}. {collection.scope}")
+        if (index.root / collection.lesson).is_file():
+            print("  Lesson:", collection.lesson)
     _show_plan(study.plan())
 
 
@@ -104,8 +113,9 @@ def _show_plan(slots: list[dict]) -> None:
         print("Run 'check' to establish your first independent baseline.")
         return
     for slot in slots:
-        print(f"Day {slot['day']}: {slot['due_on']} · {slot['status']}")
-    print("Run 'check' for the oldest due check or 'check --day 7' for a specific due date.")
+        course = BY_COMPETENCY[slot["competency_id"]].course
+        print(f"{course} day {slot['day']}: {slot['due_on']} · {slot['status']}")
+    print("Run 'check --course CODE' for that course's oldest due check or add '--day 7'.")
 
 
 def _take_warmup(study: DailyStudy, reveal: bool) -> list[dict] | None:
@@ -124,14 +134,8 @@ def _take_warmup(study: DailyStudy, reveal: bool) -> list[dict] | None:
     return None
 
 
-def _take_check(
-    args: argparse.Namespace, study: DailyStudy, index: ExerciseIndex
-) -> dict | None:
-    if args.exercise and index.by_id.get(args.exercise, {}).get("topic_id") != PILOT:
-        raise ValueError(
-            "Choose a Riemann sums implementation ID or omit --exercise for paper."
-        )
-    item = study.start(day=args.day, retry_of=args.retry, exercise_id=args.exercise)
+def _take_check(args: argparse.Namespace, study: DailyStudy) -> dict | None:
+    item = study.start(course=args.course, day=args.day, retry_of=args.retry, exercise_id=args.exercise)
     print(
         f"{'Resuming' if item['resumed'] else 'Opening'} {item['item_id']}\n{item['prompt']}"
     )
@@ -189,9 +193,9 @@ def run(args: argparse.Namespace, index: ExerciseIndex):
     actions = {
         "daily": lambda: _route(study, index),
         "warmup": lambda: _take_warmup(study, args.reveal),
-        "check": lambda: _take_check(args, study, index),
+        "check": lambda: _take_check(args, study),
         "feedback": lambda: study.feedback(args.item, worked=args.worked),
         "paper": lambda: _paper(args, study, index),
-        "plan": study.plan,
+        "plan": lambda: study.plan(args.course),
     }
     return actions[args.action]()

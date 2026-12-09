@@ -10,6 +10,8 @@ from pathlib import Path
 
 from ebbifold.workspaces import ExerciseIndex
 
+from .check_catalog import BY_COMPETENCY
+
 
 def _daily_history(conn: sqlite3.Connection, index: ExerciseIndex) -> list[dict]:
     result = []
@@ -24,6 +26,9 @@ def _daily_history(conn: sqlite3.Connection, index: ExerciseIndex) -> list[dict]
         # this read-only command opens a database before the writing app migrates it.
         record["answered_at"] = record.get("answered_at") or record["answered_on"]
         record["contributions"] = json.loads(record["contributions"])
+        collection = BY_COMPETENCY.get(record["competency_id"])
+        if collection:
+            record.update(course=collection.course, source_lesson=collection.lesson)
         result.append({"record": record, "archived": False,
                        **index.location(record["exercise_id"] or record["item_id"], record["competency_id"])})
     return result
