@@ -8,6 +8,7 @@
     "verify": "node tools/browser.mjs verify"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "sirv": "3.0.2"
   }
 }
