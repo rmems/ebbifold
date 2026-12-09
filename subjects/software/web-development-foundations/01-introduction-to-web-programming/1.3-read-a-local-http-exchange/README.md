@@ -1,12 +1,12 @@
 # Read a local HTTP exchange
 
-A browser, a terminal and the ability to open, save and refresh a text file. A browser requests resources separately. A page can receive status 200 even when a subordinate request gets status 404. A menu may load while its illustration is missing.
+Use a browser with developer tools and a terminal. Opening the lab page makes one document request. Following its log link makes a second document request. Each address has its own response status.
 
 Reading for this objective: *Web Development Foundations*, zyBooks WGUD276v3, chapter 1, §1.3 (HTTP), chapter PDF p. 20. 
 
 ## Your attempt
 
-Predict the status for this page and for the deliberately missing log. Open Network in developer tools, refresh, then follow the missing-log link. Record method, path and status for both requests. Predict the outcome on paper before editing or inspecting a result.
+Predict the status for this page and for the deliberately missing log. Open Network in developer tools, turn on Preserve log, refresh, then follow the missing-log link. Record method, path and status for both requests. Predict the outcome on paper before editing or inspecting a result.
 
 Open [index.html](web/index.html) in your editor. From the [course directory](../../README.md), follow the [first-session setup](../../first-session.md) and run `npm run preview`. Open [this lab on localhost](http://127.0.0.1:8027/01-introduction-to-web-programming/1.3-read-a-local-http-exchange/web/). Save edits and refresh the page.
 
