@@ -12,3 +12,12 @@ Work through [weighted predictions](enrichment/weighted-score/README.md), [class
 | Versioned registry, `competency:e077:enrichment:pytorch-tensor-operations` and `competency:e077:enrichment:pytorch-autograd` | Independent tensor and gradient practice | Official assessment alignment remains unverified. |
 
 The practice route ends with a [project handoff](enrichment/decision-thresholds/README.md#transfer-the-check) for your own later change in agoge-forger.
+
+## Engineering fundamentals and system life cycle
+
+- [1.1 engineering roles](01-defining-ai-engineering/1.1-engineering-roles/README.md)
+- [1.2 development fundamentals](01-defining-ai-engineering/1.2-development-fundamentals/README.md)
+- [1.3 interdisciplinary handoffs](01-defining-ai-engineering/1.3-interdisciplinary-handoffs/README.md)
+- [2.1 life cycle](02-life-cycle-and-architecture/2.1-life-cycle/README.md)
+- [2.2 operational signals](02-life-cycle-and-architecture/2.2-operational-signals/README.md)
+- [2.3 system components](02-life-cycle-and-architecture/2.3-system-components/README.md)
