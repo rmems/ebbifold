@@ -1,0 +1,109 @@
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+
+from ebbifold.dashboard.navigation import workspace_index
+from ebbifold.review.history import lab_history, review_history
+from ebbifold.review.store import AttemptInput, SQLiteReviewStore
+from ebbifold.workspaces import ExerciseIndex
+
+ROOT = Path(__file__).resolve().parents[2]
+PILOT = "E078-SEC2.1-RIEMANN-SUM"
+COMPETENCY = "competency:e078:2.1:riemann-sums"
+
+
+def test_dashboard_starters_and_test_directories_resolve_from_repo_root():
+    # The original dashboard printed "julia/exercises/..." from the manifest.
+    # From the repository root that path did not exist.
+    for entry in workspace_index(ROOT)["entries"]:
+        assert (ROOT / entry["starter"]).is_file(), entry["id"]
+        assert (ROOT / entry["working_dir"]).is_dir(), entry["id"]
+
+
+def test_older_history_survives_a_move_and_reordering(tmp_path):
+    legacy = {
+        "id": PILOT,
+        "title": "Riemann sums",
+        "course_code": "E078",
+        "status": "pilot",
+        "competency_ids": [COMPETENCY],
+        "workspace": "python/",
+        "starter": "python/starter.py",
+        "test_command": "python check.py",
+    }
+    julia = {
+        **legacy,
+        "id": f"{PILOT}-JULIA",
+        "variant_of": PILOT,
+        "workspace": "julia/",
+        "starter": "julia/src/RiemannSums.jl",
+        "test_command": "julia test/runtests.jl",
+    }
+    (tmp_path / "labs").mkdir()
+    manifest = tmp_path / "labs/manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "workspaces": {"julia": "julia/", "python": "python/"},
+                "exercises": [legacy, julia],
+            }
+        )
+    )
+    old_index = ExerciseIndex(tmp_path)
+    assert old_index.by_id[julia["id"]]["starter"] == "labs/julia/src/RiemannSums.jl"
+
+    db = tmp_path / "legacy.sqlite3"
+    store = SQLiteReviewStore(db)
+    session = store.create_session("synthetic pre-migration session")
+    date = datetime(2026, 10, 1, tzinfo=UTC)
+    for item in (julia["id"], "bank:e078:2.1:riemann-methods:v1", "unregistered"):
+        store.record_attempt(
+            AttemptInput(
+                session,
+                item,
+                "practice",
+                False,
+                date,
+                concept_at_attempt=COMPETENCY if item != "unregistered" else None,
+            )
+        )
+    store.complete_session(session)
+    raw_before = [dict(row) for row in store.attempts()]
+
+    topic = "subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums"
+    for entry, language in ((julia, "julia"), (legacy, "python")):
+        entry.update(
+            path_base="repo",
+            topic_path=topic,
+            language=language,
+            recommended=language == "julia",
+            working_dir=f"{topic}/{language}",
+            starter=f"{topic}/{entry['starter']}",
+        )
+    manifest.write_text(
+        json.dumps(
+            {
+                "workspaces": {"python": "python/", "julia": "julia/"},
+                "exercises": [julia, legacy],
+            }
+        )
+    )
+    index = ExerciseIndex(tmp_path)
+    history = {entry["record"]["item_id"]: entry for entry in review_history(db, index)}
+    assert (
+        history[julia["id"]]["implementation"]["starter"]
+        == f"{topic}/julia/src/RiemannSums.jl"
+    )
+    assert history[julia["id"]]["topics"] == [{"id": PILOT, "path": topic}]
+    concept_only = history["bank:e078:2.1:riemann-methods:v1"]
+    assert concept_only["topics"] == history[julia["id"]]["topics"]
+    assert concept_only["implementation"] is None
+    assert history["unregistered"]["topics"] == []
+    assert [dict(row) for row in store.attempts()] == raw_before
+
+    attempt = tmp_path / "attempt.json"
+    attempt.write_text(json.dumps({"exercise_id": PILOT, "assistance_received": []}))
+    assert lab_history(attempt, index)["implementation"]["language"] == "python"
+    missing = tmp_path / "missing.db"
+    assert review_history(missing, index) == []
+    assert not missing.exists()
