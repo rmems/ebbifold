@@ -18,14 +18,14 @@ Test the ordinary and reduced-motion media settings separately.
 <details>
 <summary>Second hint after another attempt</summary>
 
-Inspect the computed animation name in each mode. Under reduced motion it should be none.
+Compare the marker's animation name with the name of its keyframes. Under reduced motion, check that the marker stays still.
 
 </details>
 </details>
 
 ## Check and explain
 
-Inspect the computed animation name in each mode. Under reduced motion it should be none. From the course directory run `npm test -- 5.10`. The untouched starter should fail this behavior check. The message identifies the next edit to investigate.
+Watch the marker in ordinary mode, then emulate reduced motion and reload. From the course directory run `npm test -- 5.10`. The check waits for the browser to start the marker's animation in ordinary mode and verifies that reduced motion suppresses it. The untouched starter should fail.
 
 Which part of the status remains understandable after movement is suppressed? Write your explanation beside your dated prediction. If you used a hint, note which one.
 
