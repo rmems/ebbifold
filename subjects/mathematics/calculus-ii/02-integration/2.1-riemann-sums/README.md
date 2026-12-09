@@ -82,6 +82,8 @@ A tank drains at `6 − t` liters per minute between minutes 2 and 5. Sketch thr
 | [C#](csharp/README.md) | Write and check the same operations as .NET methods. |
 | [Web](web/README.md) | Connect sample coordinates to a browser preview. |
 
+Open a starter directly: [Python](python/starter.py), [Rust](rust/src/lib.rs), [Julia](julia/src/RiemannSums.jl), [SQL](sql/queries/01_partition_width.sql), [C#](csharp/src/RiemannSums.cs), or [JavaScript](web/src/riemann.js).
+
 Try the constant-rate example first in Python and name the units of each intermediate result.
 
 | Python contract | Question it answers |

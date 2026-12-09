@@ -56,7 +56,7 @@ numeric parts. Use the oral explanation to check your own reasoning.
   its direct prerequisite IDs, and references to the exact checks in
   `ebbifold.corpus.e078_checks`. Traverse the registry prerequisite graph for
   earlier dependencies.
-- The [Riemann lab manifest](../../labs/python/riemann-sums/lesson.json)
+- The [Riemann lab manifest](../../subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums/lesson.json)
   references two of the released items by ID. Lesson and future scene consumers
   can use those same IDs, and choose whether to expose a prompt, hints, or
   the worked solution. Resource references with a fragment address an item
