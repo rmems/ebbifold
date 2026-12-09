@@ -17,7 +17,7 @@ The WGU *Program Guidebook: Bachelor of Science, AI Engineering*, BSAIE catalog 
 | Chapter | Sections mapped | Original lessons | PDF pages | Fixture verification |
 | --- | ---: | ---: | ---: | --- |
 | [2. Integration](02-integration/README.md) | 7 | 7 | 208 | 20 cases checked across §§2.2–2.7, plus the pilot’s separate suite |
-| 3. Applications of Integration | 6 | 0 | 194 | Awaiting original lessons |
+| [3. Applications of Integration](03-applications-of-integration/README.md) | 6 | 6 | 194 | 20 cases checked |
 | 4. Techniques of Integration | 7 | 0 | 167 | Awaiting original lessons |
 | 5. Differential Equations | 4 | 0 | 109 | Awaiting original lessons |
 | 6. Sequences and Series | 7 | 0 | 173 | Awaiting original lessons |
