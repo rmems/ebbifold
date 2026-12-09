@@ -6,7 +6,7 @@
 
 **Worked example.** A phone directory ordered by surname helps a surname lookup. An index similarly offers another access path at a storage and write cost.
 
-**Your turn.** Inspect EXPLAIN QUERY PLAN for a lookup by volts, add an index named by_volts on reading(volts), then compare both plans and verify the result rows. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
+**Your turn.** Inspect EXPLAIN QUERY PLAN for a lookup by volts, add an index named by_volts on reading(volts), then compare both plans and verify the result rows. Predict the reading IDs returned by a 12 V lookup. In your SQL, also save that lookup as a view named `lookup_result` with one column named `id`. The checker reads your view before and after two new observations. Open [starter.sql](sql/starter.sql) in any editor. From its `sql/` directory:
 
 ```sh
 python ../../../practice/lab.py fixture
