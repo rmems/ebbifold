@@ -13,6 +13,24 @@ def seed(connection):
     connection.executescript(SCHEMA.read_text(encoding="utf-8"))
 
 
+def check(connection, spec, answer):
+    status = check_case(connection, spec, answer)
+    if status or "probe" not in spec:
+        return status
+    # The first result used the familiar four-row fixture. Change only the
+    # specified input before asking if the same answer still meets its contract.
+    probe = spec["probe"]
+    print("Checking a second observation from a changed fixture.")
+    try:
+        for statement in probe["prepare"]:
+            connection.execute(statement)
+    except sqlite3.Error as error:
+        print(error, probe["feedback"])
+        return 1
+    query = probe.get("observe", answer)
+    return check_case(connection, {"rows": probe["rows"], "feedback": probe["feedback"]}, query)
+
+
 def query_plan(connection, query):
     return " / ".join(row[3] for row in connection.execute("EXPLAIN QUERY PLAN " + query))
 
@@ -47,7 +65,7 @@ def verify_index(connection, query, before):
         raise ValueError("The lookup still lacks the intended voltage index.")
 
 
-def check(connection, spec, answer):
+def check_case(connection, spec, answer):
     if not any(line.partition("--")[0].strip() for line in answer.splitlines()):
         print("Unfinished. Write the task in starter.sql, then run check again.")
         return 2

@@ -1,10 +1,12 @@
 {
   "query": false,
-  "observe": "select * from instrument",
+  "observe": "SELECT id, serial, (SELECT upper(type) || ':' || pk FROM pragma_table_info('instrument') WHERE lower(name)='id'), (SELECT upper(type) FROM pragma_table_info('instrument') WHERE lower(name)='serial') FROM instrument",
   "rows": [
     [
       7,
-      "P7"
+      "P7",
+      "INTEGER:1",
+      "TEXT"
     ]
   ],
   "reject": [

@@ -16,7 +16,7 @@ python ../../../practice/lab.py check
 
 `fixture` verifies the input. `reset` rebuilds the local disposable database. `check` runs your SQL against fresh input; exit 2 means unfinished. Use `python -m sqlite3 .attempts/practice.sqlite3` to explore interactively and `.quit` to exit.
 
-<details><summary>First hint</summary>A unique constraint alone does not reject NULL in this column.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
+<details><summary>First hint</summary>Check two independent rules: a missing code must be rejected, and two equal known codes must be rejected.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Explain which constraints to revisit when anonymous tags are allowed.
 

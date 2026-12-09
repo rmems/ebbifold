@@ -1,9 +1,10 @@
 {
   "query": false,
-  "observe": "select station_id from visit",
+  "observe": "SELECT visit.station_id, EXISTS(SELECT 1 FROM pragma_foreign_key_list('visit') WHERE lower(\"table\")='station' AND lower(\"from\")='station_id' AND lower(COALESCE(\"to\",'id'))='id') FROM visit",
   "rows": [
     [
-      2
+      2,
+      1
     ]
   ],
   "reject": [

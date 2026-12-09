@@ -13,5 +13,5 @@
     "insert into tag values('A')",
     "insert into tag values(null)"
   ],
-  "feedback": "A unique constraint alone does not reject NULL in this column."
+  "feedback": "Check two independent rules: a missing code must be rejected, and two equal known codes must be rejected."
 }
