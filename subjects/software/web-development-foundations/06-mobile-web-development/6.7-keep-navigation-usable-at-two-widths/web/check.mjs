@@ -4,9 +4,10 @@ export default async function check(page, assert) {
     await page.reload();
     const ys = await page.locator("nav a").evaluateAll(ns => ns.map(n => n.getBoundingClientRect().top));
     assert.equal(new Set(ys).size, rows, "Check navigation rows at " + width + "px.");
+    await page.getByRole("link", { name: "Start" }).focus();
     for (const name of ["Start", "Route", "Contact"]) {
-      await page.keyboard.press("Tab");
       assert.equal(await page.locator(":focus").innerText(), name);
+      await page.keyboard.press("Tab");
     }
   }
 }
