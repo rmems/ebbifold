@@ -26,3 +26,14 @@ class SectionContracts(unittest.TestCase):
                     self.assertEqual(db.execute("SELECT count(*) FROM reading").fetchone(), (4,))
                     self.assertEqual(lab.check(db, spec, starter), 2)
                     self.assertEqual(lab.check(db, spec, "SELECT -9999999"), 1)
+
+
+    def test_matching_baseline_can_fail_a_new_observation(self):
+        spec = {"rows": [[3]], "feedback": "Check the initial count.",
+                "probe": {"prepare": ["INSERT INTO station VALUES (4, 'Pine', NULL)"],
+                          "rows": [[4]], "feedback": "Count the changed input."}}
+        for query, result in (("SELECT 3", 1), ("SELECT count(*) FROM station", 0)):
+            with self.subTest(query=query), closing(sqlite3.connect(":memory:")) as db:
+                lab.seed(db)
+                with redirect_stdout(StringIO()):
+                    self.assertEqual(lab.check(db, spec, query), result)
