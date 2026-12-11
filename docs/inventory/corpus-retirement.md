@@ -57,7 +57,7 @@ notes are under `docs/history/`.
 | `README.md` | generalized (this PR) | USMLE corpus reframed as inherited regression fixture; AI-engineering study paths presented first; trademark disclaimer retained as required attribution |
 | `CONTRIBUTING.md` | generalized (this PR) | Corpus stewardship section reframed; licence boundary preserved |
 | `docs/history/designs/2026-07-30-usmle-*.md`, `2026-08-01-*.md` | retain-attribution (historical) | Dated design records; historically accurate migration documentation, do not rewrite |
-| `docs/history/ops/FOSS_DISTRIBUTION.md`, `GENERATED_CONTENT_BUILDS.md`, `USMLE_PUBLIC_CORPUS.md` | retain-attribution (historical) | Ops records for the inherited release pipeline; describe the frozen corpus's provenance contract |
+| `docs/history/ops/FOSS_DISTRIBUTION.md`, `GENERATED_CONTENT_BUILDS.md`, `UPSTREAM_CORPUS_RELEASE.md` | retain-attribution (historical) | Ops records for the inherited release pipeline; describe the frozen corpus's provenance contract |
 | `docs/python-port-plan.md`, `docs/typescript-cutover.md` | retain-attribution (historical) | Migration documentation required for fixture provenance |
 | `LICENSE`, `LICENSE-CONTENT.md` | retain-attribution | MIT software grant and CC BY 4.0 content boundary; see `docs/licensing/audit.md` |
 | `.idea/` (7 files) | **removed from version control (this PR)** | Machine-specific JetBrains project state; preserved locally on disk, now gitignored |

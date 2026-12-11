@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from ebbifold.corpus import load_corpus
-from ebbifold.corpus.validation import open_content_root
+from ebbifold.corpus.validation import open_content_root, review_bank_root
 
 from .engine import ReviewEngine, ReviewQuestion
 from .store import AttemptInput, SQLiteReviewStore, default_store_path
@@ -91,7 +91,11 @@ def _invalid_path_part(part: str) -> bool:
 def _figure_path(content_root: Path, domain: str, dataset: str, filename: str) -> Path | None:
     if any(map(_invalid_path_part, (domain, dataset, filename))):
         return None
-    media_root = (content_root / domain / dataset / "media").resolve()
+    if (domain, dataset) == ("usmle", "step1"):
+        bank = review_bank_root(content_root)
+    else:
+        bank = content_root / domain / dataset
+    media_root = (bank / "media").resolve()
     path = (media_root / filename).resolve()
     if media_root not in path.parents or not path.is_file():
         return None

@@ -91,7 +91,7 @@ S1 = [
      "E[X] + E[Y]", ["E[X] * E[Y]", "max(E[X], E[Y])"]),
 ]
 
-step1_dir = ROOT / "usmle/step1"
+step1_dir = ROOT / "question-bank"
 qfiles = {}
 for topic, slug, passage, topics, qtype, diff, stem, correct, wrongs in S1:
     qid = f"bank:usmle-step1:{slug}:v1"
@@ -110,7 +110,7 @@ baseline_ids = list(qfiles)[::3]  # 4 baseline questions
 release_ids = list(qfiles)
 fps = {}
 for qid, (q, rel) in qfiles.items():
-    w(Path(rel), q)
+    w(step1_dir / rel.removeprefix("open-content/usmle/step1/"), q)
     fps[qid] = public_serving_fingerprint(q, source_file=rel, baseline_question_ids=set(baseline_ids))
 w(step1_dir / "baseline-v1.json", {"schemaVersion": 1, "questionIds": baseline_ids})
 w(step1_dir / "release-v1.json", {"schemaVersion": 2, "questionIds": release_ids, "questionFingerprints": fps})
@@ -190,7 +190,7 @@ for store, release_name, sources_name, orig in ((mirrored, "release-v1.json", "s
                                                 (originals, "original-questions-release-v1.json", "original-questions-sources.json", True)):
     fps_m, srcmap, srcfp = {}, {}, {}
     for qid, (q, rel) in store.items():
-        w(Path(rel), q)
+        w(ROOT / rel.removeprefix("open-content/"), q)
         fps_m[qid] = public_serving_fingerprint(q, source_file=rel)
         srcmap[qid] = MOD_SRC
         if orig:

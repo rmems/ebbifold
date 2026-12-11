@@ -60,7 +60,7 @@ def test_review_corpus_keeps_checkout_and_legacy_path_entry_points(tmp_path) -> 
     for root in (None, REPO_ROOT, REPO_ROOT / "open-content", packaged):
         assert open_content_root(root) == packaged
     legacy = tmp_path / "open-content"
-    (legacy / "usmle").mkdir(parents=True)
+    (legacy / "usmle" / "step1").mkdir(parents=True)
     (legacy / "modules").mkdir()
     assert open_content_root(tmp_path) == legacy
     assert open_content_root(legacy) == legacy

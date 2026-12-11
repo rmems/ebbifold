@@ -59,7 +59,7 @@ The Python corpus tests are the active validation gate in this repository.
 They check counts, provenance shape, answer-key integrity, and fail-closed
 admission behavior. Do not weaken those tests to admit an invalid record.
 Retiring any part of this frozen corpus requires re-baselining the gate and an
-explicit owner decision; see `docs/inventory/medical-retirement.md`.
+explicit owner decision; see `docs/inventory/corpus-retirement.md`.
 
 ## Content standard
 
