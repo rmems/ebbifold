@@ -3,7 +3,7 @@
 From the repository root, open the engine project and start today's route.
 
 ```sh
-cd python
+cd engine
 uv run --locked python -m ebbifold.study daily
 ```
 

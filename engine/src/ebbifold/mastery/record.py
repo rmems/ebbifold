@@ -6,7 +6,7 @@ The honesty boundary is deliberate (docs/policy/human-learning-boundary.md):
 only you know what you did unassisted, and false records only inflate your own
 mastery report — the tool never judges, it just keeps the ledger.
 
-Usage (from python/):
+Usage (from engine/):
 
     uv run python -m ebbifold.mastery.record independent_implementation section:4.5 \
         --notes "trapezoid rule implemented and tested without hints"

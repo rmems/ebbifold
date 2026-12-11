@@ -79,7 +79,7 @@ def test_riemann_parameters_are_validated(kwargs, message):
 
 def test_lesson_spec_declares_canonical_lab_fields_and_matches_view():
     spec = json.loads((REPO_ROOT / "subjects/mathematics/calculus-ii/02-integration/2.1-riemann-sums/lesson.json").read_text())
-    view = (REPO_ROOT / "python/src/ebbifold/labs/riemann_app.py").read_text(encoding="utf-8")
+    view = (REPO_ROOT / "engine/src/ebbifold/labs/riemann_app.py").read_text(encoding="utf-8")
 
     assert spec["id"] == "lab:e078:2.1:riemann-sums-python"
     assert spec["competencyIds"] == ["competency:e078:2.1:riemann-sums"]

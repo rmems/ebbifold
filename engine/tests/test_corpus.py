@@ -102,7 +102,7 @@ def test_corrupted_fixture_record_is_rejected_by_admission_gate() -> None:
     with pytest.raises(CorpusAdmissionError) as raised:
         admit_question_payload(
             payload,
-            source="python/tests/fixtures/corrupted-question.v1.json",
+            source="engine/tests/fixtures/corrupted-question.v1.json",
             repo_root=REPO_ROOT,
         )
     assert "exactly one correct option" in str(raised.value)

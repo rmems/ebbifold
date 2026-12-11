@@ -21,7 +21,7 @@ Sketch four left rectangles for `x²` on `[0, 1]` and predict the direction of t
 ## Local review app
 
 ```bash
-cd python
+cd engine
 uv sync --group dev
 uv run pytest
 uv run ebbifold-review --help
@@ -38,7 +38,7 @@ the domain-neutral learning CLI below.
 ## Calculus II study sessions
 
 ```bash
-cd python
+cd engine
 uv run python -m ebbifold.review.learning_cli
 uv run python -m ebbifold.review.learning_cli --mastery
 uv run python -m ebbifold.review.learning_cli --audit
@@ -54,13 +54,13 @@ formats, and the lesson and lab links.
 Run the local Python lab:
 
 ```bash
-cd python
+cd engine
 uv run python -m ebbifold.labs.riemann_app
 ```
 
 This opens a local Python desktop window using Tkinter. No browser or external service is required. Choose a function, sampling method, rectangle count and rectangle to inspect. Make a prediction to reveal the estimate, exact area, error, and convergence table; the chart can be downloaded as SVG.
 
-The exact-arithmetic implementation is in `python/src/ebbifold/labs/riemann.py`. The lesson metadata uses the registry IDs `lab:e078:2.1:riemann-sums-python` and `competency:e078:2.1:riemann-sums`; official course alignment is unknown.
+The exact-arithmetic implementation is in `engine/src/ebbifold/labs/riemann.py`. The lesson metadata uses the registry IDs `lab:e078:2.1:riemann-sums-python` and `competency:e078:2.1:riemann-sums`; official course alignment is unknown.
 
 ## PyTorch and CUDA learning laboratories
 
@@ -104,5 +104,4 @@ the National Board of Medical Examiners. ebbifold is independent and is not
 affiliated with or endorsed by the USMLE program. See
 [About USMLE](https://www.usmle.org/about-usmle) and the
 [exam security guidance](https://www.usmle.org/what-to-know/exam-security-fairness).
-The inherited regression corpus uses original questions, not recalled exam
-items. This notice is retained as required upstream attribution for that corpus.
+The legacy-named fixture directories now contain synthetic engineering examples. The upstream notices and license history remain available.
