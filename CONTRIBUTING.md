@@ -44,8 +44,8 @@ or regeneration documentation.
 
 The synthetic validation bank lives under `engine/tests/fixtures/review-corpus/`.
 It verifies scheduler and admission parity (#61).
-Each question uses original wording and carries a versioned `publicUsmle`
-provenance envelope. Every released item requires an exact source and passage
+Each question uses original wording. The compatibility question bank carries a versioned `publicUsmle`
+provenance envelope. Module questions follow their separate source manifests. Every released item requires an exact source and passage
 pointer in the checked-in source registry and an approved open evidence licence.
 Item text, evidence quotations, and media are separate works with separate rights.
 
