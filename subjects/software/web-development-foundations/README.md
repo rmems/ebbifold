@@ -9,6 +9,9 @@ Choose a lesson, sketch a prediction, then open its starter in any editor. Each 
 3. [Measure the box model](04-css-fundamentals/4.7-measure-the-box-model/README.md).
 4. [Test at two screen widths](06-mobile-web-development/6.4-change-layout-at-a-breakpoint/README.md).
 5. [Debug a reproducible failure](07-debugging-processes-and-testing-tools/7.1-trace-an-unapplied-css-rule/README.md).
+6. [Connect an original JavaScript interaction](08-javascript-fundamentals/8.7-build-an-interactive-packing-estimate/README.md).
+
+After an independent variation, [plan one improvement to your portfolio site](portfolio-handoff.md).
 
 ## Chapter coverage
 
@@ -21,6 +24,7 @@ Choose a lesson, sketch a prediction, then open its starter in any editor. Each 
 | 5 | [More CSS](05-more-css/README.md) | 11 |
 | 6 | [Mobile Web Development](06-mobile-web-development/README.md) | 8 |
 | 7 | [Debugging Processes and Testing Tools](07-debugging-processes-and-testing-tools/README.md) | 1 |
+| 8 | [JavaScript Fundamentals](08-javascript-fundamentals/README.md) | 7 |
 
 Each chapter ledger records the source page, what was authored and what its executable check covers. Source locators refer to one-based pages within the *Web Development Foundations* zyBooks WGUD276v3 chapter exports. Printed activity headings supply subject locators. Practice prompts, miniatures and checks are original. Course competencies for HTML structure, CSS presentation and debugging appear on p. 15 of WGU's *BSAIE Program Guidebook*, catalog 202607 (May 7, 2026). The linked program page can change with the catalog. A task-specific official assessment rubric was unavailable. [WGU program guide](https://www.wgu.edu/online-it-degrees/ai-engineering-bachelors-program/program-guide.html)
 
