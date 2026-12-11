@@ -11,7 +11,10 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .daily_items import COMPETENCY, VARIATIONS, warmups
+from ebbifold.workspaces import ExerciseIndex
+
+from .check_catalog import BY_COMPETENCY, CheckCollection, course_checks
+from .daily_items import warmups
 from .store import _validate_store_path, default_store_path
 from .study_evidence import PaperEntry, Submission, export_new_file, required_text
 
@@ -57,17 +60,18 @@ def _calendar_day(moment: date) -> date:
 
 @dataclass(frozen=True)
 class CheckRequest:
+    collection: CheckCollection
     day: int | None
     retry_of: str | None
     exercise_id: str | None
 
 
-def _responses(conn: sqlite3.Connection, day: int) -> list[dict]:
+def _responses(conn: sqlite3.Connection, competency: str, day: int) -> list[dict]:
     records = conn.execute(
         """SELECT i.item_id, i.exercise_id, i.retry_of, r.answered_on, r.help, r.independent, r.correct
            FROM study_items i JOIN study_responses r USING(item_id)
            WHERE i.competency_id=? AND i.day=? ORDER BY r.answered_on, r.rowid""",
-        (COMPETENCY, day),
+        (competency, day),
     )
     return [dict(row) for row in records]
 
@@ -82,13 +86,14 @@ def _status(attempts: list[dict], due: date, today: date) -> str:
     return "due" if today == due else "pending"
 
 
-def retest_plan(conn: sqlite3.Connection, today: date) -> list[dict]:
+def retest_plan(conn: sqlite3.Connection, today: date, competency: str | None = None) -> list[dict]:
     result = []
     for slot in conn.execute(
-        "SELECT * FROM study_retests WHERE competency_id=? ORDER BY day", (COMPETENCY,)
+        """SELECT * FROM study_retests WHERE ? IS NULL OR competency_id=?
+           ORDER BY due_on, competency_id, day""", (competency, competency)
     ):
         due = date.fromisoformat(slot["due_on"])
-        attempts = _responses(conn, slot["day"])
+        attempts = _responses(conn, slot["competency_id"], slot["day"])
         status = _status(attempts, due, today)
         for record in attempts:
             record["timing"] = (
@@ -126,7 +131,7 @@ def _reserve(
     existing = conn.execute(
         """SELECT i.item_id, i.exercise_id FROM study_items i LEFT JOIN study_responses r USING(item_id)
            WHERE i.competency_id=? AND i.day IS ? AND i.retry_of IS ? AND r.item_id IS NULL""",
-        (COMPETENCY, request.day, request.retry_of),
+        (request.collection.competency, request.day, request.retry_of),
     ).fetchone()
     if existing:
         if request.exercise_id is not None and request.exercise_id != existing["exercise_id"]:
@@ -134,8 +139,10 @@ def _reserve(
                 "An open check already has a recorded implementation. Resume without --exercise."
             )
         return {**dict(existing), "resumed": True}
-    used = {row[0] for row in conn.execute("SELECT item_id FROM study_items")}
-    fresh = sorted(VARIATIONS.keys() - used)
+    used = {row[0] for row in conn.execute(
+        "SELECT item_id FROM study_items WHERE competency_id=?", (request.collection.competency,)
+    )}
+    fresh = sorted(request.collection.items.keys() - used)
     if not fresh:
         raise ValueError(
             "All variations have been issued. A new item collection is needed."
@@ -143,7 +150,7 @@ def _reserve(
     item_id = secrets.choice(fresh)
     conn.execute(
         "INSERT INTO study_items VALUES(?,?,?,?,?,?)",
-        (item_id, COMPETENCY, today.isoformat(), request.exercise_id, request.day, request.retry_of),
+        (item_id, request.collection.competency, today.isoformat(), request.exercise_id, request.day, request.retry_of),
     )
     return {"item_id": item_id, "exercise_id": request.exercise_id, "resumed": False}
 
@@ -165,12 +172,25 @@ def _open_response(
     return dict(item)
 
 
-def _schedule(conn: sqlite3.Connection, item_id: str, today: date) -> None:
+def _schedule(conn: sqlite3.Connection, competency: str, item_id: str, today: date) -> None:
     slots = [
-        (COMPETENCY, day, item_id, (today + timedelta(days=day)).isoformat())
+        (competency, day, item_id, (today + timedelta(days=day)).isoformat())
         for day in RETEST_DAYS
     ]
     conn.executemany("INSERT OR IGNORE INTO study_retests VALUES(?,?,?,?)", slots)
+
+
+def _retry_request(previous: dict, course: str | None, exercise: str | None) -> CheckRequest:
+    collection = BY_COMPETENCY[previous["competency_id"]]
+    if course is not None and collection.course != course:
+        raise ValueError("A retry belongs to the course and competency of its original check.")
+    return CheckRequest(collection, previous["day"], previous["item_id"], exercise or previous["exercise_id"])
+
+
+def _validate_implementation(exercise: str, collection: CheckCollection) -> None:
+    entry = ExerciseIndex().by_id.get(exercise)
+    if entry is None or collection.competency not in entry["competency_ids"]:
+        raise ValueError("Choose a registered implementation of this competency or omit --exercise.")
 
 
 class DailyStudy:
@@ -199,9 +219,10 @@ class DailyStudy:
             with conn:
                 yield conn
 
-    def plan(self) -> list[dict]:
+    def plan(self, course: str | None = None) -> list[dict]:
+        competency = course_checks(course).competency if course is not None else None
         with self.connection() as conn:
-            return retest_plan(conn, self.clock())
+            return retest_plan(conn, self.clock(), competency)
 
     def start(
         self,
@@ -209,29 +230,32 @@ class DailyStudy:
         day: int | None = None,
         retry_of: str | None = None,
         exercise_id: str | None = None,
+        course: str | None = None,
     ) -> dict:
         today = self.clock()
         with self.connection(write=True) as conn:
             if retry_of is not None:
-                previous = _retry(conn, retry_of, day)
-                day = previous["day"]
-                exercise_id = exercise_id or previous["exercise_id"]
+                request = _retry_request(_retry(conn, retry_of, day), course, exercise_id)
             else:
-                day = self._select_day(conn, today, day)
-            item = _reserve(conn, today, CheckRequest(day, retry_of, exercise_id))
+                collection = course_checks(course or "E078")
+                day = self._select_day(conn, today, collection.competency, day)
+                request = CheckRequest(collection, day, None, exercise_id)
+            if exercise_id is not None:
+                _validate_implementation(exercise_id, request.collection)
+            item = _reserve(conn, today, request)
         return {
             **item,
-            "competency_id": COMPETENCY,
-            "day": day,
+            "competency_id": request.collection.competency,
+            "day": request.day,
             "retry_of": retry_of,
-            "prompt": VARIATIONS[item["item_id"]].prompt,
+            "prompt": request.collection.items[item["item_id"]].prompt,
         }
 
     @staticmethod
     def _select_day(
-        conn: sqlite3.Connection, today: date, day: int | None
+        conn: sqlite3.Connection, today: date, competency: str, day: int | None
     ) -> int | None:
-        slots = retest_plan(conn, today)
+        slots = retest_plan(conn, today, competency)
         if not slots and day is None:
             return None
         candidates = slots if day is None else [slot for slot in slots if slot["day"] == day]
@@ -253,7 +277,7 @@ class DailyStudy:
         independent = response.independent
         with self.connection(write=True) as conn:
             item = _open_response(conn, item_id, today, independent)
-            feedback = VARIATIONS[item_id].feedback(answer)
+            feedback = BY_COMPETENCY[item["competency_id"]].items[item_id].feedback(answer)
             conn.execute(
                 """INSERT INTO study_responses(item_id, answered_on, answer, explanation, help,
                         contributions, independent, correct, answered_at) VALUES(?,?,?,?,?,?,?,?,?)""",
@@ -270,18 +294,19 @@ class DailyStudy:
                 ),
             )
             if item["day"] is None and independent:
-                _schedule(conn, item_id, today)
+                _schedule(conn, item["competency_id"], item_id, today)
         # Only the committed response may unlock feedback.
         return {"item_id": item_id, "independent": independent, **feedback}
 
     def feedback(self, item_id: str, *, worked: bool = False) -> dict:
         with self.connection() as conn:
             row = conn.execute(
-                "SELECT answer FROM study_responses WHERE item_id=?", (item_id,)
+                """SELECT i.competency_id, r.answer FROM study_items i JOIN study_responses r
+                   USING(item_id) WHERE item_id=?""", (item_id,)
             ).fetchone()
         if row is None:
             raise ValueError("Submit your answer and explanation first.")
-        return VARIATIONS[item_id].feedback(row["answer"], worked=worked)
+        return BY_COMPETENCY[row["competency_id"]].items[item_id].feedback(row["answer"], worked=worked)
 
     def save_paper(self, topic_id: str, **details) -> int:
         entry = PaperEntry(**details)

@@ -134,6 +134,21 @@ def test_review_status_is_read_only_and_derived_from_actual_dates(tmp_path):
     assert [r["status"] for r in status["retests"]] == ["missed", "missed", "pending"]
 
 
+def test_rendering_prose_and_rectangles_preserves_the_feedback_when_reopened(web, monkeypatch):
+    result = {
+        "next_action": "Compare these records.",
+        "check_values": "Synthetic combined feedback",
+        "worked_steps": ["Read the height."],
+        "rectangles": [{"sample": "0", "height": "1", "area": "2"}],
+    }
+    monkeypatch.setattr(DailyStudy, "feedback", lambda self, item_id, *, worked: result)
+    for _ in range(2):
+        page = web.get("/daily/check/synthetic/feedback?worked=true")
+        assert page.text.count("At 0, height 1, area 2") == 1
+        assert page.text.count("Read the height.") == 1
+    assert result["worked_steps"] == ["Read the height."]
+
+
 def test_materials_protect_private_records_and_display_starters_as_inert_text(web):
     starters = web.get("/api/workspaces").json()["entries"]
     pilot = next(e for e in starters if e["id"] == PILOT)

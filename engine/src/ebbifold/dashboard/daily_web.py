@@ -7,9 +7,9 @@ from urllib.parse import parse_qs, quote
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from ebbifold.review.daily_items import PAPER_PROMPT, PILOT, warmups
+from ebbifold.review.check_catalog import BY_COMPETENCY, COLLECTIONS, CheckCollection
+from ebbifold.review.daily_items import PAPER_PROMPT, warmups
 from ebbifold.review.daily_store import DailyStudy
-from ebbifold.workspaces import ExerciseIndex
 
 from .layout import esc, link, shell
 
@@ -54,19 +54,20 @@ def retests(status: dict) -> str:
     if status["state"] == "unreadable":
         return "<p>" + esc(status["message"]) + "</p>"
     if not status["retests"]:
-        return "<p>Your first independent submission sets the three review dates.</p>"
+        return "<p>Each skill’s first independent submission sets its three review dates.</p>"
     slots = []
     for slot in status["retests"]:
+        course = BY_COMPETENCY[slot["competency_id"]].course
         attempts = ", ".join(_outcome(attempt) for attempt in slot["attempts"])
         action = ""
         if slot["status"] in {"due", "missed", "assisted"}:
             action = form(
                 "/daily/check/open",
-                f'<input type="hidden" name="day" value="{slot["day"]}">',
-                f"Open day {slot['day']} check",
+                f'<input type="hidden" name="day" value="{slot["day"]}"><input type="hidden" name="course" value="{esc(course)}">',
+                f"Open {course} day {slot['day']} check",
             )
         slots.append(
-            f"<li>Day {slot['day']} · {slot['due_on']} · {esc(slot['status'])} {esc(attempts)} {action}</li>"
+            f"<li>{esc(course)} · Day {slot['day']} · {slot['due_on']} · {esc(slot['status'])} {esc(attempts)} {action}</li>"
         )
     return "<ul>" + "".join(slots) + "</ul>"
 
@@ -77,8 +78,16 @@ def _outcome(attempt: dict) -> str:
     return f"{attempt['answered_on']} ({attempt['timing']}, {how}, {result})"
 
 
-def independent_start() -> str:
-    return form("/daily/check/open", "", "Open or resume an unseen check")
+def independent_start(collection: CheckCollection | None = None) -> str:
+    if collection is None:
+        options = "".join(
+            f'<option value="{esc(c.course)}">{esc(c.course + " · " + c.title)}</option>'
+            for c in COLLECTIONS
+        )
+        chooser = '<label>Course and skill <select name="course">' + options + '</select></label>'
+    else:
+        chooser = f'<input type="hidden" name="course" value="{esc(collection.course)}">'
+    return form("/daily/check/open", chooser, "Open or resume an unseen check")
 
 
 @router.get("/daily/warmup", response_class=HTMLResponse)
@@ -139,24 +148,25 @@ def warmup_feedback(day: date) -> str:
 async def open_check(request: Request) -> str:
     data = await fields(request)
     day = int(data["day"]) if data.get("day") else None
-    exercise = data.get("exercise") or None
-    if exercise and ExerciseIndex().by_id.get(exercise, {}).get("topic_id") != PILOT:
-        raise ValueError("Choose an implementation of this competency.")
     item = DailyStudy().start(
-        day=day, retry_of=data.get("retry") or None, exercise_id=exercise
+        day=day, retry_of=data.get("retry") or None, exercise_id=data.get("exercise") or None,
+        course=data.get("course") or None,
     )
-    content = text_input("answer", "Width, estimate and direction") + text_input(
+    collection = BY_COMPETENCY[item["competency_id"]]
+    content = text_input("answer", collection.answer_label) + text_input(
         "explanation", "Explain your reasoning", long=True
     )
     content += text_input(
         "help", "Actual help received. Enter none if you worked unaided."
     )
     content += '<label>Roles an agent created or edited, if any (derivation, implementation, interpretation, teach_back)<br><input name="agent_roles"></label>'
+    content += '<label>Additional roles you completed, if any (implementation, teach_back)<br><input name="learner_roles"></label>'
     return shell(
         "Unseen check",
-        "<h1>Unseen check</h1><p>"
+        "<h1>Unseen check</h1><h2>" + esc(collection.course + " · " + collection.title) + "</h2><p>"
+        + esc(collection.scope) + "</p><pre>"
         + esc(item["prompt"])
-        + "</p>"
+        + "</pre>"
         + form(
             f"/daily/check/{item['item_id']}/submit",
             content,
@@ -169,12 +179,14 @@ async def open_check(request: Request) -> str:
 async def submit_check(item_id: str, request: Request):
     data = await fields(request)
     roles = tuple(data.get("agent_roles", "").replace(",", " ").split())
+    learner_roles = tuple(data.get("learner_roles", "").replace(",", " ").split())
     DailyStudy().submit(
         item_id,
         answer=data.get("answer", ""),
         explanation=data.get("explanation", ""),
         help_used=data.get("help", ""),
         agent_roles=roles,
+        learner_roles=learner_roles,
     )
     return RedirectResponse(
         f"/daily/check/{quote(item_id, safe='')}/feedback", status_code=303
@@ -187,13 +199,10 @@ def feedback(item_id: str, worked: bool = False) -> str:
     body = f"<h1>Submitted check</h1><p>{esc(result['next_action'])}</p>"
     if worked:
         body += "<p>" + esc(result["check_values"]) + "</p><ul>"
-        body += (
-            "".join(
-                f"<li>At {esc(r['sample'])}, height {esc(r['height'])}, area {esc(r['area'])}</li>"
-                for r in result["rectangles"]
-            )
-            + "</ul>"
-        )
+        steps = list(result.get("worked_steps", ()))
+        for rectangle in result.get("rectangles", []):
+            steps.append(f"At {rectangle['sample']}, height {rectangle['height']}, area {rectangle['area']}")
+        body += "".join("<li>" + esc(step) + "</li>" for step in steps) + "</ul>"
     else:
         body += link(
             "Show the worked calculation",
