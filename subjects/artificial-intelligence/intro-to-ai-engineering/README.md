@@ -21,3 +21,11 @@ The practice route ends with a [project handoff](enrichment/decision-thresholds/
 - [2.1 life cycle](02-life-cycle-and-architecture/2.1-life-cycle/README.md)
 - [2.2 operational signals](02-life-cycle-and-architecture/2.2-operational-signals/README.md)
 - [2.3 system components](02-life-cycle-and-architecture/2.3-system-components/README.md)
+
+## Responsible AI and human oversight
+
+- [3.1 auditing outcomes](03-responsible-ai/3.1-auditing-outcomes/README.md)
+- [3.2 data minimization](03-responsible-ai/3.2-data-minimization/README.md)
+- [3.3 evidence and generative errors](03-responsible-ai/3.3-evidence-and-generative-errors/README.md)
+- [4.1 access and agency](04-human-and-societal-dimensions/4.1-access-and-agency/README.md)
+- [4.2 feedback and oversight](04-human-and-societal-dimensions/4.2-feedback-and-oversight/README.md)
