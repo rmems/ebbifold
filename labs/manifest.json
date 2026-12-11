@@ -285,21 +285,26 @@
       "registry_status": "pending",
       "workspace": "python/",
       "status": "project",
-      "tests": "python/tests/",
+      "tests": "subjects/mathematics/probability/enrichment/behavioral-risk/python/tests/",
       "test_command": "python -m unittest discover -s tests -v",
       "hints": [
-        "python/projects/casino/hints/level-1.md",
-        "python/projects/casino/hints/level-2.md",
-        "python/projects/casino/hints/level-3.md"
+        "subjects/mathematics/probability/enrichment/behavioral-risk/python/hints/level-1.md",
+        "subjects/mathematics/probability/enrichment/behavioral-risk/python/hints/level-2.md",
+        "subjects/mathematics/probability/enrichment/behavioral-risk/python/hints/level-3.md"
       ],
-      "starter": "python/projects/casino/starter.py",
+      "starter": "subjects/mathematics/probability/enrichment/behavioral-risk/python/starter.py",
       "reference_solutions": [],
       "expected_artifacts": [
         "independent-implementation",
         "test-run",
         "experiment-notes"
       ],
-      "subject_path": "Applied / Casino probability and behavioral risk"
+      "subject_path": "Applied / Casino probability and behavioral risk",
+      "path_base": "repo",
+      "language": "python",
+      "topic_path": "subjects/mathematics/probability/enrichment/behavioral-risk",
+      "working_dir": "subjects/mathematics/probability/enrichment/behavioral-risk/python",
+      "recommended": false
     },
     {
       "id": "GPU-ENERGY-INTEGRATION",
@@ -314,21 +319,26 @@
       "registry_status": "pending",
       "workspace": "python/",
       "status": "project",
-      "tests": "python/tests/",
+      "tests": "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python/tests/",
       "test_command": "python -m unittest discover -s tests -v",
       "hints": [
-        "python/projects/gpu_energy/hints/level-1.md",
-        "python/projects/gpu_energy/hints/level-2.md",
-        "python/projects/gpu_energy/hints/level-3.md"
+        "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python/hints/level-1.md",
+        "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python/hints/level-2.md",
+        "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python/hints/level-3.md"
       ],
-      "starter": "python/projects/gpu_energy/starter.py",
+      "starter": "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python/starter.py",
       "reference_solutions": [],
       "expected_artifacts": [
         "independent-implementation",
         "test-run",
         "experiment-notes"
       ],
-      "subject_path": "Applied / GPU gaming-energy integration (E078 applied)"
+      "subject_path": "Applied / GPU gaming-energy integration (E078 applied)",
+      "path_base": "repo",
+      "language": "python",
+      "topic_path": "subjects/mathematics/calculus-ii/enrichment/gpu-energy",
+      "working_dir": "subjects/mathematics/calculus-ii/enrichment/gpu-energy/python",
+      "recommended": true
     },
     {
       "id": "NEUROMORPHIC-MATHEMATICS",
@@ -343,21 +353,26 @@
       "registry_status": "pending",
       "workspace": "python/",
       "status": "project",
-      "tests": "python/tests/",
+      "tests": "subjects/mathematics/calculus-ii/enrichment/single-neuron/python/tests/",
       "test_command": "python -m unittest discover -s tests -v",
       "hints": [
-        "python/projects/neuromorphic/hints/level-1.md",
-        "python/projects/neuromorphic/hints/level-2.md",
-        "python/projects/neuromorphic/hints/level-3.md"
+        "subjects/mathematics/calculus-ii/enrichment/single-neuron/python/hints/level-1.md",
+        "subjects/mathematics/calculus-ii/enrichment/single-neuron/python/hints/level-2.md",
+        "subjects/mathematics/calculus-ii/enrichment/single-neuron/python/hints/level-3.md"
       ],
-      "starter": "python/projects/neuromorphic/starter.py",
+      "starter": "subjects/mathematics/calculus-ii/enrichment/single-neuron/python/starter.py",
       "reference_solutions": [],
       "expected_artifacts": [
         "independent-implementation",
         "test-run",
         "experiment-notes"
       ],
-      "subject_path": "Applied / Neuromorphic mathematics: LIF neurons"
+      "subject_path": "Applied / Neuromorphic mathematics: LIF neurons",
+      "path_base": "repo",
+      "language": "python",
+      "topic_path": "subjects/mathematics/calculus-ii/enrichment/single-neuron",
+      "working_dir": "subjects/mathematics/calculus-ii/enrichment/single-neuron/python",
+      "recommended": false
     },
     {
       "id": "E077-ENRICH-PYTORCH-TENSOR-AUTOGRAD",
@@ -448,6 +463,68 @@
       "attempt_metadata": "python/attempt.example.json",
       "subject_path": "Independent enrichment / CUDA / vector addition",
       "resources": "python/cuda/resources.json"
+    },
+    {
+      "id": "CASINO-PROBABILITY-JULIA",
+      "course_code": "APPLIED",
+      "section": null,
+      "title": "Casino probability and behavioral risk",
+      "related_issues": [
+        58
+      ],
+      "competency_ids": [],
+      "prerequisite_competency_ids": [],
+      "registry_status": "pending",
+      "workspace": "julia/",
+      "status": "project",
+      "tests": "subjects/mathematics/probability/enrichment/behavioral-risk/julia/test/",
+      "test_command": "julia --project=. test/runtests.jl",
+      "hints": [],
+      "starter": "subjects/mathematics/probability/enrichment/behavioral-risk/julia/src/NetPayout.jl",
+      "reference_solutions": [],
+      "expected_artifacts": [
+        "independent-implementation",
+        "test-run",
+        "experiment-notes"
+      ],
+      "subject_path": "Applied / Casino probability and behavioral risk",
+      "path_base": "repo",
+      "language": "julia",
+      "topic_path": "subjects/mathematics/probability/enrichment/behavioral-risk",
+      "working_dir": "subjects/mathematics/probability/enrichment/behavioral-risk/julia",
+      "recommended": true,
+      "variant_of": "CASINO-PROBABILITY"
+    },
+    {
+      "id": "NEUROMORPHIC-MATHEMATICS-JULIA",
+      "course_code": "APPLIED",
+      "section": null,
+      "title": "Neuromorphic mathematics: LIF neurons",
+      "related_issues": [
+        59
+      ],
+      "competency_ids": [],
+      "prerequisite_competency_ids": [],
+      "registry_status": "pending",
+      "workspace": "julia/",
+      "status": "project",
+      "tests": "subjects/mathematics/calculus-ii/enrichment/single-neuron/julia/test/",
+      "test_command": "julia --project=. test/runtests.jl",
+      "hints": [],
+      "starter": "subjects/mathematics/calculus-ii/enrichment/single-neuron/julia/src/MembraneStep.jl",
+      "reference_solutions": [],
+      "expected_artifacts": [
+        "independent-implementation",
+        "test-run",
+        "experiment-notes"
+      ],
+      "subject_path": "Applied / Neuromorphic mathematics: LIF neurons",
+      "path_base": "repo",
+      "language": "julia",
+      "topic_path": "subjects/mathematics/calculus-ii/enrichment/single-neuron",
+      "working_dir": "subjects/mathematics/calculus-ii/enrichment/single-neuron/julia",
+      "recommended": true,
+      "variant_of": "NEUROMORPHIC-MATHEMATICS"
     }
   ]
 }
