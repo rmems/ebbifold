@@ -1,14 +1,12 @@
 {
   "query": false,
-  "observe": "select station_id,slot from allocation",
+  "observe": "select lower(name) from pragma_table_info('allocation') where pk>0",
   "rows": [
     [
-      1,
-      2
+      "station_id"
     ],
     [
-      2,
-      2
+      "slot"
     ]
   ],
   "reject": [
@@ -17,7 +15,7 @@
     "insert into allocation values(1,null)",
     "insert into allocation values(null,7)"
   ],
-  "feedback": "Check duplicate pairs, unknown parents and missing values in either key column.",
+  "feedback": "Inspect which two columns form the declared primary key. Then check parent existence and missing values in either column.",
   "probe": {
     "prepare": [
       "INSERT INTO allocation VALUES(1,3)"

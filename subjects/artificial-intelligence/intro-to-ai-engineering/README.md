@@ -1,6 +1,6 @@
 # Introduction to AI Engineering
 
-Work through [weighted predictions](enrichment/weighted-score/README.md), [classification errors](enrichment/decision-thresholds/README.md), then the [CPU tensor/autograd lab](../../../labs/python/pytorch/exercises/01_tensor_autograd/README.md). Keep the signed paper prediction for each lab.
+Work through [weighted predictions](enrichment/weighted-score/README.md), [classification errors](enrichment/decision-thresholds/README.md), then the [CPU tensor/autograd lab](enrichment/tensor-autograd/README.md). Keep the signed paper prediction for each lab.
 
 ## Source and coverage ledger
 
@@ -29,3 +29,7 @@ The practice route ends with a [project handoff](enrichment/decision-thresholds/
 - [3.3 evidence and generative errors](03-responsible-ai/3.3-evidence-and-generative-errors/README.md)
 - [4.1 access and agency](04-human-and-societal-dimensions/4.1-access-and-agency/README.md)
 - [4.2 feedback and oversight](04-human-and-societal-dimensions/4.2-feedback-and-oversight/README.md)
+
+## Course criteria and readings
+
+Start with the [competency and rubric ledger](COVERAGE.md). It links criteria 4300.1.1–4300.1.3 to the verified lessons, [programming practice](programming-practice/sample-routing/README.md) and [mathematics practice](mathematics-practice/sensor-evidence/README.md). The [reading notebook](READINGS.md) gives page locators and original prompts for all three authorized chapter extracts.

@@ -16,3 +16,5 @@ Open [starter.py](python/starter.py). In the adjacent `python/` directory run `p
 
 After the independent teach-back, inspect agoge-forger’s [evaluation scorer](https://github.com/rmems/agoge-forger/blob/67c6df59e6946c7408ec9e20ca9fec6e14248c9c/src/agoge_forger/eval/score.py) and its [archived small-run metrics](https://github.com/rmems/agoge-forger/blob/67c6df59e6946c7408ec9e20ca9fec6e14248c9c/reports/granite-4.1-first-sft/rm760-code-repair-v1-rm760-20260914/g0-eval/g0-base/metrics.json). `score_arm` aggregates per-example verdicts. Choose two scored and one invalid example, predict a count and its denominator, then propose a separate test in that repository. Preserve its invalid-result policy. You own that change.
 Original prompts, fixtures and tests by OpenAI Codex, 2026-12-09. You own your prediction, implementation, interpretation and teach-back. A passing scaffold check records implementation readiness.
+
+Before checking your work, save the original prediction and a private notebook reference. Date your correction separately and record the help you actually used. The [daily study route](../../../../../docs/daily-study.md) shows how to keep both attempts.

@@ -29,3 +29,10 @@ The WGU *Program Guidebook: Bachelor of Science, AI Engineering*, BSAIE catalog 
 **Reading the checks.** Each new experiment starts with a learner-owned function returning `missing`. Its focused command reports `PENDING` until a result is submitted, then compares it with fixed numerical cases and supplies one next action on a mismatch. The pilot retains its original test suites. Implementation checks concern the scaffolds. Record independent work, corrections and retests in the [daily study route](../../../docs/daily-study.md).
 
 OpenAI Codex (GPT-6.2 Astra), 2026-12-09, authored the lesson scaffolds and original practice. The derivations, implementations, observations and teach-backs belong to the learner.
+
+## Apply the mathematics
+
+- [GPU power and energy](enrichment/gpu-energy/README.md)
+- [Single-neuron dynamics](enrichment/single-neuron/README.md)
+
+Follow the [Julia progression](JULIA-PROGRESSION.md) from hand rectangles through error measurements to a neuron simulation.
