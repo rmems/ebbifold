@@ -13,3 +13,10 @@ The BSAIE *Program Guidebook*, catalog 202607, PDF p. 16, identifies three group
 - [Chapter 5 · Indexes](05-indexes/README.md)
 
 From a section’s SQL directory run `python ../../../practice/lab.py fixture` before your first attempt. `reset` creates the editable local database and `check` evaluates your SQL. Flashcards and exams stay in Knowt.
+
+## Apply SQL to project data
+
+1. [Reconcile repair outcomes and independent replay](enrichment/factory-sql/01-repair-counts/README.md).
+2. [Model episodes, ordered steps and an empty episode](enrichment/factory-sql/02-episodes/README.md).
+3. [Stage reordered CSV fields and promote complete, unique observations](enrichment/factory-sql/03-staging/README.md).
+4. [Compare a synthetic offline telemetry fixture with a pinned measured sample](enrichment/gaming-telemetry/README.md).
