@@ -1,5 +1,7 @@
 # Exercise 01 — tensors and scalar autograd
 
+Start with the [topic guide](../README.md) and [first PyTorch session](../../../../../../docs/toolchains/pytorch.md). Open [starter.py](starter.py). The shell commands below assume this directory and the locked setup in [SETUP.md](SETUP.md).
+
 **Track:** Independent PyTorch enrichment
 **Registry competencies:** `competency:e077:enrichment:pytorch-tensor-operations`,
 `competency:e077:enrichment:pytorch-autograd`
@@ -31,6 +33,8 @@ Write down your prediction before running the tests:
    derive `dy/dw` and `dy/db` by hand.
 4. Estimate the numerical values before checking them with PyTorch.
 
+The [weight-loss experiment](../README.md) is a smaller CPU entry point. Open the [first hint](loss-hint.md) only after writing your prediction.
+
 ## Implementation task
 
 In `starter.py`:
@@ -44,7 +48,7 @@ In `starter.py`:
 4. Run:
 
    ```powershell
-   python -m uv run --no-sync pytest -q
+   uv run --no-sync pytest -q
    ```
 
 Unimplemented functions are skipped. Once implemented, incorrect numerical

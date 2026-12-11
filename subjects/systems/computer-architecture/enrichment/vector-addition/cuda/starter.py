@@ -22,6 +22,8 @@ def vector_add_cpu_reference(a, b) -> np.ndarray:
     return left + right
 
 
+# Add a module-level import of numba.cuda when implementing the kernel so
+# device intrinsics are available in its global namespace during compilation.
 def vector_add_kernel(a, b, out) -> None:
     """Learner-owned CUDA kernel body.
 
@@ -58,9 +60,11 @@ def _available_cuda():
 
 
 def _execute_on_gpu(cuda, left, right, block_size: int) -> np.ndarray:
+    # Copy operands once per launch. A transfer-inclusive timer also measures the copy back.
     device_left = cuda.to_device(left)
     device_right = cuda.to_device(right)
     device_out = cuda.device_array(left.size, dtype=np.float32)
+    # Round up to cover a final partial block. The learner kernel handles its extra threads.
     blocks = (left.size + block_size - 1) // block_size
     kernel = _compile_kernel(vector_add_kernel)
     kernel[blocks, block_size](device_left, device_right, device_out)

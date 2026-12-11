@@ -42,6 +42,9 @@ def _numba_cuda() -> dict[str, Any]:
     except Exception as exc:  # pragma: no cover - depends on local install
         return {"imported": False, "available": False, "reason": repr(exc)}
 
+    if cuda.config.ENABLE_CUDASIM:
+        return {"imported": True, "available": False, "reason": "CUDA simulator enabled"}
+
     try:
         available = bool(cuda.is_available())
     except Exception as exc:  # pragma: no cover - driver dependent

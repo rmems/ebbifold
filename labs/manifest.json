@@ -396,17 +396,17 @@
       "alignment_note": "Independent enrichment linked to the registry with officialAlignment unknown; not an official WGU competency or assessment mapping.",
       "workspace": "python/",
       "status": "pilot",
-      "tests": "python/pytorch/tests/",
-      "test_command": "python -m uv run --no-sync pytest -q",
-      "working_dir": "python/pytorch",
+      "tests": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/tests/",
+      "test_command": "uv run --no-sync pytest -q",
+      "working_dir": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch",
       "hints": [
-        "python/pytorch/exercises/01_tensor_autograd/hints/level-1.md",
-        "python/pytorch/exercises/01_tensor_autograd/hints/level-2.md",
-        "python/pytorch/exercises/01_tensor_autograd/hints/level-3.md"
+        "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/hints/level-1.md",
+        "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/hints/level-2.md",
+        "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/hints/level-3.md"
       ],
-      "starter": "python/pytorch/exercises/01_tensor_autograd/starter.py",
+      "starter": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/starter.py",
       "reference_solutions": [],
-      "delayed_recall": "python/pytorch/exercises/01_tensor_autograd/delayed_recall.md",
+      "delayed_recall": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/delayed_recall.md",
       "expected_artifacts": [
         "handwritten-prediction",
         "independent-implementation",
@@ -414,9 +414,13 @@
         "delayed-review-variation",
         "teach-back"
       ],
-      "attempt_metadata": "python/attempt.example.json",
+      "attempt_metadata": "labs/python/attempt.example.json",
       "subject_path": "Independent enrichment / PyTorch / tensors and autograd",
-      "resources": "python/pytorch/resources.json"
+      "resources": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd/pytorch/resources.json",
+      "path_base": "repo",
+      "topic_path": "subjects/artificial-intelligence/intro-to-ai-engineering/enrichment/tensor-autograd",
+      "language": "pytorch",
+      "recommended": true
     },
     {
       "id": "C952-ENRICH-CUDA-VECTOR-ADD",
@@ -441,17 +445,17 @@
       "alignment_note": "Independent enrichment linked to the registry with officialAlignment unknown; not an official WGU competency or assessment mapping.",
       "workspace": "python/",
       "status": "pilot",
-      "tests": "python/cuda/tests/",
-      "test_command": "python -m uv run --no-sync pytest -q",
-      "working_dir": "python/cuda",
+      "tests": "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/tests/",
+      "test_command": "uv run --no-sync pytest -q",
+      "working_dir": "subjects/systems/computer-architecture/enrichment/vector-addition/cuda",
       "hints": [
-        "python/cuda/exercises/01_vector_add/hints/level-1.md",
-        "python/cuda/exercises/01_vector_add/hints/level-2.md",
-        "python/cuda/exercises/01_vector_add/hints/level-3.md"
+        "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/hints/level-1.md",
+        "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/hints/level-2.md",
+        "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/hints/level-3.md"
       ],
-      "starter": "python/cuda/exercises/01_vector_add/starter.py",
+      "starter": "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/starter.py",
       "reference_solutions": [],
-      "delayed_recall": "python/cuda/exercises/01_vector_add/delayed_recall.md",
+      "delayed_recall": "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/delayed_recall.md",
       "expected_artifacts": [
         "handwritten-prediction",
         "independent-implementation",
@@ -460,9 +464,13 @@
         "delayed-review-variation",
         "teach-back"
       ],
-      "attempt_metadata": "python/attempt.example.json",
+      "attempt_metadata": "labs/python/attempt.example.json",
       "subject_path": "Independent enrichment / CUDA / vector addition",
-      "resources": "python/cuda/resources.json"
+      "resources": "subjects/systems/computer-architecture/enrichment/vector-addition/cuda/resources.json",
+      "path_base": "repo",
+      "topic_path": "subjects/systems/computer-architecture/enrichment/vector-addition",
+      "language": "cuda",
+      "recommended": true
     },
     {
       "id": "CASINO-PROBABILITY-JULIA",
