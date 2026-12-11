@@ -2,11 +2,16 @@
 
 Choose a lesson, sketch a prediction, then open its starter in any editor. Each local page has a browser check and a different design brief to try later. The book's chapter order appears below. [First browser session and setup](first-session.md) · [Educational language policy](../../../docs/policy/educational-languages.md)
 
+## Short practice route
+
+1. [Give a field page semantic structure](02-html-fundamentals/2.1-structure-a-field-page/README.md).
+
 ## Chapter coverage
 
 | Chapter | Guide and section ledger | Sections |
 | ---: | --- | ---: |
 | 1 | [Introduction to Web Programming](01-introduction-to-web-programming/README.md) | 7 |
+| 2 | [HTML Fundamentals](02-html-fundamentals/README.md) | 16 |
 
 Each chapter ledger records the source page, what was authored and what its executable check covers. Source locators refer to one-based pages within the *Web Development Foundations* zyBooks WGUD276v3 chapter exports. Printed activity headings supply subject locators. Practice prompts, miniatures and checks are original. Course competencies for HTML structure, CSS presentation and debugging appear on p. 15 of WGU's *BSAIE Program Guidebook*, catalog 202607 (May 7, 2026). The linked program page can change with the catalog. A task-specific official assessment rubric was unavailable. [WGU program guide](https://www.wgu.edu/online-it-degrees/ai-engineering-bachelors-program/program-guide.html)
 
