@@ -97,3 +97,5 @@ Try the constant-rate example first in Python and name the units of each interme
 | `riemann_sum` | What are the contributions worth across the entire interval? |
 
 OpenAI Codex (GPT-6.2 Astra), 2026-12-09, authored this original guide, examples, hints and practice prompts. The hand derivation, implementation, observations and teach-back belong to the learner. [Educational language policy](../../../../../docs/policy/educational-languages.md)
+
+After an unaided teach-back, open the [private animation and narration handoff](../../../../../studio/riemann-handoff.md) to review the same plotted example.

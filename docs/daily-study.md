@@ -7,6 +7,8 @@ cd engine
 uv run --locked python -m ebbifold.study daily
 ```
 
+For a browser session, run `uv run --locked python -m ebbifold.dashboard.api` from the same directory and open [the local dashboard](http://127.0.0.1:8765). Choose **Start the calculator-free warm-up**, then **E078 · Riemann sums lesson and Julia starter**. The shared lesson, source ledgers, starter files and checks open locally. Course pages include chapter readings and the optional full degree catalog. Select Rust from the same topic to switch implementations. Browser and terminal submissions use the same private history.
+
 ## Spend three minutes on paper
 
 The route gives you fresh calculator-free arithmetic, estimation and algebra prompts for the date on your computer. Try mental multiplication, round two factors before estimating their product, then expand an expression. Give a prediction or a sentence about your reasoning for each answer. When you want feedback, reveal the checks.

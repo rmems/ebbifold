@@ -18,6 +18,14 @@ Sketch four left rectangles for `x²` on `[0, 1]` and predict the direction of t
 - [Current courses, additional selections and reading availability](curriculum/README.md)
 - [Versioned degree catalog](docs/course-registry.md)
 
+## Open the local dashboard
+
+From the repository root run the following command and open [the dashboard](http://127.0.0.1:8765). Choose a course to browse its chapter ledgers, open a starter and find its focused terminal check. Julia and Rust share the Riemann topic. Keep the terminal open while studying and use Ctrl+C to stop the server.
+
+```sh
+uv run --locked --project engine python -m ebbifold.dashboard.api
+```
+
 ## Local review app
 
 ```bash

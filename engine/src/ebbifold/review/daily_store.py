@@ -82,7 +82,7 @@ def _status(attempts: list[dict], due: date, today: date) -> str:
     return "due" if today == due else "pending"
 
 
-def _plan(conn: sqlite3.Connection, today: date) -> list[dict]:
+def retest_plan(conn: sqlite3.Connection, today: date) -> list[dict]:
     result = []
     for slot in conn.execute(
         "SELECT * FROM study_retests WHERE competency_id=? ORDER BY day", (COMPETENCY,)
@@ -201,7 +201,7 @@ class DailyStudy:
 
     def plan(self) -> list[dict]:
         with self.connection() as conn:
-            return _plan(conn, self.clock())
+            return retest_plan(conn, self.clock())
 
     def start(
         self,
@@ -231,7 +231,7 @@ class DailyStudy:
     def _select_day(
         conn: sqlite3.Connection, today: date, day: int | None
     ) -> int | None:
-        slots = _plan(conn, today)
+        slots = retest_plan(conn, today)
         if not slots and day is None:
             return None
         candidates = slots if day is None else [slot for slot in slots if slot["day"] == day]

@@ -4,7 +4,12 @@ import unittest
 from fastapi.testclient import TestClient
 
 from ebbifold.dashboard.api import app
-from ebbifold.dashboard.navigation import degree_tree, review_status, studio_index, workspace_index
+from ebbifold.dashboard.navigation import (
+    degree_tree,
+    review_status,
+    studio_index,
+    workspace_index,
+)
 
 
 class NavigationTests(unittest.TestCase):
@@ -24,7 +29,7 @@ class NavigationTests(unittest.TestCase):
 
     def test_courses_without_content_are_metadata_only(self):
         tree = degree_tree()
-        others = [c for s in tree["subjects"] for c in s["courses"] if c["code"] != "E078"]
+        others = [c for s in tree["subjects"] for c in s["courses"] if not c["chapters"] and not c["topics"] and not c["guide"]]
         self.assertTrue(others)
         self.assertTrue(all(c["availability"] == "metadata-only" for c in others))
 
