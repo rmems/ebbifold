@@ -8,20 +8,22 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from .schema import find_repo_root
+from .schema import REVIEW_FIXTURE_ROOT, find_repo_root
 
 JSON_GLOB = "*.json"
 
 
 def open_content_root(root: str | Path | None = None) -> Path:
     if root is None:
-        return find_repo_root() / "open-content"
+        return find_repo_root() / REVIEW_FIXTURE_ROOT
     path = Path(root).resolve()
-    if (path / "open-content").is_dir():
-        return path / "open-content"
-    if (path / "usmle").is_dir() and (path / "modules").is_dir():
-        return path
-    raise FileNotFoundError(f"{path} is not an ebbifold repo root or open-content directory")
+    repo = path.parent if path.name == "open-content" else path
+    # Preserve callers that pass an older checkout or a standalone corpus.
+    for candidate in (repo / REVIEW_FIXTURE_ROOT, path, path / "open-content"):
+        if (candidate / "usmle").is_dir() and (candidate / "modules").is_dir():
+            return candidate
+    raise FileNotFoundError(f"{path} is not an Ebbifold repository or review corpus directory")
+
 
 def _repo_relative(path: Path, repo_root: Path) -> str:
     return path.relative_to(repo_root).as_posix()

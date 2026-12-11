@@ -47,7 +47,7 @@ per-item licence and attribution. For example, a `CC-BY-SA-4.0` item is not
 relicensed under MD3's default `CC-BY-4.0` grant, and downstream distributions
 must honor its share-alike terms.
 
-The exact evidence passages in `open-content/usmle/step1/sources.json` retain
+The exact evidence passages in `engine/tests/fixtures/review-corpus/open-content/usmle/step1/sources.json` retain
 the per-source terms and attribution recorded beside each passage; MD3's CC BY
 grant does not relicense those quotations.
 

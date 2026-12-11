@@ -211,7 +211,7 @@ def create_app(content: str | Path | None = None, db: str | Path | None = None) 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Serve the local domain-neutral review API")
-    parser.add_argument("--content", help="repository root or open-content directory")
+    parser.add_argument("--content", help="repository root or review corpus directory")
     parser.add_argument("--db", default=str(default_store_path()), help="SQLite review database path")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

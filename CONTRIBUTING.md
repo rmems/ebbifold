@@ -40,11 +40,10 @@ application into the active Python path. Historical upstream source remains in
 git history; see `docs/typescript-cutover.md` before changing fixture provenance
 or regeneration documentation.
 
-## Inherited Step 1 regression corpus (frozen)
+## Synthetic review fixtures
 
-The inherited validation questions live under `open-content/usmle/step1/`.
-This bank is a **frozen regression fixture** retained for scheduler and
-admission parity (#61); it is not a study path and is not being extended.
+The synthetic validation bank lives under `engine/tests/fixtures/review-corpus/`.
+It verifies scheduler and admission parity (#61).
 Each question uses original wording and carries a versioned `publicUsmle`
 provenance envelope. Every released item requires an exact source and passage
 pointer in the checked-in source registry and an approved open evidence licence.

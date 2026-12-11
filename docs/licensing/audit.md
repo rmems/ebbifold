@@ -7,6 +7,9 @@ human review before merge.** The root software license remains MIT. No
 Apache-2.0 migration, dual licensing, or reassignment of third-party rights is
 proposed.
 
+The inventory records the tree at the audit date. Live synthetic review fixtures
+now live under `engine/tests/fixtures/review-corpus/`.
+
 ## 1. Component inventory
 
 | Component | License | Copyright holder (per repo evidence) | Provenance |

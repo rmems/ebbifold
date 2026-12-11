@@ -1,7 +1,7 @@
 """Generate the synthetic domain-neutral regression corpus replacing the retired medical corpus (#61).
 
 Run from repo root:  uv run --project engine python scripts/generate_synthetic_corpus.py
-Writes into open-content/usmle + open-content/modules. All digests computed with the
+Writes under engine/tests/fixtures/review-corpus/open-content. All digests computed with the
 library's own fingerprint functions, so the fail-closed gates match by construction.
 """
 import hashlib, json, sys
@@ -13,7 +13,7 @@ from ebbifold.corpus.fingerprint import (
     open_usmle_quote_set_sha256, open_usmle_registry_sha256, public_serving_fingerprint,
 )
 
-ROOT = Path("open-content")
+ROOT = Path("engine/tests/fixtures/review-corpus/open-content")
 ATTRIB = "ebbifold contributors"
 
 def w(path, obj):
