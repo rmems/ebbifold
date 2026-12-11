@@ -35,6 +35,12 @@ SOURCE_SUFFIXES = {
     ".cpp",
 }
 COURSE_SUPPLEMENTS = {
+    "D276": ("portfolio-handoff.md",),
+    "C955": ("julia/variation.md",),
+    "E078": (
+        "enrichment/gpu-energy/variation.md",
+        "enrichment/single-neuron/julia/variation.md",
+    ),
     "E077": (
         "COVERAGE.md",
         "READINGS.md",
