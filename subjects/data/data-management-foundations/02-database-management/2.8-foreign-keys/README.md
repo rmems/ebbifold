@@ -8,7 +8,7 @@
 
 **Your turn.** Create visit with a required integer station_id and an enforced foreign key to station.id. Insert one visit for Birch. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** The visit references station 1. Its foreign key points from station_id to station.id. After running your starter, run this in a query tab connected to the same database.
+**Verify.** The visit references station 2. Its foreign key points from station_id to station.id. After running your starter, run this in a query tab connected to the same database.
 
 ```sql
 SELECT station_id FROM visit;
