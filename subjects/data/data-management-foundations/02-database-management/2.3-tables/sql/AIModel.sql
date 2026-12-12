@@ -1,4 +1,3 @@
--- Active: 1796969067175@@127.0.0.1@33307@practice
 DROP TABLE IF EXISTS AIModel;
 
 CREATE TABLE AIModel ( -- Creates table named AIModel

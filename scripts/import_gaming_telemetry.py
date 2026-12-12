@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import sqlite3
 import tempfile
 from contextlib import closing
@@ -31,7 +32,7 @@ def save_measured(source, target):
         with closing(sqlite3.connect(temporary)) as destination:
             source.backup(destination)
         # Publish only a complete database and preserve any independently created target.
-        target.hardlink_to(temporary)
+        os.link(temporary, target)
     finally:
         temporary.unlink(missing_ok=True)
 
