@@ -8,10 +8,11 @@
 
 **Your turn.** Delete Cedar, the station with no readings. Preserve the referenced stations and all readings. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["station", 1, "Aster", null], ["station", 2, "Birch", 1], ["reading", 11, 1, 8.0], ["reading", 12, 1, null], ["reading", 13, 2, 12.0], ["reading", 14, 2, 12.0]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** Expected station rows `[[1, "Aster", null], [2, "Birch", 1]]` and reading rows `[[11, 1, 8.0], [12, 1, null], [13, 2, 12.0], [14, 2, 12.0]]` (JSON rows, where null represents SQL NULL). After running your starter, run these in a query tab connected to the same database.
 
 ```sql
-SELECT 'station', id, name, parent_id FROM station UNION ALL SELECT 'reading', id, station_id, volts FROM reading;
+SELECT id, name, parent_id FROM station;
+SELECT id, station_id, volts FROM reading;
 ```
 
 <details><summary>First hint</summary>Identify both inbound relationships before deleting.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>

@@ -2,7 +2,7 @@
 
 ## Create the AIModel table in MySQL
 
-Keep your work in [sql/AIModel.sql](sql/AIModel.sql). Open it in Devin and press **Ctrl+Shift+Enter** to run all statements. If prompted, choose **Ebbifold practice** and the `practice` database. Your final `SELECT` displays the rows. After creating and populating the table once, select just the `SELECT` statement and press **Ctrl+Enter** to view the rows again.
+Keep your work in [sql/AIModel.sql](sql/AIModel.sql). Open it in Devin and press **Ctrl+Shift+Enter** to run all statements. If prompted, choose **Ebbifold practice** and the `practice` database. Your final `SELECT` displays the rows. After creating and populating the table once, select just the `SELECT` statement and press **Ctrl+Enter** to view the rows again. The script begins with `DROP TABLE IF EXISTS AIModel`; running the whole file intentionally resets the practice table and deletes any extra rows you added to it.
 
 | Column | Requirement |
 | --- | --- |
@@ -11,7 +11,7 @@ Keep your work in [sql/AIModel.sql](sql/AIModel.sql). Open it in Devin and press
 | `ReleaseDate` | A calendar date |
 | `Accuracy` | An exact decimal with five digits total and two after the decimal point |
 
-Use `SHOW COLUMNS FROM AIModel;` in a MySQL query tab to inspect the table MySQL created. Compare the column names and types with the requirements. If MySQL reports a syntax error, check the parentheses around your column definitions and the commas between them.
+Use `SHOW COLUMNS FROM AIModel;` in a MySQL query tab to inspect the table MySQL created. Immediately after `CREATE TABLE`, compare the column names and types with the requirements. After the later `ALTER TABLE` statements, expect `ModelName` to allow 200 characters, expect `BenchmarkScore` instead of `Accuracy`, and expect `ParameterCount` to be absent. If MySQL reports a syntax error, check the parentheses around your column definitions and the commas between them.
 
 This original practice was proposed by ChatGPT. OpenAI Codex wrote the exercise guide. The learner wrote the SQL in `AIModel.sql`.
 
