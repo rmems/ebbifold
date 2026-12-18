@@ -20,6 +20,8 @@ Run each of these separately. Each should fail.
 insert into measurement values(3,'BAD');
 ```
 
+If the insert succeeds, reset the sandbox to clear the invalid row. Add the required foreign key to your table definition, rerun your starter, and retry the insert.
+
 <details><summary>First hint</summary>Change one description; identify how many canonical rows would need editing.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Introduce an instrument-dependent calibration and decide which table owns it.

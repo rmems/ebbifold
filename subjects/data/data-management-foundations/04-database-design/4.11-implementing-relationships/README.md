@@ -8,10 +8,10 @@
 
 **Your turn.** Create service(station_id, day) as a bridge with unique pairs and an enforced station parent. Store (1,3), (2,3), (1,4). Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 3], [2, 3], [1, 4]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** Expected `[[1, 3], [1, 4], [2, 3]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
 
 ```sql
-select * from service;
+SELECT station_id, day FROM service ORDER BY station_id, day;
 ```
 
 Run each of these separately. Each should fail.

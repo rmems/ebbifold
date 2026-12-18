@@ -8,7 +8,7 @@
 
 **Your turn.** Create calibration(station_id, technician, instrument) and store (1,'Jo','T'), (1,'Jo','Q'), (2,'Jo','T'). Require the full triple to be unique. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, "Jo", "T"], [1, "Jo", "Q"], [2, "Jo", "T"]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** Compare rows in any order for the checks below. Expected `[[1, "Jo", "T"], [1, "Jo", "Q"], [2, "Jo", "T"]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
 
 ```sql
 select * from calibration;

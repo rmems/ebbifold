@@ -8,7 +8,7 @@
 
 **Your turn.** List IDs of readings above 8 V. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[13], [14]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order for the checks below. Expected `[[13], [14]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Inspect the 8 V observation at the boundary.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

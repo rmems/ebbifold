@@ -2,7 +2,7 @@
 
 ## Create the AIModel table in MySQL
 
-Write your own CREATE TABLE statement from the requirements below in a new SQL tab. The [completed learner attempt](sql/AIModel.sql) records Raul's work, including later ALTER TABLE practice. Open that file in Devin and press **Ctrl+Shift+Enter** if you want to replay it. If prompted, choose **Ebbifold practice** and the `practice` database. Your final `SELECT` displays the rows. After creating and populating the table once, select just the `SELECT` statement and press **Ctrl+Enter** to view the rows again. The script begins with `DROP TABLE IF EXISTS AIModel`; running the whole file intentionally resets the practice table and deletes any extra rows you added to it.
+In a new SQL tab connected to a disposable database where `AIModel` does not exist, write your own `CREATE TABLE` statement from the requirements below. Before running it, predict the column names and types that MySQL will report.
 
 | Column | Requirement |
 | --- | --- |
@@ -11,7 +11,25 @@ Write your own CREATE TABLE statement from the requirements below in a new SQL t
 | `ReleaseDate` | A calendar date |
 | `Accuracy` | An exact decimal with five digits total and two after the decimal point |
 
-Use `SHOW COLUMNS FROM AIModel;` in a MySQL query tab to inspect the table MySQL created. Immediately after `CREATE TABLE`, compare the column names and types with the requirements. After the later `ALTER TABLE` statements, expect `ModelName` to allow 200 characters, expect `BenchmarkScore` instead of `Accuracy`, and expect `ParameterCount` to be absent. If MySQL reports a syntax error, check the parentheses around your column definitions and the commas between them.
+<details>
+<summary>Hint after your first attempt</summary>
+
+Check the parentheses around your column definitions and the commas between them. For the decimal column, distinguish total digits from digits to the right of the decimal point.
+
+</details>
+
+**Verify.** Run `SHOW COLUMNS FROM AIModel;` and compare the results with your prediction.
+
+**Teach back.** Explain how your decimal declaration enforces the two digit counts in the requirements.
+
+<details>
+<summary>Raul's completed attempt and alteration practice</summary>
+
+After your own attempt, you can compare it with [Raul's SQL](sql/AIModel.sql). To replay the file, choose the disposable `practice` database and press **Ctrl+Shift+Enter**. The first statement drops the existing `AIModel` table, so a full replay deletes any extra rows you added. To view existing rows, select only the `SELECT` and press **Ctrl+Enter**.
+
+After the later `ALTER TABLE` statements, expect `ModelName` to allow 200 characters, `BenchmarkScore` to replace `Accuracy`, and `ParameterCount` to be absent.
+
+</details>
 
 This original practice was proposed by ChatGPT. OpenAI Codex wrote the exercise guide. The learner wrote the SQL in `AIModel.sql`.
 

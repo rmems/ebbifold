@@ -8,7 +8,7 @@
 
 **Your turn.** List the names of the two user tables using MySQL's schema catalog. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["station"], ["reading"]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order for the checks below. Expected `[["station"], ["reading"]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Look for the current schema in information_schema.tables.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

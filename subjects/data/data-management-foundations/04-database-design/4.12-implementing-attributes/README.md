@@ -33,6 +33,8 @@ select status from station where id=4;
 ```
 Expected `[["online"]]` (JSON rows, where null represents SQL NULL).
 
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear the changes made by this exercise.
+
 <details><summary>First hint</summary>Check the old rows as well as the newly changed station.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Where would you store a status that changes per observation?

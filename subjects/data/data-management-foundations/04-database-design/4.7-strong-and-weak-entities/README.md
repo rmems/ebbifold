@@ -8,7 +8,7 @@
 
 **Your turn.** Create channel(station_id, local_no) whose identity is local to a station. Require both parts of that identity. Store channel 1 at both stations 1 and 2. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 1], [2, 1]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** Compare rows in any order for the checks below. Expected `[[1, 1], [2, 1]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
 
 ```sql
 select * from channel;

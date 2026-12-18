@@ -8,7 +8,7 @@
 
 **Your turn.** Use an entity–relationship sketch and then return station ID and reading ID for every association, retaining stations with none. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 11], [1, 12], [2, 13], [2, 14], [3, null]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order for the checks below. Expected `[[1, 11], [1, 12], [2, 13], [2, 14], [3, null]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Ask whether an unobserved station still exists in the diagram.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

@@ -27,6 +27,8 @@ select k.id,k.volts from known_readings k where exists (select 1 from informatio
 ```
 Expected `[[11, 8], [12, 6], [13, 12], [14, 12]]` (JSON rows, where null represents SQL NULL).
 
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear the changes made by this exercise.
+
 <details><summary>First hint</summary>Put the missing-value predicate inside the view definition.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Predict how the view changes after filling reading 12.

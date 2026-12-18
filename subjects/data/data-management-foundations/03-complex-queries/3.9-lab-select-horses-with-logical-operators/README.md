@@ -8,7 +8,7 @@
 
 **Your turn.** Return readings at station 1 with a known voltage OR readings at station 2 with id 14. Return IDs only. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[11], [14]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Use the original fixture. Reset the sandbox first if you ran the view exercise's update. Expected `[[11], [14]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Trace IDs 11, 12 and 13 independently.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

@@ -34,7 +34,7 @@ Then run this observation.
 ```sql
 SELECT station_id,slot FROM allocation;
 ```
-Expected `[[1, 2], [2, 2], [1, 3]]` (JSON rows, where null represents SQL NULL).
+Compare rows in any order. Expected `[[1, 2], [2, 2], [1, 3]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Check duplicate pairs and unknown parents separately.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

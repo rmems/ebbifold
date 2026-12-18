@@ -17,6 +17,8 @@ INSERT INTO reading VALUES (19,2,0);
 
 Run your query again. Expected `[]` (JSON rows, where null represents SQL NULL).
 
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear the changes made by this exercise.
+
 <details><summary>First hint</summary>A raw-row filter can change the mean itself.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Add 4 V at Birch and predict the new result.
