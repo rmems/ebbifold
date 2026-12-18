@@ -2,7 +2,7 @@
 
 **Objective.** List the station name and voltage of every reading matched to its station, including unknown voltages. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.11, chapter PDF p. 84. The source section is “LAB - Select lesson schedule with inner join.” The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** A port has ID 5. Two packets reference that port, one with a missing payload size. Both match by port ID, yielding sizes 100 bytes and NULL. A port without packets contributes no matched row.
 

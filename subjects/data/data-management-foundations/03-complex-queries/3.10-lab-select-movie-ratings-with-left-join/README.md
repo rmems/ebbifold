@@ -2,7 +2,7 @@
 
 **Objective.** List every station name with matching reading IDs; show NULL for an unmatched station. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.10, chapter PDF p. 82. The source section is “LAB - Select movie ratings with left join.” The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Cabinet A has probes 20 and 21. Cabinet B has none. Matching cabinets to probes while retaining every cabinet gives (A, 20), (A, 21) and (B, NULL).
 

@@ -2,7 +2,7 @@
 
 **Objective.** List station names whose average known voltage exceeds 9 V. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.13, chapter PDF p. 90. Only the heading was available in the printed source. This independent exercise uses MySQL.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Two test cells report 3 and 11 V. Their mean is 7 V, below an 8 V cutoff. Dropping the 3 V observation first would leave 11 V and incorrectly admit the group.
 

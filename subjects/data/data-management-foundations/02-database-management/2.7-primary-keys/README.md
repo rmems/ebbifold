@@ -2,7 +2,7 @@
 
 **Objective.** Create tray(id INTEGER PRIMARY KEY, label VARCHAR(100)), then insert tray 9 named moss. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 2, §2.7, chapter PDF p. 51. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** An inventory label can repeat while the tray ID must distinguish two trays.
 

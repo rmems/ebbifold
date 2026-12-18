@@ -2,7 +2,7 @@
 
 **Objective.** Return each station name in uppercase alongside its character count. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.4, chapter PDF p. 30. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** A display label `Elm` has three characters. Converting the label to uppercase displays `ELM`. A second read of the stored column still gives `Elm`.
 

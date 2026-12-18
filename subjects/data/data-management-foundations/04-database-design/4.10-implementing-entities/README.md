@@ -2,7 +2,7 @@
 
 **Objective.** Implement technician(id, display_name) with stable integer identity and a required name. Every stored row needs a non-NULL integer ID. Use MySQL's AUTO_INCREMENT if you want an omitted ID to be assigned automatically. Add (1,'Kay') and (2,'Kay'). Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.10, chapter PDF p. 70. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Different people can share a display name. Using it as their only identity would collapse two people.
 

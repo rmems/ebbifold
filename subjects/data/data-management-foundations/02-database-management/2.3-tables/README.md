@@ -2,7 +2,7 @@
 
 ## Create the AIModel table in MySQL
 
-Keep your work in [sql/AIModel.sql](sql/AIModel.sql). Open it in Devin and press **Ctrl+Shift+Enter** to run all statements. If prompted, choose **Ebbifold practice** and the `practice` database. Your final `SELECT` displays the rows. After creating and populating the table once, select just the `SELECT` statement and press **Ctrl+Enter** to view the rows again. The script begins with `DROP TABLE IF EXISTS AIModel`; running the whole file intentionally resets the practice table and deletes any extra rows you added to it.
+Write your own CREATE TABLE statement from the requirements below in a new SQL tab. The [completed learner attempt](sql/AIModel.sql) records Raul's work, including later ALTER TABLE practice. Open that file in Devin and press **Ctrl+Shift+Enter** if you want to replay it. If prompted, choose **Ebbifold practice** and the `practice` database. Your final `SELECT` displays the rows. After creating and populating the table once, select just the `SELECT` statement and press **Ctrl+Enter** to view the rows again. The script begins with `DROP TABLE IF EXISTS AIModel`; running the whole file intentionally resets the practice table and deletes any extra rows you added to it.
 
 | Column | Requirement |
 | --- | --- |
@@ -19,7 +19,7 @@ This original practice was proposed by ChatGPT. OpenAI Codex wrote the exercise 
 
 **Objective.** Return the column names of reading in declaration order. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 2, §2.3, chapter PDF p. 17. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** A row value is data. A column name describes where a value belongs.
 

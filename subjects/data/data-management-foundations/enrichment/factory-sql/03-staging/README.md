@@ -1,6 +1,6 @@
 # Promote validated rows from staging
 
-Prerequisites: D426 chapters 1–3, table keys and filtering. With rows P=5, P=7 and Q missing, the first-complete policy accepts P=5, rejects one duplicate and one missing measurement.
+Prerequisites: D426 chapters 1–3, table keys and filtering. The staging fixture contains A=8, B with a missing measurement, A=9 and C=6 in source order.
 
 **Paper task.** Load one accepted row per sensor into accepted(sensor,reading). Keep the first complete row per sensor. Predict input, accepted, missing and duplicate counts before writing the INSERT.
 

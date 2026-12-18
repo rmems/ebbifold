@@ -2,7 +2,7 @@
 
 **Objective.** Model a refrigerated station subtype as chilled(id, target) with its ID referencing station. Add only Birch with target 4. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.8, chapter PDF p. 54. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Subtype properties apply to some members of the parent type. A subclass row inherits identity from its parent row.
 

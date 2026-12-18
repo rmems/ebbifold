@@ -2,7 +2,7 @@
 
 **Objective.** Create service(station_id, day) as a bridge with unique pairs and an enforced station parent. Store (1,3), (2,3), (1,4). Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.11, chapter PDF p. 84. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Station 6 received service on days 2 and 5. Station 9 also received service on day 2. The bridge therefore has three rows, with two distinct station IDs and two distinct days. A repeat service entry for station 6 on day 2 would duplicate a pair.
 

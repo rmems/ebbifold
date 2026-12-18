@@ -2,7 +2,7 @@
 
 **Objective.** Return readings at station 1 with a known voltage OR readings at station 2 with id 14. Return IDs only. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.9, chapter PDF p. 80. The source section is “LAB - Select horses with logical operators.” The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Accept red items heavier than 3 kg or blue items weighing exactly 1 kg. Red 4 kg and blue 1 kg qualify. Red 1 kg fails because its weight belongs to the blue condition.
 

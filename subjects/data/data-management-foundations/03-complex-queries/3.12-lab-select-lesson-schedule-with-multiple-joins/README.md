@@ -2,7 +2,7 @@
 
 **Objective.** List reading ID, child station name and parent station name for readings whose station has a parent. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.12, chapter PDF p. 87. The source section is “LAB - Select lesson schedule with multiple joins.” The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Ticket 41 refers to rack 7. Rack 7 belongs to room 2, named North. Following the ticket-to-rack and rack-to-room keys gives ticket 41, rack 7, North. Removing the room match eliminates that row from an inner join.
 

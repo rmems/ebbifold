@@ -2,7 +2,7 @@
 
 **Objective.** Return each ID and volts plus 1, preserving the missing result. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.2, chapter PDF p. 17. Only the heading was available in the printed source. This independent exercise uses MySQL.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Add 2 °C to two readings, 10 °C and NULL. The adjusted values are 12 °C and NULL. A comparison of the second adjusted value with 12 is also unknown.
 

@@ -2,7 +2,7 @@
 
 **Objective.** A probe determines one owner. Store that fact once in probe_owner(probe,owner) and add ('P','A') and ('Q','A'). Reject a second owner for P. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.14, chapter PDF p. 117. Only the heading was available in the printed source. This independent exercise uses MySQL.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** A determinant fixes a value. If each locker fixes its building, a locker-to-building relation can represent that dependency directly.
 

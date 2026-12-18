@@ -2,7 +2,7 @@
 
 **Objective.** Create calibration(station_id, technician, instrument) and store (1,'Jo','T'), (1,'Jo','Q'), (2,'Jo','T'). Require the full triple to be unique. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 4, §4.5, chapter PDF p. 34. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Who used which tool at which bench is one fact; separate pairs can lose the association among all three.
 

@@ -2,7 +2,7 @@
 
 **Objective.** Create a view named known_readings with columns id and volts, omitting unknown observations. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.8, chapter PDF p. 61. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** A live view lists test cells with positive charge. If cell Q changes from 0 to 4 mAh, the next read of the view gains Q. A table copied before the update still has the earlier rows.
 

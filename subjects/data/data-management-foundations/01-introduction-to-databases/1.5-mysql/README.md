@@ -2,7 +2,7 @@
 
 **Objective.** Use the local MySQL server to return its numeric major version as an integer. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 1, §1.5, chapter PDF p. 36. Only the heading was available in the printed source. This independent exercise uses MySQL.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Two SQL engines can store the same tables and expose different version functions. SQLite provides sqlite_version().
 

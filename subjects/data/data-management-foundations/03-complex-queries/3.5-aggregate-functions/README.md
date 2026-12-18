@@ -2,7 +2,7 @@
 
 **Objective.** Return station_id, known voltage count and average voltage for each represented station. Source of topic order: WGU, *Data Management – Foundations*, zyBooks WGUD426Databasesv3, chapter 3, §3.5, chapter PDF p. 39. The section locator establishes the topic. The example and task below are original.
 
-**Before you start.** Read the [four-row MySQL fixture](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
+**Before you start.** Read the [MySQL fixture with three stations and four readings](../../practice/mysql.sql). Draw one box per table and an arrow from each foreign key to its parent. A row represents one station or one reading. Empty measurements are stored as SQL NULL.
 
 **Worked example.** Three readings of 4 V, NULL and 8 V contain two known voltages. Their sum is 12 V, so their mean is 6 V. A group with only NULL readings has zero known values and a NULL mean.
 
