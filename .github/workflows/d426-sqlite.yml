@@ -27,3 +27,47 @@ jobs:
       - name: Check every authored SQL fixture and starter contract
         working-directory: subjects/data/data-management-foundations
         run: python -m unittest discover -s practice -v
+
+  mysql-fixtures:
+    name: D426 MySQL fixtures
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify reset, foreign keys, and enrichment setup
+        working-directory: subjects/data/data-management-foundations
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        shell: bash
+        run: |
+          mysql_query() {
+            docker exec -i "$MYSQL_CONTAINER" mysql -u root --batch --skip-column-names "$@"
+          }
+          mysql_query < practice/mysql.sql
+          mysql_query d426_sandbox -e "CREATE TABLE reset_probe (id INT)"
+          mysql_query < practice/mysql.sql
+          test "$(mysql_query d426_sandbox -e 'SELECT COUNT(*) FROM station')" = 3
+          test "$(mysql_query d426_sandbox -e 'SELECT COUNT(*) FROM reading')" = 4
+          test "$(mysql_query d426_sandbox -e "SHOW TABLES LIKE 'reset_probe'")" = ''
+          test "$(mysql_query -e "
+            SELECT COUNT(*) FROM information_schema.key_column_usage
+            WHERE table_schema = 'd426_sandbox' AND referenced_table_name = 'station'
+              AND referenced_column_name = 'id'
+              AND ((table_name = 'station' AND column_name = 'parent_id')
+                OR (table_name = 'reading' AND column_name = 'station_id'))
+          ")" = 2
+          while IFS= read -r -d '' setup; do
+            mysql_query < practice/mysql.sql
+            mysql_query < "$setup"
+          done < <(find enrichment -path '*/sql/setup.sql' -print0)

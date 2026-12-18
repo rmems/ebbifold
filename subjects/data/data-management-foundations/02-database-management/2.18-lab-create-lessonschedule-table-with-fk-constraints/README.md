@@ -8,10 +8,10 @@
 
 **Your turn.** Create allocation(station_id, slot) with a foreign key to station and a primary key on both columns. Store (1,2), (2,2). Both columns are required. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["station_id"], ["slot"]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** After running your starter, inspect the table definition in a query tab connected to the same database. Look for a declared `PRIMARY KEY` containing both `station_id` and `slot`.
 
 ```sql
-SELECT LOWER(column_name) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='allocation' AND column_key='PRI' ORDER BY ordinal_position;
+SHOW CREATE TABLE allocation;
 ```
 
 Run each of these separately. Each should fail.
