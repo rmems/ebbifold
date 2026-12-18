@@ -67,7 +67,11 @@ jobs:
               AND ((table_name = 'station' AND column_name = 'parent_id')
                 OR (table_name = 'reading' AND column_name = 'station_id'))
           ")" = 2
-          while IFS= read -r -d '' setup; do
+          for setup in \
+            enrichment/factory-sql/01-repair-counts/sql/setup.sql \
+            enrichment/factory-sql/02-episodes/sql/setup.sql \
+            enrichment/factory-sql/03-staging/sql/setup.sql \
+            enrichment/gaming-telemetry/sql/setup.sql; do
             mysql_query < practice/mysql.sql
             mysql_query < "$setup"
-          done < <(find enrichment -path '*/sql/setup.sql' -print0)
+          done
