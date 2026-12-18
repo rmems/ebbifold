@@ -2,7 +2,7 @@
 
 ## Create the AIModel table in MySQL
 
-In a new SQL tab connected to a disposable database where `AIModel` does not exist, write your own `CREATE TABLE` statement from the requirements below. Before running it, predict the column names and types that MySQL will report.
+Follow the [MySQL connection and practice database setup](../../README.md#run-an-exercise-in-devin). Confirm the active database is `practice` before each run. In a new SQL tab where `AIModel` does not exist, write your own `CREATE TABLE` statement from the requirements below. Before running it, predict the column names and types that MySQL will report.
 
 | Column | Requirement |
 | --- | --- |
