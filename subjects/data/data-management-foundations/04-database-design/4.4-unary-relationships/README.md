@@ -8,7 +8,7 @@
 
 **Your turn.** Produce parent IDs and child IDs for the station hierarchy. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 2], [1, 3]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[[1, 2], [1, 3]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Do not turn a missing parent into zero.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

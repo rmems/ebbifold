@@ -8,7 +8,7 @@
 
 **Your turn.** Return station_id, known voltage count and average voltage for each represented station. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 1, 8.0], [2, 2, 12.0]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[[1, 1, 8.0], [2, 2, 12.0]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Choose the denominator before writing the aggregate.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

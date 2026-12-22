@@ -12,10 +12,10 @@
 
 ```sql
 SELECT id, label FROM tray;
-SHOW COLUMNS FROM tray;
+SHOW CREATE TABLE tray;
 ```
 
-Run each of these separately. Each should fail.
+Try the duplicate insert separately. It should fail.
 
 ```sql
 insert into tray values(9,'fern');

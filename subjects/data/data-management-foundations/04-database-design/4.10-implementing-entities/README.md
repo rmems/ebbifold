@@ -12,9 +12,10 @@
 
 ```sql
 select * from technician;
+SHOW CREATE TABLE technician;
 ```
 
-Run each of these separately. Each should fail.
+Check the definition for an integer type on `id`, then run each of these separately. Each should fail.
 
 ```sql
 insert into technician values(2,'May');

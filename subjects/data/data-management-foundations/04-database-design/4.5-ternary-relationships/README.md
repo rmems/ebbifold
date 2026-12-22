@@ -14,13 +14,13 @@
 select * from calibration;
 ```
 
-Run each of these separately. Each should fail.
+Try the duplicate triple separately. It should fail.
 
 ```sql
 insert into calibration values(1,'Jo','T');
 ```
 
-For a second check, run the following fixture changes.
+For a second check, insert a distinct triple. This insert should succeed.
 
 ```sql
 insert into calibration values(1,'Kay','T');

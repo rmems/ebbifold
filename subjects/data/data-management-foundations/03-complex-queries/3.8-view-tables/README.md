@@ -23,7 +23,7 @@ UPDATE reading SET volts=6 WHERE id=12;
 Then run this observation.
 
 ```sql
-select k.id,k.volts from known_readings k where exists (select 1 from information_schema.views where table_schema=database() and table_name='known_readings');
+select k.id,k.volts from known_readings k where exists (select 1 from information_schema.tables where table_schema=database() and table_name='known_readings' and table_type='VIEW');
 ```
 Expected `[[11, 8], [12, 6], [13, 12], [14, 12]]` (JSON rows, where null represents SQL NULL).
 

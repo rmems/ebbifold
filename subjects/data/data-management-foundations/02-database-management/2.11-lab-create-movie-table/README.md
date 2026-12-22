@@ -12,7 +12,7 @@
 
 ```sql
 SELECT id, serial FROM instrument;
-SHOW COLUMNS FROM instrument;
+SHOW CREATE TABLE instrument;
 ```
 
 Run each of these separately. Each should fail.

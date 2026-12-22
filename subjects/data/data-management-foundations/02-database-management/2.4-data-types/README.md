@@ -8,7 +8,7 @@
 
 **Your turn.** Return the declared MySQL data types of station.name and station.id, in that order. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** One row with varchar followed by int.
+**Verify.** Expect two rows, with `varchar` for `name` first and `int` for `id` second.
 
 <details><summary>First hint</summary>Look for DATA_TYPE in information_schema.columns.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

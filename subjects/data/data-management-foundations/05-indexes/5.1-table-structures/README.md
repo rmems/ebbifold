@@ -12,6 +12,6 @@
 
 <details><summary>First hint</summary>Compare both columns in one projection.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
-**Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Sketch an otherwise identical WITHOUT ROWID table and predict what cannot be selected.
+**Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Sketch how InnoDB would organize rows if the primary key were `(station_id, id)`. Would a query still need `ORDER BY` to guarantee the order it displays?
 
 Original practice, worked example, fixture and contract by OpenAI Codex, 2026-12-09. The learner writes the query, prediction and explanation.

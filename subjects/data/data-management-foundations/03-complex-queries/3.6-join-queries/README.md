@@ -8,7 +8,7 @@
 
 **Your turn.** List every station name and count its readings, including Cedar with zero. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["Aster", 2], ["Birch", 2], ["Cedar", 0]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[["Aster", 2], ["Birch", 2], ["Cedar", 0]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Count a non-null child key.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

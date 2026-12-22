@@ -27,6 +27,8 @@ SELECT unit FROM reading WHERE id=15;
 ```
 Expected `[["V"]]` (JSON rows, where null represents SQL NULL).
 
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear this exercise's changes.
+
 <details><summary>First hint</summary>Read one row created before the alteration.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Predict how a later explicit unit differs from the default.

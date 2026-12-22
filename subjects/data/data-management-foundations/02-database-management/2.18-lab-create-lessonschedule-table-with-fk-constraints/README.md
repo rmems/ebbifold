@@ -36,6 +36,8 @@ SELECT station_id,slot FROM allocation;
 ```
 Compare rows in any order. Expected `[[1, 2], [2, 2], [1, 3]]` (JSON rows, where null represents SQL NULL).
 
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear this exercise's changes.
+
 <details><summary>First hint</summary>Check duplicate pairs and unknown parents separately.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
 **Teach back.** Explain the effect of one changed row on your result or constraint. Stop when your explanation predicts the check. **Later variation.** Predict what happens if you key only by slot.

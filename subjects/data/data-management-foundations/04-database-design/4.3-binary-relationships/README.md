@@ -8,7 +8,7 @@
 
 **Your turn.** List the IDs of stations and readings that participate in the records-at binary relationship, station first. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 11], [1, 12], [2, 13], [2, 14]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[[1, 11], [1, 12], [2, 13], [2, 14]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Return one pair per actual association.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

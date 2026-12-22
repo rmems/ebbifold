@@ -8,7 +8,7 @@
 
 **Your turn.** Return station names beginning with B or C as a single column. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["Birch"], ["Cedar"]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[["Birch"], ["Cedar"]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Test the first character, not a substring at an arbitrary position.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

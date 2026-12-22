@@ -24,7 +24,7 @@ Open the repository root in Devin. This course intentionally uses the editor wor
 
 On macOS, use **Cmd+Shift+Enter** to run the file, **Cmd+Alt+Enter** to change the active connection, and **Cmd+Enter** to run a selected statement. These shortcuts also apply to the individual lesson guides.
 
-1. Before starting each exercise, open [mysql.sql](practice/mysql.sql) and press **Ctrl+Shift+Enter**. Choose your local MySQL connection, **Ebbifold practice** on Raul's setup. This file recreates `d426_sandbox` and its sample rows. Changes made by exercises and their verification queries persist until this reset. Save any SQL you want to keep and use this sandbox only for disposable practice data.
+1. Before starting each exercise, open [mysql.sql](practice/mysql.sql). Use **Change Active Connection** and verify the file is bound to your intended local practice server, **Ebbifold practice** on Raul's setup. Only then press **Ctrl+Shift+Enter**. This file recreates `d426_sandbox` and its sample rows. Changes made by exercises and their verification queries persist until this reset. Save any SQL you want to keep and use this sandbox only for disposable practice data.
 2. Open the exercise's `starter.sql`. Press **Ctrl+Alt+C** (**Change Active Connection**) and select **d426_sandbox** under the same local MySQL connection. Use the same database in any query tab you open to check your results.
 3. Write your SQL and press **Ctrl+Shift+Enter** to run the file. Compare the results with **Verify** in the exercise guide. To run just one statement, select it and press **Ctrl+Enter**.
 

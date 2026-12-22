@@ -8,7 +8,7 @@
 
 **Your turn.** Return each station ID and the number of child stations it has, including zero. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, 2], [2, 0], [3, 0]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[[1, 2], [2, 0], [3, 0]]` (JSON rows, where null represents SQL NULL).
 
 <details><summary>First hint</summary>Count the child ID after an outer self-join.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

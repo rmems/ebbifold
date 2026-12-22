@@ -14,10 +14,10 @@
 select measurement.id,unit.description from measurement join unit on unit.code=measurement.unit_code;
 ```
 
-Run each of these separately. Each should fail.
+Run this insert separately. MySQL should report a foreign-key violation for the missing unit code `X`.
 
 ```sql
-insert into measurement values(3,'BAD');
+insert into measurement values(3,'X');
 ```
 
 If the insert succeeds, reset the sandbox to clear the invalid row. Add the required foreign key to your table definition, rerun your starter, and retry the insert.

@@ -8,7 +8,15 @@
 
 **Your turn.** Return each station name in uppercase alongside its character count. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[["ASTER", 5], ["BIRCH", 5], ["CEDAR", 5]]` (JSON rows, where null represents SQL NULL).
+**Verify.** Compare rows in any order. Expected `[["ASTER", 5], ["BIRCH", 5], ["CEDAR", 5]]` (JSON rows, where null represents SQL NULL).
+
+For a second check, run this fixture change, then rerun your query.
+
+```sql
+INSERT INTO station (id, name) VALUES (4, 'éon');
+```
+
+The additional row should be `["ÉON", 3]`. The name takes four bytes in UTF-8, so a count of four means your query counted bytes. Reset the sandbox before moving on.
 
 <details><summary>First hint</summary>Read the source name after the projection.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 

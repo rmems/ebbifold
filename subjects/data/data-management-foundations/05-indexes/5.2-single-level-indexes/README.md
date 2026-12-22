@@ -8,7 +8,7 @@
 
 **Your turn.** Inspect EXPLAIN for a lookup by volts, add an index named by_volts on reading(volts), then compare both plans and verify the result rows. Predict the reading IDs returned by a 12 V lookup. In your SQL, also save that lookup as a view named `lookup_result` with one column named `id`. The checker reads your view before and after two new observations. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Reading IDs 13 and 14. The index by_volts covers volts. After running your starter, run this in a query tab connected to the same database.
+**Verify.** Reading IDs 13 and 14. For `by_volts`, expect exactly one `SHOW INDEX` row with `Seq_in_index = 1` and `Column_name = 'volts'`. After running your starter, run this in a query tab connected to the same database.
 
 ```sql
 SELECT id FROM lookup_result;
@@ -28,6 +28,8 @@ Then run this observation.
 select id from lookup_result;
 ```
 Expected `[[13], [14], [15]]` (JSON rows, where null represents SQL NULL).
+
+Before moving on, rerun the [sandbox setup](../../practice/mysql.sql) to clear this exercise's changes.
 
 <details><summary>First hint</summary>Inspect possible_keys and key in EXPLAIN. MySQL may still scan this tiny fixture. A four-row timing is not a speed benchmark.<details><summary>One more hint after a retry</summary>Work through the first two relevant rows by hand. Write their keys and the exact output columns before generalizing.</details></details>
 
