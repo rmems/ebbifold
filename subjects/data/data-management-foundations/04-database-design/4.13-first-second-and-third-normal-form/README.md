@@ -8,7 +8,7 @@
 
 **Your turn.** Separate unit definitions from channel facts: create unit(code, description) and measurement(id, unit_code). Require a foreign key from measurement.unit_code to unit.code. Store ('V','volt') once and link measurements 1 and 2 to it. Predict the affected rows, columns or constraints on paper first. Open [starter.sql](sql/starter.sql) in Devin and follow the [MySQL setup and run steps](../../README.md#run-an-exercise-in-devin).
 
-**Verify.** Expected `[[1, "volt"], [2, "volt"]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
+**Verify.** Compare rows in any order. Expected `[[1, "volt"], [2, "volt"]]` (JSON rows, where null represents SQL NULL). After running your starter, run this in a query tab connected to the same database.
 
 ```sql
 select measurement.id,unit.description from measurement join unit on unit.code=measurement.unit_code;
