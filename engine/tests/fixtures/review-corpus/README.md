@@ -10,5 +10,27 @@ from the repository root to exercise the admission suite.
 See the [content license](../../../../LICENSE-CONTENT.md) for rights and
 attribution.
 
-To exercise the local synthetic review loop, run
-`uv run --locked --project engine ebbifold-review --help`.
+## Entry points
+
+From the repository root, use the commands below to see the demo options.
+Pass `--db` with a disposable SQLite path when exercising the demo. Both
+commands load this fixture bank by default.
+
+```sh
+uv run --locked --project engine ebbifold-review --help
+uv run --locked --project engine ebbifold-review-api --help
+```
+
+For daily practice, use `python -m ebbifold.study daily` in the engine
+environment. For practice with the E078 study corpus, use
+`python -m ebbifold.review.learning_cli`.
+
+## Resuming older demo sessions
+
+Use the original database and session ID with the CLI's `--db` and `--session`
+options. The API's `GET /sessions/{session_id}` reports saved attempts under
+their stored item IDs, including IDs absent from the loaded bank. The saved
+content root remains part of the session record. Resuming selects questions
+from the bank loaded by the current invocation. An absent item stays readable
+as an attempt record, but its original question text cannot be reconstructed
+or presented for another answer from that bank.
