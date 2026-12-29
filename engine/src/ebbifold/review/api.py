@@ -215,14 +215,18 @@ def create_app(content: str | Path | None = None, db: str | Path | None = None) 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Serve the local scheduler demo with synthetic review fixtures by default.",
+        description=(
+            "Serve the local scheduler demo. By default it uses synthetic fixtures in the source checkout."
+        ),
         epilog=(
             "For daily study, run python -m ebbifold.study daily. "
-            "Session history reports saved attempt IDs, including IDs absent from the selected corpus."
+            "Session history includes non-archived attempts even when their item IDs are absent "
+            "from the selected corpus."
         ),
     )
     parser.add_argument(
-        "--content", help="repository root or review corpus directory (default: bundled synthetic fixtures)"
+        "--content",
+        help="repository root or review corpus directory (default: fixtures in the source checkout)",
     )
     parser.add_argument("--db", default=str(default_store_path()), help="SQLite review database path")
     parser.add_argument("--host", default="127.0.0.1")

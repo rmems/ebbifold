@@ -47,9 +47,12 @@ It verifies scheduler and admission parity (#61).
 Each fixture question uses original wording. The compatibility question bank
 carries a versioned `publicUsmle` provenance envelope, and module questions
 use separate source manifests. The [fixture guide](engine/tests/fixtures/review-corpus/README.md)
-describes which fields contain generated summaries. Published quotations
-require a source and passage locator and an approved open evidence licence.
-Item text, evidence quotations, and media are separate works with separate rights.
+describes which fields contain generated summaries. Compatibility-bank
+passage evidence must match a source ID, passage ID and evidence licence in
+the checked-in registry, including for generated summaries. Published
+quotations require a source and passage locator and an approved open evidence
+licence. Item text, evidence quotations, and media are separate works with
+separate rights.
 
 Adding, removing, or changing an item also requires an intentional update to
 `release-v1.json` and, when baseline membership changes, `baseline-v1.json`.

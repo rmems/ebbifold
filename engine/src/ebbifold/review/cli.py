@@ -1,4 +1,4 @@
-"""Command-line scheduler demo over the bundled synthetic review fixtures.
+"""Command-line scheduler demo using synthetic fixtures in the source checkout.
 
 Use ``python -m ebbifold.study daily`` for daily study or
 ``python -m ebbifold.review.learning_cli`` for Calculus II sessions.
@@ -137,14 +137,17 @@ def run(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run the local scheduler demo with synthetic review fixtures by default.",
+        description=(
+            "Run the local scheduler demo. By default it uses synthetic fixtures in the source checkout."
+        ),
         epilog=(
             "For daily study, run python -m ebbifold.study daily. "
-            "When resuming, saved attempt IDs are preserved and new questions come from the selected corpus."
+            "Saved attempts retain their item IDs. New questions come from the selected corpus."
         ),
     )
     parser.add_argument(
-        "--content", help="repository root or review corpus directory (default: bundled synthetic fixtures)"
+        "--content",
+        help="repository root or review corpus directory (default: fixtures in the source checkout)",
     )
     parser.add_argument("--db", default=str(default_store_path()), help="SQLite review database path")
     parser.add_argument("--session", help="resume an existing session id")
