@@ -86,7 +86,7 @@ PyCharm interpreter selection, tests, and hardware-validation boundaries.
 
 ## Study content
 
-[Calculus II study items](open-content/calculus/README.md) supplement the exercises under `subjects/`. The engine keeps its [synthetic review fixtures](engine/tests/fixtures/review-corpus/README.md) with its tests.
+[Calculus II study items](open-content/calculus/README.md) supplement the exercises under `subjects/`. Use the daily study command above or the Calculus II study sessions for practice. The `ebbifold-review` and `ebbifold-review-api` commands default to the [synthetic scheduler demo](engine/tests/fixtures/review-corpus/README.md).
 
 [Repository history](docs/history/README.md) records the upstream migration and retired content.
 

@@ -1,13 +1,7 @@
-"""Command-line review loop over the frozen inherited medical corpus.
+"""Command-line scheduler demo using synthetic fixtures in the source checkout.
 
-This CLI is a regression and scheduler-demonstration harness for the frozen
-upstream corpus (#61); it is not a study path. Daily study uses
-``python -m ebbifold.review.learning_cli`` with the domain-neutral calculus
-corpus instead.
-
-Examples:
-    python -m ebbifold.review.cli --size 5
-    python -m ebbifold.review.cli --script A,B,C --db review.sqlite3
+Use ``python -m ebbifold.study daily`` for daily study or
+``python -m ebbifold.review.learning_cli`` for Calculus II sessions.
 """
 
 from __future__ import annotations
@@ -142,8 +136,19 @@ def run(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run a local domain-neutral review session")
-    parser.add_argument("--content", help="repository root or review corpus directory")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Run the local scheduler demo. By default it uses synthetic fixtures in the source checkout."
+        ),
+        epilog=(
+            "For daily study, run python -m ebbifold.study daily. "
+            "Saved attempts retain their item IDs. New questions come from the selected corpus."
+        ),
+    )
+    parser.add_argument(
+        "--content",
+        help="repository root or review corpus directory (default: fixtures in the source checkout)",
+    )
     parser.add_argument("--db", default=str(default_store_path()), help="SQLite review database path")
     parser.add_argument("--session", help="resume an existing session id")
     parser.add_argument("--size", type=int, default=10, help="number of answers this invocation")
