@@ -30,7 +30,9 @@ From the repository root, use the commands below to see the demo options.
 Pass `--db` with a disposable SQLite path when exercising the demo. Both
 commands load this fixture bank from the source checkout by default.
 A wheel-only installation needs `--content` pointing to a compatible source
-checkout or a review corpus directory with access to its review schemas.
+checkout or to `<bundle>/open-content`. For a standalone bundle, put the review
+schemas in `<bundle>/schemas/` beside `open-content/`. Keep the `open-content`
+directory name because release fingerprints depend on the logical source paths.
 
 ```sh
 uv run --locked --project engine ebbifold-review --help
