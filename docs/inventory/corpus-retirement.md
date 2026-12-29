@@ -1,15 +1,26 @@
-# Medical-surface retirement inventory (#61 Stage A)
+# Corpus retirement inventory (#61)
 
-File-level inventory of the inherited `todd866/cohort` medical application,
-classifying every inherited surface as **remove**, **generalize**,
-**retain-regression**, or **retain-attribution**. Compiled 2026-11-30 against
-`main` (6ec91ad) with dependency evidence from `python/tests/` (282 passing)
-and import tracing. This document is the review artifact required by #61
-before any destructive corpus deletion.
+## Current status
 
-The original corpus was retired in #61. The live synthetic replacement is now
-under `engine/tests/fixtures/review-corpus/`, and the retired design and operations
-notes are under `docs/history/`.
+PR #63 replaced the inherited medical bank with generated math and computing
+fixtures. The retired GAMSAT, medical figure and anatomy directories have
+been removed. PR #115 moved the replacement under
+`engine/tests/fixtures/review-corpus/` and moved the retired design and
+operations notes to `docs/history/`. The engine's admission gate still checks
+34 JSON files, 12 compatibility bank questions, four baseline members,
+eight module questions and 12 cloze cards.
+
+The review CLI and API default to the synthetic scheduler demo. Daily study
+and the dashboard use the study route. The Calculus II learning CLI uses the
+separate E078 study corpus. The [fixture guide](../../engine/tests/fixtures/review-corpus/README.md)
+explains the generated source labels, compatibility paths and saved attempt
+limits.
+
+## Historical scope
+
+The sections below record the inherited `todd866/cohort` tree and the proposed
+retirement decisions as of 2026-11-30 at commit `6ec91ad`. The counts, file
+locations and proposed deletions describe that checkout.
 
 ## Historical test baseline
 
@@ -23,7 +34,7 @@ notes are under `docs/history/`.
   trees (`usmle/`, `modules/`, and the other medical banks) changes the
   regression oracle. Calculus removals are governed by the calculus gate instead.
 
-## Inventory
+## Historical inventory
 
 ### Runtime and engine surfaces
 
@@ -62,7 +73,7 @@ notes are under `docs/history/`.
 | `LICENSE`, `LICENSE-CONTENT.md` | retain-attribution | MIT software grant and CC BY 4.0 content boundary; see `docs/licensing/audit.md` |
 | `.idea/` (7 files) | **removed from version control (this PR)** | Machine-specific JetBrains project state; preserved locally on disk, now gitignored |
 
-## Regression-coverage analysis for the proposed deletion tranche
+## Historical regression analysis for the proposed deletion tranche
 
 Removing `gamsat/`, `medical-figures/`, and `anatomy-scaffolds/` (248 JSON
 files, ~240 MB) requires:
@@ -84,7 +95,7 @@ explicit human approval. That demonstration is not part of this PR.
 the stack manifest): approve or defer the 248-file asset tranche; the USMLE
 and module banks stay quarantined as regression-only either way.
 
-## What this PR does not do
+## Scope recorded in the original audit
 
 - No corpus JSON is modified, converted, or re-authored (data contract).
 - No scheduler behavior change; no engine rewrite.

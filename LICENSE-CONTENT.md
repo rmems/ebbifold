@@ -47,9 +47,11 @@ per-item licence and attribution. For example, a `CC-BY-SA-4.0` item is not
 relicensed under MD3's default `CC-BY-4.0` grant, and downstream distributions
 must honor its share-alike terms.
 
-The exact evidence passages in `engine/tests/fixtures/review-corpus/open-content/question-bank/sources.json` retain
-the per-source terms and attribution recorded beside each passage; MD3's CC BY
-grant does not relicense those quotations.
+Evidence records retain the per-source terms and attribution recorded beside
+each passage. MD3's CC BY grant does not relicense third-party quotations. The
+[synthetic review registry](engine/tests/fixtures/review-corpus/open-content/question-bank/sources.json)
+stores generated summaries in its compatibility `quote` fields, each marked
+with the locator `synthetic`.
 
 An MD3-authored learning item and the evidence quoted beside it are separate
 works. The current FOSS release accepts only evidence passages with compatible

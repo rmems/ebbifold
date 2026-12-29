@@ -44,9 +44,11 @@ or regeneration documentation.
 
 The synthetic validation bank lives under `engine/tests/fixtures/review-corpus/`.
 It verifies scheduler and admission parity (#61).
-Each question uses original wording. The compatibility question bank carries a versioned `publicUsmle`
-provenance envelope. Module questions follow their separate source manifests. Every released item requires an exact source and passage
-pointer in the checked-in source registry and an approved open evidence licence.
+Each fixture question uses original wording. The compatibility question bank
+carries a versioned `publicUsmle` provenance envelope, and module questions
+use separate source manifests. The [fixture guide](engine/tests/fixtures/review-corpus/README.md)
+describes which fields contain generated summaries. Published quotations
+require a source and passage locator and an approved open evidence licence.
 Item text, evidence quotations, and media are separate works with separate rights.
 
 Adding, removing, or changing an item also requires an intentional update to
@@ -63,8 +65,7 @@ explicit owner decision; see `docs/inventory/corpus-retirement.md`.
 
 ## Content standard
 
-These standards govern any authored educational items, including maintenance of
-the frozen inherited corpus:
+These standards govern authored study items:
 
 - Write one-best-answer questions with a clear learning objective and plausible
   distractors.
